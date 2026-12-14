@@ -7,9 +7,11 @@ image: "/assets/project-shots/resume-tailor/keyword-bank.png"
 imageAlt: "A fictional Excel requirement appears beside the career bullet linked to it in Resume Tailor."
 ---
 
-If you’ve looked for a job lately, you’ve probably felt it. Between applicant tracking systems (ATS) and the sheer number of applications, the job search can feel like a numbers game.
+I’d read a job posting and think, *I qualify for this.* Then I’d sit down to apply and wonder which parts of my experience to highlight and which of my GitHub projects were actually worth including.
 
-I built Resume Tailor to tip the scales back in my favor a little. I wanted to make it easier to show how my experience fits a particular job and still be able to back up every claim on the page.
+I was tired of getting auto-rejected for jobs I qualified for. I was also tired of doing the same work by hand for every application or burning through AI tokens explaining my experience all over again.
+
+So I built **Resume Tailor** to help me connect the dots between what a job asks for and work I’ve already done, and get some of that time back.
 
 ## How it works
 
