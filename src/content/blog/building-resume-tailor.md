@@ -1,32 +1,34 @@
 ---
-title: "Building Resume Tailor"
-description: "A one-page draft looked ready. The workflow still owed me a few answers and a clean PDF. Here’s what I changed."
+title: "I Built Resume Tailor to Help With My Own Job Search"
+description: "Job searching can feel like a numbers game. Here’s how I tailor a résumé using my real experience, with the job listing and résumé example side by side."
 date: 2026-12-14
-tags: ["local-first", "workflow", "human-review", "open-source"]
+tags: ["job-search", "resume", "ats", "local-first"]
 image: "/assets/project-shots/resume-tailor/keyword-bank.png"
 imageAlt: "A fictional Excel requirement appears beside the career bullet linked to it in Resume Tailor."
 ---
 
-I had a one-page résumé I liked. The wording was right. The layout fit. The preview still said **PRIVATE REVIEW DRAFT**, and I couldn’t tell what I owed the tool before it would give me a clean PDF.
+If you’ve looked for a job lately, you’ve probably felt it. Between applicant tracking systems (ATS) and the sheer number of applications, the job search can feel like a numbers game.
 
-I used a separate copy that day. Then I went back to the workflow, because that was the part I had left unfinished. I could see the résumé. I needed to see what stood between that preview and the file I could upload.
+I built Resume Tailor to tip the scales back in my favor a little. I wanted to make it easier to show how my experience fits a particular job and still be able to back up every claim on the page.
 
-## Keep the posting and the evidence together
+## How it works
 
-I wanted each application to start with the posting and a record of my work. Resume Tailor keeps a reusable career timeline. When I paste a posting, I can open a requirement, read the employer’s exact words, and see which bullet I’ve linked to it.
+1. **Add your work history once.** Type it in or download the [career history template](https://github.com/ppeck1/resume-tailor-community/blob/main/src/resume_tailor/web/history-template.json) in the app. Fill it in with your own jobs, accomplishments, education, licenses, and projects, then import the file.
+2. **Paste a job listing.** The app pulls out keywords and requirements. Pick the parts of your experience that actually match, and see where you still have gaps.
+3. **Make your résumé.** Review the preview, then download a clean PDF or Word file. Start your next application with the same work history.
 
-In the practice application, the posting asks for weekly inventory reports in Excel. The fictional candidate has a bullet about doing that work. There’s also a SQL preference and a question about working on site. Each needs a different kind of review. The Excel bullet supports the reporting requirement. The SQL preference can stay a visible gap. The on-site question needs an answer from the applicant.
+## What’s saved
 
-The alignment score helps me find gaps in the draft I’m looking at. I can add evidence I already have, take out a weak match, or decide to leave a preference uncovered. A posting can still require a judgment call, especially when it offers several ways to qualify.
+Resume Tailor saves your contact details, career history, job listings, answers, and finished résumés on your computer. You can download a backup of your career history. You choose which résumé to share and where to send it.
 
-## Make the last handoff obvious
+## My résumé and the job listing it followed
 
-The version I released gives the applicant a choice before generating the preview. If the application asks for a PDF, choose **PDF only**, inspect it, and approve that version. If Word is required, open the DOCX and check its page count before approving. Changing the format or the résumé means checking a new preview.
+I tried it on a real [RN Clinical Documentation Informaticist posting at Northern Arizona Healthcare](https://careers-nahealth.icims.com/jobs/23405/rn-clinical-documentation-informaticist---remote-%28see-full-posting-for-eligible-states%29/job?in_iframe=1). The listing emphasized documentation, so I brought forward the Epic templates I built, my triage documentation, and my continued-stay review experience. A certification question stayed open for me to check.
 
-I tested the one-page and two-page examples in Microsoft Word for the web. Word reported one page and two pages, respectively. I also wanted a second application to feel like a second application. The career history carries forward, and I can retrieve a previously verified file from **Recent downloads**.
+Here’s the working résumé I put together for that listing, with my phone number and street address removed.
 
-![Resume Tailor showing a fictional application’s approved PDF alongside its Word and text downloads.](/assets/project-shots/resume-tailor/verified-downloads.png)
+[![My working résumé in Resume Tailor for the Northern Arizona Healthcare role, with phone and street address removed.](/assets/project-shots/resume-tailor/my-resume-example.png)](/assets/project-shots/resume-tailor/my-resume-example.png)
 
-The work that mattered was the space between liking a draft and knowing which file to send. I can now see what I still need to review, approve the exact preview, and find the finished version later.
+## Try it
 
-[See the Resume Tailor project](/projects/resume-tailor/) or [get the open-source Windows release](https://github.com/ppeck1/resume-tailor-community/releases/tag/v0.6.0). **Try the practice application** opens a fictional example so you can walk through it before adding your own information.
+The [Windows .exe](https://github.com/ppeck1/resume-tailor-community/releases/latest/download/ResumeTailor.exe) is on GitHub. Open it and choose **Try the practice application** if you want to see how it works before entering your own information. [See the project and release details](/projects/resume-tailor/).
