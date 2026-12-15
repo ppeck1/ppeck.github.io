@@ -2,6 +2,7 @@
 // ProjectLayout.astro - Individual project case study template
 import Layout from './Layout.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import PreflightCase from '../components/PreflightCase.astro';
 
 interface Props {
   title: string;
@@ -93,6 +94,11 @@ if (programmingLanguage.length === 1) {
       </a>
     </nav>
 
+    {projectSlug === 'preflight-review' && demo ? (
+      <PreflightCase {title} {date} {demo}>
+        <div class="project-content"><slot /></div>
+      </PreflightCase>
+    ) : (
     <article class="project">
       <header class="project-header">
         <h1>{title}</h1>
@@ -139,6 +145,7 @@ if (programmingLanguage.length === 1) {
         <slot />
       </div>
     </article>
+    )}
   </main>
 </Layout>
 

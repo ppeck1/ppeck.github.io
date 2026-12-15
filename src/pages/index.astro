@@ -11,6 +11,10 @@ import History from '../components/tabs/History.astro';
 import Diagnosis from '../components/tabs/Diagnosis.astro';
 import Notes from '../components/tabs/Notes.astro';
 import Documents from '../components/tabs/Documents.astro';
+import { getEntry } from 'astro:content';
+
+const preflight = await getEntry('projects', 'preflight-review');
+const preflightUrl = preflight && !preflight.data.draft ? `/projects/${preflight.slug}/` : undefined;
 
 // Person structured data (home page only)
 const personSchema = {
@@ -44,8 +48,8 @@ const personSchema = {
     <TabNavigation />
     
     <main id="chart-content" class="tab-panels" tabindex="-1">
-      <Demographics />
-      <History />
+      <Demographics {preflightUrl} />
+      <History {preflightUrl} />
       <Diagnosis />
       <Notes />
       <Documents />

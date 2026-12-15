@@ -1,0 +1,284 @@
+---
+import { Image } from 'astro:assets';
+import horizon from '../assets/preflight-horizon.png';
+
+interface Props { title: string; date: Date; demo: string }
+const { title, date, demo } = Astro.props;
+const [name, subject] = title.split(' — ');
+const stages = [
+  {
+    key: 'initial', label: 'Initial records', day: 'May 14', intake: '10 mg', reply: 'Missing',
+    status: 'Strengths differ', comparison: 'different', pending: true,
+    explanation: 'The intake and dispensing record refer to the same passenger and medication. The nurse can inspect the two source lines and request clarification.',
+  },
+  {
+    key: 'revised', label: 'Revised intake', day: 'May 15', intake: '20 mg', reply: 'Missing',
+    status: 'Strengths match', comparison: 'match', pending: true,
+    explanation: 'Alex corrected the intake. Both records now say 20 mg, but neither establishes the current prescription. The request stays open.',
+  },
+  {
+    key: 'confirmed', label: 'Prescriber reply', day: 'May 16', intake: '20 mg', reply: '20 mg · active',
+    status: 'Prescription confirmed', comparison: 'match', pending: false,
+    explanation: 'The prescriber confirms the active strength. The nurse can submit a new handoff. The flight surgeon still has to make and explain a decision.',
+  },
+];
+---
+
+<article class="preflight">
+  <header class="cover">
+    <Image src={horizon} alt="" width={1600} format="webp" loading="eager" fetchpriority="high" />
+    <div class="intro">
+      <p class="label">Clinical informatics · Technical case study</p>
+      <h1>{name}<span>{subject}</span></h1>
+      <p class="pitch">I built a workflow that lets a nurse reconcile conflicting records and a flight surgeon trace a decision back to the evidence available at the time.</p>
+      <div class="actions">
+        <a href={demo} target="_blank" rel="noopener">Open demo <span aria-hidden="true">↗</span></a>
+        <a href="#architecture">View architecture <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </header>
+
+  <dl class="facts">
+    <div><dt>My role</dt><dd>Clinical architecture &amp; development</dd></div>
+    <div><dt>Browser demo</dt><dd>JavaScript · HTML · CSS</dd></div>
+    <div><dt>Test coverage</dt><dd>8 patients · 24 scenarios</dd></div>
+  </dl>
+
+  <div class="body">
+    <section id="architecture" tabindex="-1" aria-labelledby="architecture-heading">
+      <h2 id="architecture-heading">Two implementations</h2>
+      <p>I built the original prototype to preserve a review across sessions. For Preflight, I moved the workflow into one browser tab so visitors can try both roles without an account or server.</p>
+      <div class="compare">
+        <div>
+          <span class="label">Original prototype</span>
+          <h3>Persistent case records</h3>
+          <p>React and TypeScript drove the interface. A local Node.js service stored cases, tasks, handoffs and decisions in SQLite.</p>
+          <p>The service processed controlled synthetic PDFs, text and CSV files, plus a limited FHIR R4 test bundle. Reviewers could trace findings to their sources.</p>
+        </div>
+        <div>
+          <span class="label">Preflight · Portfolio demo</span>
+          <h3>One offline HTML file</h3>
+          <p>A Node.js build packages the JavaScript modules, styles and fictional records. The browser parses the samples using explicit rules. It runs without an AI model or a live EHR connection.</p>
+          <p>The guided review, EMR dashboard and queue share one in-memory session per passenger. Reloading clears the reviews. The role switch simulates each person’s view.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pipeline" aria-labelledby="flow-heading">
+      <h2 id="flow-heading">How a record becomes a decision</h2>
+      <ol>
+        <li><h3>Check the sources</h3>
+          <p>The file reader accepts the supplied TXT and CSV templates up to 32 KB each. It checks dates, passenger ID, medication and units. <code>compareRecords()</code> preserves the original line behind each strength.</p></li>
+        <li><h3>Capture the nurse’s review</h3>
+          <p>Submission creates a snapshot of the case revision, evidence, tasks, recommendation and note. The surgeon can accept it or return a specific question.</p></li>
+        <li><h3>Record the decision</h3>
+          <p>Before saving, <code>recordDecision()</code> checks that the accepted handoff still matches the current chart. The surgeon chooses a disposition, gives a reason and confirms the decision.</p></li>
+        <li><h3>Reopen on new evidence</h3>
+          <p>The app checks a bundled JSON update against the passenger, flight, episode and sequence. A valid update starts a new revision, clears the active recommendation and keeps earlier decisions in history.</p></li>
+      </ol>
+    </section>
+
+    <section class="trace" aria-labelledby="trace-heading">
+      <p class="label">Example · Alex Rivera · Flight 07</p>
+      <h2 id="trace-heading">When two records agree</h2>
+      <p>Step through Alex’s sample records. The comparison result and the open question change at different times.</p>
+      <fieldset>
+        <legend class="sr-only">Choose a stage of Alex’s review</legend>
+        {stages.map((stage, index) => (
+          <label>
+            <input type="radio" name="revision" value={stage.key} checked={index === 0} aria-controls="comparison" />
+            <span>{stage.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div id="comparison" aria-live="polite" aria-atomic="true">
+        {stages.map(stage => (
+          <div data-stage={stage.key}>
+            <dl class="inputs">
+              <div><dt>Intake · {stage.key === 'initial' ? 'May 14' : 'May 15'}</dt><dd>{stage.intake}</dd></div>
+              <div><dt>Pharmacy · May 10</dt><dd>20 mg</dd></div>
+              <div><dt>Prescriber</dt><dd>{stage.reply}</dd></div>
+            </dl>
+            <div class="example">
+              <time datetime={`2031-05-${stage.day.slice(-2)}`}>{stage.day}</time>
+              <h3>{stage.status}</h3>
+              <p>{stage.explanation}</p>
+              <code>comparison = "{stage.comparison}"</code>
+              <code>medicationOpen = {String(stage.pending)}</code>
+            </div>
+          </div>
+        ))}
+      </div>
+      <a href={`${demo}#import`}>Try the file reader with Alex’s samples →</a>
+    </section>
+
+    <slot />
+    <p class="footnote">Simulation · Synthetic data only · <time datetime={date.toISOString()}>{date.getUTCFullYear()}</time></p>
+  </div>
+</article>
+
+<script is:inline>
+  // Keep the originating chart tab one Back action away after jumping down the page.
+  document.querySelector('.preflight a[href="#architecture"]')?.addEventListener('click', event => {
+    if (event.button || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    location.replace('#architecture');
+    document.getElementById('architecture')?.focus({ preventScroll: true });
+  });
+</script>
+
+<style>
+  .preflight {
+    position: relative;
+    z-index: 1;
+    --ink: var(--chart-link-color, #00675f);
+    --wash: color-mix(in srgb, var(--ink) 6%, var(--bg-secondary));
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    line-height: 1.65;
+  }
+  :global([data-theme='dark']) .preflight { --ink: #75e1d1; }
+  :global(body:has(.preflight) .theme-toggle) { position: absolute; color: var(--text-primary); }
+  :global(body:has(.preflight) .back-link) { color: var(--text-primary); position: relative; z-index: 1; }
+  .cover {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 14px 14px 0 0;
+    background: #071731;
+    color: #fff;
+  }
+  .cover img, .cover::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 38% center;
+  }
+  .cover::after {
+    content: '';
+    background: linear-gradient(90deg, #071731 1%, #071731f2 30%, #071731bb 55%, transparent 87%);
+  }
+  .intro { padding: clamp(1.5rem, 5vw, 3rem); }
+  .label, dt, .example time {
+    font-weight: 650;
+    font-size: .77rem;
+    letter-spacing: .08em;
+    line-height: 1.45;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .intro .label { color: #86f1df; }
+  h1 { font-size: clamp(2.5rem, 6vw, 3.65rem); line-height: 1.12; margin: 1.05rem 0; letter-spacing: -.035em; }
+  h1 span { display: block; font-size: clamp(1.1rem, 2.7vw, 1.38rem); letter-spacing: -.01em; margin-top: .45rem; line-height: 1.28; text-wrap: balance; }
+  .pitch { max-width: 46ch; color: #e3edf9; line-height: 1.55; font-size: 1.06rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.25rem; margin-top: 1.5rem; }
+  .actions a {
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .actions a:first-child { border-radius: 7px; background: #7ef1de; color: #071731; padding: .6rem 1rem; }
+  .actions a:hover { text-decoration: underline; text-underline-offset: 3px; opacity: 1; }
+  .facts, .inputs { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 1rem; }
+  .facts { padding: 1.4rem clamp(1.45rem, 5vw, 3rem); background: var(--wash); border-bottom: 1px solid var(--border-color); }
+  dd { font-weight: 600; margin: .25rem 0 0; font-size: .94rem; line-height: 1.45; }
+  .body { padding: 0 clamp(1.45rem, 5vw, 3rem) 2.2rem; }
+  .body h2, .body :global(.project-content h2) {
+    margin: 2.45rem 0 .75rem;
+    font-size: clamp(1.35rem, 3.2vw, 1.65rem);
+    color: var(--text-primary);
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+  .body h3 { font-size: 1.12rem; margin: 0; line-height: 1.32; text-wrap: balance; }
+  .body :global(a) { color: var(--ink); text-decoration: underline; text-underline-offset: .18em; }
+  .preflight .body :global(.demo-bar) { flex-wrap: wrap; gap: .5rem; font-family: inherit; font-size: .9rem; }
+  .preflight .body :global(.demo-bar a) { color: var(--ink); text-decoration: underline; }
+  .body :global(a:hover) { text-decoration-thickness: 2px; opacity: 1; }
+  .body :global(.project-content) { line-height: 1.65; font-size: 1rem; }
+  #architecture { scroll-margin-top: 1.25rem; }
+  .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 1.5rem; }
+  .compare > div { border-top: 2px solid var(--ink); padding-top: 1rem; }
+  .compare h3 { margin-top: .35rem; }
+  .compare p { margin-top: .65rem; }
+  .pipeline ol { list-style: none; padding: .5rem 0 0; counter-reset: review; }
+  .pipeline li { counter-increment: review; position: relative; padding-left: 3.25rem; }
+  .pipeline li + li { margin-top: 1.2rem; }
+  .pipeline li::before {
+    content: counter(review, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: -.18em;
+    font: 600 .9rem/2.3rem ui-monospace, monospace;
+    width: 2.3rem;
+    text-align: center;
+    border-radius: 50%;
+    background: var(--wash);
+    color: var(--ink);
+  }
+  .pipeline p { margin-top: .28rem; }
+  .pipeline code { background: var(--wash); overflow-wrap: anywhere; }
+  .trace { margin: 2.4rem 0; background: var(--wash); padding: clamp(1rem, 3vw, 1.6rem); border-radius: 10px; }
+  .trace h2 { margin-top: .4rem; }
+  .trace fieldset { display: grid; grid-template-columns: repeat(3, 1fr); border: none; gap: .4rem; margin: 1.1rem 0 .75rem; padding: 0; min-width: 0; }
+  .sr-only, .trace input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .trace label { display: grid; position: relative; }
+  .trace label span {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    min-height: 44px;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    font-size: .93rem;
+    font-weight: 600;
+    line-height: 1.3;
+    padding: .45rem;
+  }
+  .trace label:hover span { border-color: var(--ink); }
+  .trace input:checked + span { background: var(--ink); color: var(--bg-secondary); }
+  .trace input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #comparison { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 7px; margin-bottom: .8rem; }
+  @supports selector(:has(input)) {
+    [data-stage] { display: none; }
+    .trace:has([value=initial]:checked) [data-stage=initial],
+    .trace:has([value=revised]:checked) [data-stage=revised],
+    .trace:has([value=confirmed]:checked) [data-stage=confirmed] { display: block; }
+  }
+  @supports not selector(:has(input)) { .trace fieldset { display: none; } }
+  .inputs, .example { padding: 1.1rem; }
+  .inputs { grid-template-columns: repeat(3,minmax(0,1fr)); border-bottom: 1px solid var(--border-color); }
+  .inputs dt { color: var(--text-secondary); font-size: .86rem; text-transform: none; letter-spacing: 0; }
+  .inputs dd { font-variant-numeric: tabular-nums; font-size: 1rem; }
+  .example time { display: block; margin-bottom: .25rem; }
+  .example p { margin: .5rem 0; }
+  .example code { display: inline-block; background: none; padding: 0; margin-right: .75rem; font-size: .85rem; overflow-wrap: anywhere; }
+  .trace > a { font-weight: 600; }
+  .footnote { font-size: .9rem; color: var(--text-secondary); padding-top: 1rem; border-top: 1px solid var(--border-color); margin-top: 2rem; }
+  @media (max-width: 720px) {
+    .intro { padding: 1.6rem 1.25rem; }
+    .cover::after { background: linear-gradient(90deg,#071731f5,#07173145),linear-gradient(0deg,#071731e6 7%,#07173166 78%,#07173115); }
+    .cover img { object-position: 57% center; }
+    .facts, .inputs { grid-template-columns: 1fr; gap: .65rem; }
+    .facts, .body { padding-inline: 1.18rem; }
+    .compare { grid-template-columns: 1fr; gap: 1.3rem; }
+    .inputs div { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
+    .inputs dd { margin: 0; text-align: right; }
+    .trace { margin-inline: -.6rem; }
+    .trace fieldset { grid-template-columns: 1fr; }
+    .pipeline li { padding-left: 2.55rem; }
+    .pipeline li::before { width: 1.95rem; line-height: 1.95rem; font-size: .8rem; }
+    .example code { margin: 0; font-size: .78rem; display: block; }
+    .example, .inputs { padding: .85rem; }
+  }
+</style>

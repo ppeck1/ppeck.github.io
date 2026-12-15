@@ -152,19 +152,21 @@ const tabs = [
         tabs[next].focus();
       });
 
-      projects.addEventListener('click', (event) => {
+      document.addEventListener('click', (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         const link = event.target.closest('a[data-project-case]');
         if (!link) return;
 
-        history.replaceState({
-          ...history.state,
-          projectPosition: {
-            scrollY: window.scrollY,
-            openRows: Array.from(projects.querySelectorAll('details[open]'), (row) => row.id),
-            focusId: link.id,
-          },
-        }, '');
+        if (projects.contains(link)) {
+          history.replaceState({
+            ...history.state,
+            projectPosition: {
+              scrollY: window.scrollY,
+              openRows: Array.from(projects.querySelectorAll('details[open]'), (row) => row.id),
+              focusId: link.id,
+            },
+          }, '');
+        }
         try {
           sessionStorage.setItem('emr-project-return', link.pathname);
         } catch {}
@@ -192,6 +194,10 @@ const tabs = [
     align-items: center;
     background: var(--bg-secondary);
     border-bottom: 2px solid var(--border-color);
+  }
+
+  .tabbar > :global(.theme-toggle) {
+    color: var(--text-primary);
   }
 
   .compact-label {

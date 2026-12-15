@@ -3,6 +3,8 @@
  * Demographics.astro - Personal / professional overview
  * NOTE: Keep claims conservative. This is a public-facing chart.
  */
+interface Props { preflightUrl?: string }
+const { preflightUrl } = Astro.props;
 ---
 
 <div class="tab-panel active" id="panel-demographics" role="tabpanel" aria-labelledby="tab-demographics" tabindex="0">
@@ -25,6 +27,12 @@
       <h1>Paul Peck, RN</h1>
       <p class="role">Registered Nurse &amp; Clinical Systems Builder | Clinical Informatics, Documentation Workflow &amp; Healthcare AI</p>
       <p class="clinical-proof">I designed reusable Epic SmartPhrase and SmartList workflows for a team of more than 30 clinicians.</p>
+      {preflightUrl && (
+        <p class="case-proof">
+          I served as Lead Clinical Architect for a healthcare reconciliation prototype.
+          <a href={preflightUrl} data-project-case>See how I built Preflight for spaceflight medical review →</a>
+        </p>
+      )}
 
       <div class="quick-links clinical-actions">
         <a class="pill primary" href="#diagnosis">View clinical work</a>
@@ -180,6 +188,19 @@
 
   .clinical-proof {
     margin: 0 0 0.8rem;
+    font-weight: 600;
+  }
+
+  .case-proof {
+    margin: 0 0 1rem;
+  }
+
+  .case-proof a {
+    display: block;
+    width: fit-content;
+    color: var(--chart-link-color);
+    text-decoration: underline;
+    text-underline-offset: 3px;
     font-weight: 600;
   }
 

@@ -10,9 +10,11 @@ interface Props {
   tags?: string[];
   image?: string;
   imageAlt?: string;
+  bannerLabel?: string;
 }
 
-const { title, description, date, tags = [], image, imageAlt } = Astro.props;
+const { title, description, date, tags = [], image, imageAlt, bannerLabel } = Astro.props;
+const banner = Boolean(bannerLabel && image);
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat('en-US', {
@@ -44,7 +46,7 @@ const postSchema = {
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(postSchema)} />
   <ThemeToggle />
 
-  <div class="blog-post-container">
+  <div class:list={['blog-post-container', { 'with-banner': banner }]}>
     <nav class="back-nav">
       <a href="/#notes" class="back-link">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -56,10 +58,15 @@ const postSchema = {
 
     <article class="blog-post">
       <header class="post-header">
+        {banner && <>
+          <img class="banner-image" src={image} alt="" fetchpriority="high" />
+          <p class="banner-label">{bannerLabel}</p>
+        </>}
         <h1>{title}</h1>
         <div class="post-meta">
+          {banner && <span>Paul Peck, RN</span>}
           <time datetime={date.toISOString()}>{formatDate(date)}</time>
-          {tags.length > 0 && (
+          {!banner && tags.length > 0 && (
             <div class="tags">
               {tags.map(tag => (
                 <span class="tag">{tag}</span>
@@ -69,7 +76,7 @@ const postSchema = {
         </div>
       </header>
 
-      {image && (
+      {image && !banner && (
         <figure class="post-hero">
           <img src={image} alt={imageAlt || `${title} image`} loading="lazy" decoding="async" />
         </figure>
@@ -304,6 +311,74 @@ const postSchema = {
     color: var(--text-secondary);
     font-size: 0.9rem;
     margin-bottom: 1.5rem;
+  }
+
+  .with-banner {
+    position: relative;
+    z-index: 1;
+    --reading-link: #00675f;
+    --inset: clamp(1.2rem, 5vw, 3rem);
+    max-width: 896px;
+  }
+  :global([data-theme=dark]) .with-banner { --reading-link: #79e1d2; }
+  :global(body:has(.with-banner) .theme-toggle) { position: absolute; color: var(--text-primary); }
+  .with-banner .back-link, .with-banner .comments-heading { color: var(--reading-link); }
+  .with-banner .blog-post { padding: 0 var(--inset) var(--inset); overflow: hidden; }
+  .with-banner .post-header {
+    position: relative;
+    isolation: isolate;
+    margin: 0 calc(-1 * var(--inset)) 2rem;
+    padding: var(--inset);
+    background: #071731;
+    color: #fff;
+    border: none;
+  }
+  .banner-image, .with-banner .post-header::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+  }
+  .with-banner .post-header::before {
+    content: '';
+    z-index: -1;
+    background: linear-gradient(90deg,#071731 0%,#071731e0 30%,#07173144 75%,#0717310a);
+  }
+  .banner-label { font-size: .78rem; letter-spacing: .12em; font-weight: 650; text-transform: uppercase; color: #9be7da; }
+  .with-banner h1 { font-size: clamp(2rem,5.8vw,3rem); max-width: 10em; line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; margin: 1.35rem 0; }
+  .with-banner .post-meta { justify-content: flex-start; gap: .6rem 1rem; }
+  .with-banner .post-meta, .with-banner .post-meta time { color: #eef6ff; font-size: .9rem; }
+  .with-banner .post-content :global(h2), .with-banner .post-content :global(a) {
+    color: var(--reading-link);
+    text-underline-offset: .16em;
+  }
+  .with-banner .post-content :global(p:first-child) { font-size: 1.4em; line-height: 1.32; }
+  .with-banner .post-content :global(.preflight-links) {
+    display: flex;
+    gap: 1.15rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 2rem 0;
+    font-weight: 650;
+    font-size: 1rem;
+  }
+  .with-banner .post-content :global(.preflight-links a:first-child) {
+    background: var(--reading-link);
+    color: var(--bg-secondary);
+    padding: .6rem 1rem;
+    border-radius: 7px;
+    text-decoration: none;
+  }
+  @media (max-width: 640px) {
+    .with-banner { padding-inline: 0; }
+    .with-banner .back-nav { margin: 0 1rem 1rem; }
+    .with-banner .post-header::before { background: linear-gradient(90deg,#071731eb,#07173166); }
+    .with-banner .post-header { padding-block: 1.75rem; }
+    .with-banner h1 { max-width: 7.5em; }
+    .with-banner .post-content :global(.media-frame) { margin-inline: -.5rem; }
+    .with-banner .post-content :global(.media-frame figcaption) { padding: .75rem; }
   }
 
   @media (max-width: 768px) {

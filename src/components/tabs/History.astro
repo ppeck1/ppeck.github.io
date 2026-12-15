@@ -1,6 +1,8 @@
 ---
 // History.astro - Merged background tab: condensed work history + org pills
 // + Meds/Labs reduced to TL;DR strips. Full record lives in the resume PDF.
+interface Props { preflightUrl?: string }
+const { preflightUrl } = Astro.props;
 
 const timelineCards = [
   {
@@ -79,7 +81,17 @@ const labsPills = [
 <div class="tab-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden>
   <h2>History - Systems I Have Worked Inside</h2>
 
-  <p class="tldr"><strong>TL;DR:</strong> Clinical triage, emergency care, rehab operations, EHR documentation, local-first software, governed AI, biological systems, ecommerce infrastructure.</p>
+  {preflightUrl && (
+    <section class="architecture" aria-labelledby="architecture-heading">
+      <p class="role-date">2026 · Clinical software</p>
+      <h3 id="architecture-heading">Lead Clinical Architect for a healthcare reconciliation prototype</h3>
+      <p>I mapped the nurse-to-flight-surgeon handoff, designed the review states and built a working prototype with synthetic records. I delivered the interface, data model and developer guide.</p>
+      <p>The startup was one of 16 selected for the <a href="https://medtechahead.org/programs/startup-program-fall-2026/">Fall 2026 MedTech Ahead Startup Program</a>. I prepared a browser demonstration and a technical brief for the team.</p>
+      <a class="case-link" href={preflightUrl} data-project-case>Explore the Preflight architecture and demo →</a>
+    </section>
+  )}
+
+  <p class="tldr">Clinical triage, emergency care, rehab operations, EHR documentation, local-first software, governed AI, biological systems, ecommerce infrastructure.</p>
 
   <p>My work is systems-first because my background has been systems-heavy. I have worked inside clinical environments where unclear handoffs create risk, remote workflows where documentation becomes infrastructure, and technical projects where a system is only useful if it behaves safely under constraint.</p>
 
@@ -163,6 +175,34 @@ const labsPills = [
     gap: 1.5rem;
     margin: 2rem 0;
   }
+
+  .architecture {
+    padding: clamp(1.1rem, 3.5vw, 1.65rem);
+    margin-top: 1.5rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+  }
+  .architecture .role-date {
+    margin: 0;
+    color: var(--chart-link-color);
+    font-size: .8rem;
+    font-weight: 650;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  #panel-history .architecture h3 {
+    margin: .5rem 0 .75rem;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+  .architecture p { margin: .75rem 0; }
+  .architecture a {
+    color: var(--chart-link-color);
+    text-decoration: underline;
+    text-underline-offset: .17em;
+  }
+  .case-link { display: inline-block; padding: .4rem 0; font-weight: 650; }
 
   .card {
     background: var(--bg-secondary);

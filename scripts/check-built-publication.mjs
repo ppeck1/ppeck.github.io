@@ -57,4 +57,23 @@ for (const page of [atlasProject, atlasBlog]) {
     assert.ok(atlasDemo.includes(`href="#${fragment}"`), `Atlas demo Overview is missing ${fragment}`);
   }
 }
+const preflightPath = '/projects/preflight-review/';
+const storyPath = '/blog/can-leo-fly-on-saturday/';
+const demoPath = '/demo/preflight-review/';
+const [preflight, story, feed] = await Promise.all([
+  readFile(`dist${preflightPath}index.html`, 'utf8'),
+  readFile(`dist${storyPath}index.html`, 'utf8'),
+  readFile('dist/blog/rss.xml', 'utf8'),
+]);
+assert.ok(home.includes(`href="${preflightPath}"`) && home.includes(`href="${storyPath.slice(0,-1)}"`));
+assert.ok(feed.includes(storyPath), 'Publish the Preflight article in the notes feed');
+assert.ok(!preflight.includes('codeRepository'), 'Preflight keeps its source private');
+assert.ok(preflight.includes(`href="${storyPath}"`) && story.includes(`href="${preflightPath}"`));
+assert.ok(preflight.includes(`src="${demoPath}"`) && story.includes(`href="${demoPath}#leo"`));
+for (const asset of ['nurse-handoff.png', 'nurse-handoff-mobile.png', 'horizon.webp']) {
+  const path = `/assets/blog/preflight/${asset}`;
+  assert.ok(story.includes(path), `Article must use ${asset}`);
+  await access(`dist${path}`);
+}
+await access(`dist${demoPath}index.html`);
 console.log(`Publication checks passed across ${files.length} built HTML pages.`);
