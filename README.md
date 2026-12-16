@@ -123,7 +123,9 @@ Edit `src/styles/global.css` to modify the color palette:
 
 ### Adding Assets
 
-Place intended public files in `public/assets/`. The active résumé is `public/assets/resume.pdf`. Replace both portrait Letter page previews in `public/assets/resume/` when changing it. The profile and contact links live in `src/lib/profile.ts`. The older repository-root HTML and assets are outside the Astro build.
+Place intended public files in `public/assets/`. When replacing `public/assets/resume.pdf`, copy the same PDF to the legacy `assets/resume.pdf` and render both portrait Letter pages to `public/assets/resume/page-1.webp` and `page-2.webp`. The older repository-root HTML and assets are outside the Astro build.
+
+`src/lib/profile.ts` derives a shared cache key from the PDF at build time. Use `profile.resume` for every PDF link and `profile.resumePreviews` for the Documents images. Run `npm run check` to rebuild and verify the copies, links and page targets.
 
 ## 🚢 Deployment to GitHub Pages
 

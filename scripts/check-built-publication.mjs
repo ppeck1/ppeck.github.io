@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile, readdir, access } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -12,8 +13,20 @@ async function htmlFiles(directory) {
 
 const privateSources = ['coheron', 'hearth-media-center', 'photoshop-focus-stack-wizard'];
 const files = await htmlFiles('dist');
+const resume = await readFile('public/assets/resume.pdf');
+const version = createHash('sha256').update(resume).digest('hex').slice(0, 12);
+const resumeHref = `/assets/resume.pdf?v=${version}`;
+assert.ok(resume.equals(await readFile('dist/assets/resume.pdf')), 'Built résumé must match the public PDF');
+assert.ok(resume.equals(await readFile('assets/resume.pdf')), 'Legacy résumé must match the public PDF');
 for (const file of files) {
   const html = await readFile(file, 'utf8');
+  if (html.includes('id="workstation"')) {
+    const links = [...html.matchAll(/href="([^"]*resume\.pdf[^"]*)"/gi)].map(match => match[1]);
+    const expected = html.includes('id="resume-pages"')
+      ? [resumeHref, resumeHref, resumeHref, resumeHref, resumeHref + '#page=1', resumeHref + '#page=2']
+      : [resumeHref];
+    assert.deepEqual(links.sort(), expected.sort(), `Check all résumé links and page targets in ${file}`);
+  }
   for (const name of privateSources) {
     assert.ok(!new RegExp(`https://github\\.com/ppeck1/${name}(?=[/\\s"'<>?#]|$)`, 'i').test(html), `Private source URL in ${file}`);
   }
@@ -41,9 +54,12 @@ for (const link of caseLinks(home)) {
   await access(`dist/projects/${link}/index.html`);
   assert.equal(home.split(`id="project-${link}"`).length - 1, 1, `One destination for ${link}`);
 }
-for (const file of ['resume.pdf','resume/page-1.webp','resume/page-2.webp','portrait.webp']) {
-  assert.ok(home.includes(`/assets/${file}`), `Missing workstation asset ${file}`);
-  await access(`dist/assets/${file}`);
+assert.ok(home.includes('/assets/portrait.webp'), 'Missing workstation portrait');
+await access('dist/assets/portrait.webp');
+for (const page of [1, 2]) {
+  const file = `/assets/resume/page-${page}.webp`;
+  assert.ok(home.includes(`src="${file}?v=${version}"`), `Unversioned or missing résumé preview ${page}`);
+  assert.ok((await readFile('public' + file)).equals(await readFile('dist' + file)), `Stale résumé preview ${page}`);
 }
 assert.equal(home.split('id="project-preflight-review"').length - 1, 1, 'Preflight should appear in just one project group');
 assert.ok(selected.includes('href="/demo/preflight-review/#leo"'), 'Selected Work should open the bundled handoff directly');
