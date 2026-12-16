@@ -1,0 +1,185 @@
+---
+// Fictional posting from the Windows app’s practice application.
+const needs = [
+  {
+    name: 'Excel reports',
+    quote: 'Prepare weekly inventory reports in Excel.',
+    bullets: [
+      'Prepared weekly Excel reports on inventory discrepancies.',
+      'Built an Excel tracker for weekly stock counts at 3 stores.',
+    ],
+  },
+  {
+    name: 'Written updates',
+    quote: 'Clear written updates are helpful.',
+    bullets: [
+      'Wrote shift handoffs for 12 warehouse staff.',
+      'Summarized stock shortages in weekly emails to buyers.',
+    ],
+  },
+  { name: 'SQL', quote: 'Experience with SQL.', bullets: [] },
+];
+---
+
+<div id="tailor-demo" hidden>
+  <div class="posting">
+    <strong>Operations Coordinator · Northfield Co-op</strong>
+    <span class="alignment">
+      <span data-matches role="status"></span>
+      <span aria-hidden="true" class="meter">{needs.map(() => <i />)}</span>
+    </span>
+  </div>
+  <p class="demo-hint">Pick a requirement, then select a bullet to link or unlink it.</p>
+
+  <div class="bank demo-box">
+    <div class="needs" role="group" aria-label="Job requirements">
+      {needs.map(({ name }, i) => (
+        <button type="button" aria-controls={`need-${i}`} data-need={name}>
+          {name}<span aria-hidden="true"></span>
+        </button>
+      ))}
+    </div>
+    {needs.map(({ quote, bullets }, i) => (
+      <div id={`need-${i}`} data-options hidden>
+        <p>“{quote}”</p>
+        {bullets.map(bullet => (
+          <button type="button" data-bullet>{bullet}</button>
+        ))}
+        {!bullets.length && (
+          <div class="gap">
+            <p class="demo-hint">The posting lists SQL as a preference. The applicant worked with spreadsheets and has no SQL examples.</p>
+            <button type="button" class="ws-btn" data-gap>Mark as a gap</button>
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+
+  <div class="draft" aria-live="polite" aria-atomic="true">
+    <div class="demo-label" data-version></div>
+    <ul>{needs.map(() => <li hidden />)}</ul>
+    <p class="demo-hint" data-empty hidden>Link a bullet to start your draft.</p>
+  </div>
+  <div class="actions">
+    <label><input type="checkbox" autocomplete="off" />Available on site 3 days a week</label>
+    <button type="button" class="ws-btn primary" data-approve disabled>Approve draft</button>
+    <a class="ws-btn primary" download="Northfield-Co-op-practice-bullets.txt" hidden>Download .txt</a>
+  </div>
+</div>
+
+<script>
+  import { mountDemo } from './demo';
+
+  type State = {
+    active: number;
+    links: number[];
+    gap: boolean;
+    available: boolean;
+    version: number;
+    approved: boolean;
+  };
+  const initial = { active: 1, links: [0, -1, -1], gap: false, available: false, version: 1, approved: false };
+  mountDemo<State>('tailor-demo', initial, (root, getState, update) => {
+    const needs = root.querySelectorAll<HTMLButtonElement>('[data-need]');
+    const options = Array.from(root.querySelectorAll<HTMLElement>('[data-options]'));
+    const choices = options.map(row => row.querySelectorAll<HTMLButtonElement>('[data-bullet]'));
+    const bullets = root.querySelectorAll('li');
+    const marks = root.querySelectorAll('.meter i');
+    const availability = root.querySelector('input')!;
+    const gap = root.querySelector<HTMLButtonElement>('[data-gap]')!;
+    const approve = root.querySelector<HTMLButtonElement>('[data-approve]')!;
+    const download = root.querySelector('a')!;
+
+    needs.forEach((need, i) => {
+      need.addEventListener('click', () => update({ ...getState(), active: i }));
+      choices[i].forEach((button, j) => {
+        button.addEventListener('click', () => {
+          const state = getState();
+          const links = [...state.links];
+          links[i] = links[i] === j ? -1 : j;
+          update({ ...state, links, version: state.version + 1, approved: false });
+        });
+      });
+    });
+    gap.addEventListener('click', () => update({ ...getState(), gap: !getState().gap }));
+    availability.addEventListener('change', () =>
+      update({ ...getState(), available: availability.checked, approved: false }));
+    approve.addEventListener('click', () => {
+      update({ ...getState(), approved: true });
+      download.focus();
+    });
+
+    return (state) => {
+      const draft: string[] = [];
+      needs.forEach((need, i) => {
+        const selected = choices[i][state.links[i]];
+        need.setAttribute('aria-pressed', String(i === state.active));
+        const marked = !choices[i].length && state.gap;
+        need.querySelector('span')!.textContent = selected ? '✓' : marked ? 'Gap' : '–';
+        need.setAttribute('aria-label', need.dataset.need + (selected ? ', linked' : marked ? ', gap' : ', unlinked'));
+        options[i].hidden = i !== state.active;
+        choices[i].forEach(option => option.setAttribute('aria-pressed', String(option === selected)));
+        bullets[i].hidden = !selected;
+        bullets[i].textContent = selected?.textContent ?? '';
+        if (selected) draft.push('• ' + selected.textContent);
+      });
+      gap.setAttribute('aria-pressed', String(state.gap));
+      gap.textContent = state.gap ? '✓ Gap noted' : 'Mark as a gap';
+      marks.forEach((mark, i) => mark.classList.toggle('filled', i < draft.length));
+      root.querySelector('[data-matches]')!.textContent = `${draft.length} of ${needs.length} linked`;
+      root.querySelector<HTMLElement>('[data-empty]')!.hidden = !!draft.length;
+      availability.checked = state.available;
+      const hasExcel = state.links[0] >= 0;
+      approve.disabled = !hasExcel || !state.available;
+      const approved = state.approved && !approve.disabled;
+      const status = !hasExcel ? 'Excel required' : !state.available ? 'Confirm schedule'
+        : approved ? 'Approved' : 'Review needed';
+      root.querySelector('[data-version]')!.textContent = `Draft ${state.version} · ${status}`;
+      approve.hidden = approved;
+      download.hidden = !approved;
+      if (approved) download.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(draft.join('\r\n'));
+      else download.removeAttribute('href');
+    };
+  });
+</script>
+
+<style>
+  #tailor-demo { font-size: .9rem; line-height: 1.35; }
+  .posting, .actions, .alignment, label { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+  .posting, .actions { justify-content: space-between; }
+  .alignment { font: 600 .82rem var(--ws-mono); color: var(--ws-accent); }
+  .meter { display: flex; gap: 3px; }
+  .meter i { width: 18px; height: 7px; background: var(--ws-line); }
+  .meter i.filled { background: var(--ws-accent); }
+  .bank { display: grid; grid-template-columns: 31% 1fr; gap: 12px; margin: 10px 0 8px; }
+  .needs, [data-options] { display: grid; gap: 4px; }
+  .needs { grid-template-rows: repeat(3, 1fr); }
+  .needs button, [data-bullet] {
+    font-size: .84rem; text-align: left; border: 1px solid var(--ws-line);
+    background: var(--ws-paper); padding: 5px 8px; min-height: 37px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .needs button { justify-content: space-between; font-weight: 600; }
+  .needs span { color: var(--ws-accent); font-size: .8rem; }
+  .bank button:hover, .bank button[aria-pressed=true] { border-color: var(--ws-accent); }
+  .bank button[aria-pressed=true] { background: var(--ws-hover); }
+  .needs [aria-pressed=true] { box-shadow: inset 3px 0 var(--ws-accent); }
+  [data-options] > p { font-weight: 600; font-size: .88rem; }
+  [data-bullet]::before { content: '+'; color: var(--ws-accent); font-weight: 700; }
+  [data-bullet][aria-pressed=true]::before { content: '✓'; }
+  .gap .ws-btn { margin-top: 6px; }
+  .draft { border-left: 3px solid var(--ws-accent); padding-left: 11px; margin: 12px 0; }
+  ul { padding-left: 1.15em; margin-top: 3px; }
+  label { cursor: pointer; font-size: .85rem; min-height: 40px; flex-wrap: nowrap; }
+  input { width: 18px; height: 18px; accent-color: var(--ws-accent); cursor: pointer; flex: none; }
+  .actions button:disabled { background: var(--ws-tint); color: var(--ws-muted); border-color: var(--ws-line); cursor: default; }
+  @container demo (max-width: 475px) {
+    .bank { grid-template-columns: 1fr; }
+    .needs { grid-template-rows: auto; grid-template-columns: 1fr 1fr .65fr; }
+    .needs button { flex-direction: column; justify-content: center; gap: 1px; text-align: center; padding: 4px; }
+    .needs [aria-pressed=true] { box-shadow: inset 0 -3px var(--ws-accent); }
+  }
+  @media (pointer: coarse) {
+    .needs button, [data-bullet], label { min-height: 44px; }
+  }
+</style>

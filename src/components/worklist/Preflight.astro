@@ -1,0 +1,169 @@
+---
+const sources = [
+  ['Nurse call', 'Jul 10', 'Leo told the nurse he hasn’t seen his cardiologist since the ER visit.'],
+  ['Medication', 'Jul 6–9', 'Intake and pharmacy both show 5 mg. Neither record documents a follow-up visit.'],
+  ['Cardiology', 'Jul 11', 'The cardiologist requested a rhythm assessment. Results will arrive after Saturday’s launch.'],
+  ['Flight order', 'Jul 11', 'The flight surgeon signed a restriction for Flight 09 only. A later flight needs a fresh review.'],
+];
+---
+
+<div id="leo-demo" hidden>
+  <div class="demo-box">
+    <dl>
+      <div><dt class="demo-label">Original nurse handoff</dt><dd>Hold for review</dd></div>
+      <div><dt class="demo-label">Your decision · Flight 09</dt><dd data-result></dd></div>
+    </dl>
+    <div class="sources" role="group" aria-label="Choose a source to cite">
+      {sources.map(([name]) => <button type="button" data-source>{name}</button>)}
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      {sources.map(([, date, note]) => <p data-note><strong>{date}</strong> · {note}</p>)}
+    </div>
+  </div>
+
+  <div class="demo-controls decisions" role="group" aria-label="Simulated flight surgeon’s decision">
+    {['Cleared', 'Deferred', 'Not cleared'].map(choice => (
+      <button type="button" class="ws-btn" data-choice>{choice}</button>
+    ))}
+    <button type="button" class="ws-btn primary" data-file>Record decision</button>
+  </div>
+  <p class="demo-hint" role="status" data-feedback></p>
+  <div class="demo-controls tools">
+    <button type="button" class="ws-btn" data-add></button>
+    <button type="button" aria-controls="leo-history" aria-expanded="false" data-log></button>
+  </div>
+  <ol id="leo-history" aria-label="Review history" hidden></ol>
+</div>
+
+<script>
+  import { mountDemo } from './demo';
+
+  type Decision = { outcome: string; source: number };
+  type State = {
+    stage: number;
+    source: number;
+    draft: string;
+    filed: Partial<Record<number, Decision>>;
+    historyOpen: boolean;
+  };
+  // The three versions and worked decisions follow the bundled fictional Leo case.
+  const versions = ['Nurse handoff', 'Cardiology note', 'Signed restriction'];
+  const worked = [
+    'The example defers until cardiology follows up.',
+    'The example defers while the rhythm assessment is pending.',
+    'The example records “Not cleared” for Flight 09 only.',
+  ];
+  const initial: State = { stage: 0, source: 0, draft: '', filed: {}, historyOpen: false };
+
+  mountDemo<State>('leo-demo', initial, (root, getState, update) => {
+    const button = (selector: string) => root.querySelector<HTMLButtonElement>(selector)!;
+    const sources = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-source]'));
+    const notes = root.querySelectorAll<HTMLElement>('[data-note]');
+    const choices = root.querySelectorAll<HTMLButtonElement>('[data-choice]');
+    const result = root.querySelector<HTMLElement>('[data-result]')!;
+    const feedback = root.querySelector<HTMLElement>('[data-feedback]')!;
+    const file = button('[data-file]');
+    const add = button('[data-add]');
+    const toggle = button('[data-log]');
+    const log = root.querySelector<HTMLOListElement>('#leo-history')!;
+    const conflict = (s: State) => s.stage === 2 && s.draft === 'Cleared';
+
+    sources.forEach((el, source) => el.addEventListener('click', () => update({ ...getState(), source })));
+    choices.forEach(el => el.addEventListener('click', () => update({ ...getState(), draft: el.textContent! })));
+    file.addEventListener('click', () => {
+      const s = getState();
+      if (!s.draft || s.filed[s.stage] || conflict(s)) return;
+      const decision = { outcome: s.draft, source: s.source };
+      update({ ...s, filed: { ...s.filed, [s.stage]: decision }, draft: '' });
+      (add.hidden ? toggle : add).focus();
+    });
+    add.addEventListener('click', () => {
+      const s = getState();
+      const stage = s.stage + 1;
+      if (stage >= versions.length) return;
+      // A new document starts an independent review even if there was an unfiled draft.
+      update({ ...s, stage, source: stage + 1, draft: '' });
+      sources[stage + 1].focus();
+    });
+    toggle.addEventListener('click', () => {
+      const s = getState();
+      update({ ...s, historyOpen: !s.historyOpen });
+      if (!s.historyOpen) log.scrollIntoView({ block: 'nearest' });
+    });
+
+    return (s) => {
+      const saved = s.filed[s.stage];
+      result.textContent = saved?.outcome ?? (s.stage ? 'Review reopened' : 'Awaiting review');
+      sources.forEach((el, index) => {
+        el.hidden = index > s.stage + 1;
+        el.setAttribute('aria-pressed', String(index === s.source));
+        notes[index].hidden = index !== s.source;
+      });
+      choices.forEach(el => {
+        el.disabled = !!saved;
+        el.setAttribute('aria-pressed', String(el.textContent === (saved?.outcome ?? s.draft)));
+      });
+      file.textContent = saved ? 'Recorded' : 'Record decision';
+      file.disabled = !!saved || !s.draft || conflict(s);
+      if (saved) {
+        feedback.textContent = `Cited “${sources[saved.source].textContent}”. ${worked[s.stage]}`;
+      } else if (conflict(s)) {
+        feedback.textContent = 'The signed restriction still applies. Only the full simulation supports a documented override.';
+      } else if (s.draft) {
+        feedback.textContent = `Record “${s.draft}” with “${sources[s.source].textContent}” as your source.`;
+      } else {
+        feedback.textContent = s.stage
+          ? 'New evidence reopened the review. Check the updated record and choose a fresh decision.'
+          : 'Pick a source and a decision as the fictional flight surgeon, or add the next record.';
+      }
+      add.hidden = s.stage === versions.length - 1;
+      add.textContent = s.stage ? '+ Add signed restriction' : '+ Add cardiology note';
+      add.classList.toggle('primary', !!saved);
+      toggle.textContent = `${s.historyOpen ? 'Hide history' : 'History'} (${s.stage + 1})`;
+      toggle.setAttribute('aria-expanded', String(s.historyOpen));
+      log.hidden = !s.historyOpen;
+      if (s.historyOpen) {
+        log.replaceChildren(...versions.slice(0, s.stage + 1).map((label, index) => {
+          const entry = document.createElement('li');
+          const record = s.filed[index];
+          const status = record ? `${record.outcome} · Cited “${sources[record.source].textContent}”`
+            : index === s.stage ? 'Open' : 'Superseded before decision';
+          entry.textContent = `${label} — ${status}`;
+          return entry;
+        }));
+      }
+    };
+  });
+</script>
+
+<style>
+  dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  dl div + div { border-left: 1px solid var(--ws-line); padding-left: 12px; }
+  dd { font-size: 1.03rem; font-weight: 650; color: var(--ws-accent); }
+  [data-result] { color: var(--ws-warm); }
+  .sources { display: flex; flex-wrap: wrap; gap: 3px; margin: 9px 0 8px; border-bottom: 1px solid var(--ws-line); }
+  .sources button, [data-log] { color: var(--ws-accent); font-size: .84rem; font-weight: 600; padding: 6px 10px; min-height: 34px; }
+  .sources button:hover, .sources button[aria-pressed=true], [data-log]:hover { background: var(--ws-hover); }
+  .sources button[aria-pressed=true] { box-shadow: inset 0 -3px var(--ws-accent); }
+  [data-note] { min-height: 2.85em; font-size: .91rem; line-height: 1.42; }
+  .decisions, .tools { margin-top: 12px; }
+  .decisions button { flex: 1 1 auto; padding-inline: 9px; }
+  .decisions button:disabled { cursor: default; }
+  .decisions button:disabled:not([aria-pressed=true]) { color: var(--ws-muted); background: var(--ws-tint); border-color: var(--ws-line); }
+  [data-feedback] { margin-top: 7px; }
+  [data-log] { margin-left: auto; }
+  ol { padding: 9px 0 0 1.4rem; font-size: .86rem; }
+  li { padding-block: 4px; }
+  li::marker { color: var(--ws-accent); font-family: var(--ws-mono); }
+  @container demo (max-width: 450px) {
+    .decisions [data-file] { flex-basis: 100%; }
+    .decisions button { padding-inline: 6px; font-size: .85rem; }
+    .sources button { flex: 1 1 42%; padding-inline: 4px; }
+    dl { gap: 6px; }
+    dl div + div { padding-left: 6px; }
+    dd { font-size: .92rem; }
+  }
+  @media (pointer: coarse) {
+    .sources button, [data-log] { min-height: 44px; }
+  }
+</style>

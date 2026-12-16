@@ -1,0 +1,149 @@
+---
+const charts = ['Sam', 'Lee'];
+---
+
+<div id="phrase-demo" hidden>
+  <p>Toggle blocks to fit one draft to both fictional charts.</p>
+  <div class="demo-controls" role="group" aria-label="Phrase blocks">
+    <button type="button" class="ws-btn" data-block="link"><b aria-hidden="true">@</b> Name link</button>
+    <button type="button" class="ws-btn" data-block="blank"><b aria-hidden="true">***</b> Wildcard</button>
+    <button type="button" class="ws-btn" data-block="plan"><b aria-hidden="true">☰</b> SmartList</button>
+  </div>
+
+  <div class="demo-box">
+    <div class="draft-bar">
+      <span class="demo-label">.FOLLOWUP</span>
+      <button type="button" class="ws-btn" data-copy>Copy draft</button>
+    </div>
+    <pre aria-label="Plain text draft" tabindex="0">Hello <span data-name></span>,&#10;Please return in <span data-weeks></span> weeks.<span data-plan></span></pre>
+    <p class="demo-hint" role="status" data-feedback></p>
+  </div>
+
+  <div class="charts">
+    {charts.map((name) => (
+      <div data-chart={name}>
+        <div class="chart-bar">
+          <strong>{name}</strong>
+          <select aria-label={`Test interval for ${name}`}>
+            {[2, 4, 6, 8].map((weeks) => <option value={weeks}>{weeks} weeks</option>)}
+          </select>
+          <span data-result></span>
+        </div>
+        <p>Hello <span data-field="name"></span>,<br />Please return in <span data-field="weeks"></span> weeks.</p>
+      </div>
+    ))}
+  </div>
+  <p class="demo-hint" role="status" data-check></p>
+</div>
+
+<script>
+  import { mountDemo } from './demo';
+
+  type Block = 'link' | 'blank' | 'plan';
+  type State = Record<Block, boolean> & { intervals: number[] };
+  const initial: State = { link: true, blank: false, plan: false, intervals: [4, 2] };
+
+  mountDemo<State>('phrase-demo', initial, (root, getState, update) => {
+    const blocks = root.querySelectorAll<HTMLButtonElement>('[data-block]');
+    const charts = root.querySelectorAll<HTMLElement>('[data-chart]');
+    const draft = root.querySelector('pre')!;
+    const name = draft.querySelector<HTMLElement>('[data-name]')!;
+    const weeks = draft.querySelector<HTMLElement>('[data-weeks]')!;
+    const plan = draft.querySelector<HTMLElement>('[data-plan]')!;
+    const check = root.querySelector<HTMLElement>('[data-check]')!;
+    const feedback = root.querySelector<HTMLElement>('[data-feedback]')!;
+
+    blocks.forEach(button => button.addEventListener('click', () => {
+      const key = button.dataset.block as Block;
+      const state = getState();
+      update({ ...state, [key]: !state[key] });
+    }));
+    charts.forEach((chart, i) => {
+      const select = chart.querySelector('select')!;
+      select.addEventListener('change', () => {
+        const state = getState();
+        const intervals = [...state.intervals];
+        intervals[i] = Number(select.value);
+        update({ ...state, intervals });
+      });
+    });
+    root.querySelector('[data-copy]')!.addEventListener('click', async () => {
+      const state = getState();
+      try {
+        await navigator.clipboard.writeText(draft.textContent!);
+        if (getState() === state) feedback.textContent = 'Draft copied for testing.';
+      } catch {
+        if (getState() !== state) return;
+        const range = document.createRange();
+        range.selectNodeContents(draft);
+        window.getSelection()?.removeAllRanges();
+        window.getSelection()?.addRange(range);
+        feedback.textContent = 'Clipboard unavailable. Copy the selected draft manually.';
+      }
+    });
+
+    return (state) => {
+      feedback.textContent = '';
+      for (const button of blocks)
+        button.setAttribute('aria-pressed', String(state[button.dataset.block as Block]));
+      name.textContent = state.link ? '@NAME@' : 'Sam';
+      weeks.textContent = state.blank ? '***' : '4';
+      name.classList.toggle('token', state.link);
+      weeks.classList.toggle('token', state.blank);
+      // A SmartList plan copies as a setup instruction, never as a working list.
+      plan.textContent = state.plan ? '\nVisit type: [[INSERT SMARTLIST IN EPIC: VISIT_TYPE]]' : '';
+
+      const issues: string[] = [];
+      charts.forEach((chart, i) => {
+        const interval = state.intervals[i];
+        chart.querySelector('select')!.value = String(interval);
+        const greeting = chart.querySelector<HTMLElement>('[data-field=name]')!;
+        const duration = chart.querySelector<HTMLElement>('[data-field=weeks]')!;
+        const wrongName = !state.link && chart.dataset.chart !== name.textContent;
+        const wrongTime = !state.blank && String(interval) !== weeks.textContent;
+        greeting.textContent = state.link ? chart.dataset.chart! : name.textContent;
+        duration.textContent = state.blank ? String(interval) : weeks.textContent;
+        greeting.classList.toggle('stale', wrongName);
+        duration.classList.toggle('stale', wrongTime);
+        const result = chart.querySelector<HTMLElement>('[data-result]')!;
+        result.textContent = wrongName || wrongTime ? '! Stale' : state.plan ? 'Setup' : '✓ Match';
+        result.classList.toggle('attention', wrongName || wrongTime || state.plan);
+        if (wrongName) issues.push(`The greeting still says Sam for ${chart.dataset.chart}. Add a name link.`);
+        if (wrongTime) issues.push(`${chart.dataset.chart}’s chart says ${interval} weeks. Replace the fixed 4 with a wildcard.`);
+      });
+      const hint = issues[0] ?? (state.blank
+        ? 'Both intervals match. The simulation fills *** for you. In Epic, the writer fills it in.'
+        : 'Both use 4 weeks. Change either interval to test a different visit.');
+      check.textContent = state.plan
+        ? `The list is a placeholder. Set up phone and office choices in Epic. ${issues[0] ?? ''}`
+        : hint;
+    };
+  });
+</script>
+
+<style>
+  #phrase-demo { display: grid; gap: 10px; font-size: .92rem; }
+  #phrase-demo .ws-btn { font-size: .86rem; padding: 6px 11px; gap: 7px; min-height: 36px; }
+  .ws-btn b { font: bold 1rem var(--ws-mono); color: var(--ws-accent); }
+  .draft-bar, .chart-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .draft-bar { justify-content: space-between; }
+  pre { margin: 4px 0 0; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .92rem; }
+  .token { background: var(--ws-hover); color: var(--ws-accent); font-weight: 700; }
+  [data-plan], .chart-bar .attention, .stale { color: var(--ws-warm); }
+  .stale { font-weight: 700; text-decoration: underline wavy; text-underline-offset: 3px; }
+  .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  [data-chart] + [data-chart] { padding-left: 14px; border-left: 1px solid var(--ws-line); }
+  [data-chart] p { font-size: .88rem; margin-top: 3px; }
+  [data-result] { color: var(--ws-accent); margin-left: auto; font: 600 .81rem var(--ws-mono); }
+  select { background: var(--ws-paper); border: 1px solid var(--ws-line); font-size: .85rem; padding: 4px; }
+  @container demo (max-width: 440px) {
+    .charts { grid-template-columns: 1fr; }
+    [data-chart] + [data-chart] { padding: 9px 0 0; border-left: 0; border-top: 1px solid var(--ws-line); }
+    .chart-bar { gap: 9px; }
+    select { font-size: 1rem; }
+    #phrase-demo .ws-btn { flex: 1 0 auto; }
+  }
+  @media (pointer: coarse) {
+    #phrase-demo .ws-btn, select { min-height: 44px; }
+  }
+</style>

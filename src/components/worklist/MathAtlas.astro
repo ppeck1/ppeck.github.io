@@ -1,0 +1,127 @@
+---
+const crates = [9, 12, 16, 14, 8, 11, 7, 13, 10, 12, 8, 9];
+---
+
+<div id="math-demo" hidden>
+  <p>Pick a crate, then drag the weight slider. Only the first four belong to the sample.</p>
+  <div class="means">
+    {[4,12].map(n => (
+      <div data-group={n}>
+        <span class="demo-label">{n === 4 ? 'First 4' : 'All 12'}</span>
+        <strong></strong>
+        <span data-delta></span>
+      </div>
+    ))}
+  </div>
+  <div class="plot" role="group" aria-label="Choose a crate to weigh">
+    {crates.map((kg, i) => (
+      <button type="button" data-mass={kg}>
+        <span class="bar"><b>{kg}</b></span>
+        <span class="number">{i + 1}</span>
+      </button>
+    ))}
+    <i aria-hidden="true"></i><i aria-hidden="true"></i>
+  </div>
+  <div class="weight">
+    <label for="crate-mass"></label>
+    <input type="range" id="crate-mass" min="1" max="30" step="1" />
+    <button type="button" class="ws-btn" data-pin>Pin comparison</button>
+  </div>
+  <p role="status" class="demo-hint"></p>
+</div>
+
+<script>
+  import { mountDemo } from './demo';
+
+  const bars = Array.from(document.querySelectorAll<HTMLButtonElement>('#math-demo [data-mass]'));
+  const weights = bars.map(bar => Number(bar.dataset.mass));
+  const sum = (values: number[], n: number) => values.slice(0, n).reduce((a, b) => a + b, 0);
+  const delta = (d: number) => (d > 0 ? '+' : '') + d.toFixed(2);
+
+  mountDemo('math-demo', { index: 3, values: weights, baseline: weights, pinned: false }, (root, getState, update) => {
+    const range = root.querySelector('input')!;
+    const pin = root.querySelector('button[data-pin]')!;
+    const groups = root.querySelectorAll<HTMLElement>('[data-group]');
+    const lines = root.querySelectorAll('i');
+
+    bars.forEach((bar, index) => bar.addEventListener('click', () => update({ ...getState(), index })));
+    range.addEventListener('input', () => {
+      const { index, values } = getState();
+      const edited = [...values];
+      edited[index] = range.valueAsNumber;
+      update({ ...getState(), values: edited });
+    });
+    pin.addEventListener('click', () => {
+      const state = getState();
+      update({ ...state, baseline: state.pinned ? weights : state.values, pinned: !state.pinned });
+    });
+
+    return ({ index, values, baseline, pinned }) => {
+      bars.forEach((bar, i) => {
+        bar.setAttribute('aria-label', 'Crate ' + (i + 1) + ', ' + values[i] + ' kg');
+        bar.setAttribute('aria-pressed', String(i === index));
+        bar.style.setProperty('--mass', values[i] / 30 * 100 + '%');
+        bar.querySelector('b')!.textContent = String(values[i]);
+      });
+      groups.forEach((group, i) => {
+        const n = Number(group.dataset.group);
+        const mean = sum(values, n) / n;
+        const base = sum(baseline, n) / n;
+        group.querySelector('strong')!.textContent = mean.toFixed(2) + ' kg';
+        group.querySelector('[data-delta]')!.textContent = delta(mean - base) + (pinned ? ' vs pin' : ' vs start');
+        lines[i].style.bottom = mean / 30 * 100 + '%';
+      });
+      range.valueAsNumber = values[index];
+      range.setAttribute('aria-valuetext', values[index] + ' kg');
+      root.querySelector('label')!.textContent = 'Crate ' + (index + 1) + ' · ' + values[index] + ' kg';
+      pin.textContent = pinned ? 'Remove pin' : 'Pin comparison';
+      const diff = values[index] - baseline[index];
+      const hint = index < 4
+        ? 'Each extra kilo moves the sample mean three times as far as the overall mean.'
+        : 'This crate sits outside the sample. Its weight changes only the overall mean.';
+      const change = (diff > 0 ? '+' : '') + diff + ' kg';
+      const result = index < 4
+        ? `Crate ${index + 1} · ${change} ÷ 4 gives ${delta(diff / 4)} kg for the sample. Divide by 12 for ${delta(diff / 12)} kg overall.`
+        : `Crate ${index + 1} is outside the sample. Only the overall mean changes by ${change} ÷ 12, or ${delta(diff / 12)} kg.`;
+      root.querySelector('[role=status]')!.textContent = diff ? result :
+        !pinned && index === 3 ? 'Try 26 kg. Which average moves farther?' : hint;
+    };
+  });
+</script>
+
+<style>
+  #math-demo { font-size: .91rem; }
+  .means { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .means > div { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; color: var(--ws-accent); }
+  .means > div + div { color: var(--ws-warm); }
+  .means .demo-label { width: 100%; color: inherit; }
+  .demo-label::before { content: ''; display: inline-block; width: 1.25rem; border-top: 2px solid; margin-right: 6px; vertical-align: middle; }
+  [data-group="12"] .demo-label::before { border-top-style: dashed; }
+  .means strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  [data-delta] { color: var(--ws-muted); font: .79rem var(--ws-mono); }
+  .plot {
+    position: relative; display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); height: 106px;
+    margin: 26px 0 28px;
+    background: repeating-linear-gradient(to top, var(--ws-line) 0 1px, transparent 1px 33.3333%);
+  }
+  .plot button { position: relative; color: var(--ws-warm); }
+  .plot button:nth-child(-n+4) { color: var(--ws-accent); }
+  .plot button:hover { background: var(--ws-hover); }
+  .bar { position: absolute; bottom: 0; height: var(--mass); width: 74%; left: 13%; background: color-mix(in srgb, currentColor 34%,var(--ws-paper)); border-top: 2px solid; }
+  .plot b, .number { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 .8rem/1.3 var(--ws-mono); }
+  .plot b { bottom: calc(100% + 3px); color: var(--ws-ink); z-index: 1; background: var(--ws-paper); }
+  .number { top: 100%; width: 100%; color: var(--ws-muted); padding: 2px 0; }
+  [aria-pressed=true] .bar { background: currentColor; }
+  [aria-pressed=true] .number { background: var(--ws-ink); color: var(--ws-paper); }
+  i { position: absolute; width: 33.333%; border-top: 2px solid var(--ws-accent); pointer-events: none; }
+  i + i { width: 100%; border-top: 2px dashed var(--ws-warm); }
+  .weight { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+  .weight label { font-weight: 600; font-variant-numeric: tabular-nums; }
+  input { flex: 1; min-width: 0; cursor: pointer; accent-color: var(--ws-accent); height: 40px; }
+  @container demo (max-width: 420px) {
+    .weight { flex-wrap: wrap; justify-content: space-between; gap: 4px; }
+    input { order: -1; flex-basis: 100%; }
+    .plot b, .number { font-size: .73rem; }
+    .weight .ws-btn { font-size: .81rem; padding-inline: 6px; }
+  }
+</style>

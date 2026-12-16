@@ -1,0 +1,226 @@
+---
+import { workspaces } from './atlas.mjs';
+const views = ['Workboard', 'Capsule', 'Today'];
+const actions = {
+  repair: [['fix', 'Apply fix']],
+  check: [['start', 'Start'], ['finish', 'Pass'], ['fail', 'Fail'], ['why', 'Why?']],
+  scope: [['review', 'Review →']],
+  extra: [['start', 'Start'], ['finish', 'Finish']],
+  deliver: [['start', 'Start'], ['finish', 'Finish'], ['why', 'Why?']],
+};
+---
+
+<div id="atlas-demo" hidden>
+  <div class="tools">
+    <select aria-label="Sample project" autocomplete="off">
+      {workspaces.map((project, i) => <option value={i}>{project.name}</option>)}
+    </select>
+    <div class="switch" role="group" aria-label="Project Atlas views">
+      {views.map(name => <button type="button" data-view-name={name}>{name}</button>)}
+    </div>
+  </div>
+  <div class="next demo-box" role="status" aria-atomic="true">
+    <div><span class="demo-label" data-caption></span><strong data-next-task></strong></div>
+    <span class="revision" data-revision></span>
+  </div>
+  <div data-page-name="Workboard">
+    {Object.entries(actions).map(([id, buttons]) => (
+      <div class="task" data-task={id} hidden>
+        <span class="status"></span><span class="title"></span>
+        <div class="demo-controls">
+          {buttons.map(([action, title]) => <button class="ws-btn" type="button" data-action={action}>{title}</button>)}
+        </div>
+      </div>
+    ))}
+    <p class="demo-hint" role="status" data-message></p>
+  </div>
+  <div class="review" data-page-name="Review" hidden>
+    <div>
+      <div class="demo-label">Current plan</div>
+      <p data-current></p>
+    </div>
+    <div class="proposed">
+      <div class="demo-label">AI proposal · Additional task</div>
+      <strong data-scope></strong>
+    </div>
+    <p class="demo-hint" data-evidence></p>
+    <div class="demo-controls">
+      <button class="ws-btn primary" type="button" data-action="accept">Accept &amp; add task</button>
+      <button class="ws-btn" type="button" data-action="decline">Decline</button>
+      <button class="ws-btn" type="button" data-action="back">Decide later</button>
+    </div>
+  </div>
+  <div class="capsule" data-page-name="Capsule" hidden>
+    <div class="demo-label">Accepted scope</div>
+    <p data-goal></p>
+    <p class="demo-hint" data-proposal></p>
+    <p data-source-note></p>
+    <div class="demo-label">Activity · Newest first</div>
+    <ol data-log aria-label="Project activity"></ol>
+  </div>
+  <div data-page-name="Today" hidden>
+    {workspaces.map((project,i) => (
+      <button type="button" class="overview" data-open={i}>
+        <strong>{project.name}</strong><span data-resume></span><span class="demo-hint"></span>
+        <span aria-hidden="true">→</span>
+      </button>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { mountDemo } from './demo';
+  import { workspaces, startProject, workboard, actOnTask } from './atlas.mjs';
+
+  const initial = { index: 0, records: workspaces.map(startProject), view: 'Workboard', why: '' };
+  mountDemo('atlas-demo', initial, (root, getState, update) => {
+    const get = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+    const all = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
+    const select = root.querySelector('select')!;
+    const tabs = all('[data-view-name]');
+    const boardTab = tabs[0];
+    function show(view: string, index = getState().index) {
+      update({ ...getState(), index, view, why: '' });
+    }
+    select.addEventListener('change', () => show('Workboard', Number(select.value)));
+    tabs.forEach(button => button.addEventListener('click', () => show(button.dataset.viewName!)));
+    all('[data-open]').forEach(button => button.addEventListener('click', () => {
+      show('Workboard', Number(button.dataset.open));
+      boardTab.focus();
+    }));
+    all('[data-action]').forEach(button => button.addEventListener('click', () => {
+      const { index, records } = getState();
+      const id = button.closest<HTMLElement>('[data-task]')?.dataset.task ?? 'scope';
+      const action = button.dataset.action!;
+      if (action === 'review') {
+        show('Review');
+        get('[data-action=accept]').focus();
+        return;
+      }
+      if (action === 'why') {
+        update({ ...getState(), why: getState().why === id ? '' : id });
+        return;
+      }
+      const changed = [...records];
+      if (action !== 'back') changed[index] = actOnTask(workspaces[index], records[index], id, action);
+      update({ index, records: changed, view: 'Workboard', why: '' });
+      // The action that just ran may have disappeared. Continue on the same
+      // task or the next actionable row, even when using only the keyboard.
+      const target = get('[data-task="' + id + '"]:not([hidden]) button:not([hidden]):not([data-action=why])') ??
+        get('[data-task]:not([hidden]) .primary:not([hidden])') ?? tabs[1];
+      target.focus({ preventScroll: true });
+    }));
+
+    return ({ index, records, view, why }) => {
+      const project = workspaces[index], record = records[index];
+      const { tasks, blockers, next, nextId, revision, complete } = workboard(project, record);
+      const today = view === 'Today';
+      select.value = String(index);
+      select.disabled = today;
+      for (const tab of tabs)
+        tab.setAttribute('aria-pressed', String(tab.dataset.viewName === (view === 'Review' ? 'Workboard' : view)));
+      for (const page of all('[data-page-name]')) page.hidden = view !== page.dataset.pageName;
+      const review = view === 'Review';
+      get('[data-caption]').textContent = today ? 'Today · All projects' : review ? 'Review request' :
+        complete ? 'Complete' : 'Recommended next action';
+      get('[data-next-task]').textContent = today ? 'Pick a project to resume' : review ? project.proposal : next;
+      get('[data-revision]').textContent = today ? records.filter(r => r.scope === 'Pending').length + ' to review'
+        : 'Capsule v' + revision;
+      if (today) {
+        all('[data-open]').forEach((row, i) => {
+          const board = workboard(workspaces[i], records[i]);
+          const tally = ['Ready', 'Active', 'Decision', 'Blocked'].flatMap(status => {
+            const n = board.tasks.filter(task => task.status === status).length;
+            return n ? [n + ' ' + status.toLowerCase()] : [];
+          });
+          row.querySelector('[data-resume]')!.textContent = board.next;
+          row.querySelector('.demo-hint')!.textContent = board.complete ? 'Complete' : tally.join(' · ');
+        });
+      } else if (view === 'Capsule') {
+        get('[data-goal]').textContent = project.goal + (record.scope === 'Accepted' ? ' ' + project.scope : '');
+        get('[data-proposal]').textContent = 'AI proposal · ' + record.scope + ' · ' + project.proposal;
+        get('[data-source-note]').textContent = project.source + ' · ' + project.evidence;
+        get('[data-log]').replaceChildren(...[...record.log, 'Original plan accepted · Capsule v1'].map(text => {
+          const li = document.createElement('li');
+          li.textContent = text;
+          return li;
+        }));
+      } else if (review) {
+        get('[data-current]').textContent = project.goal;
+        get('[data-scope]').textContent = project.scope;
+        get('[data-evidence]').textContent = project.source + ' · ' + project.evidence;
+      } else {
+        for (const row of all('[data-task]')) {
+          const task = tasks.find(item => item.id === row.dataset.task);
+          row.hidden = !task;
+          if (!task) continue;
+          const { status, title, id } = task;
+          row.dataset.status = status;
+          row.querySelector('.status')!.textContent = status;
+          row.querySelector('.title')!.textContent = title;
+          const available = status === 'Blocked' ? ['why'] : status === 'Done' ? [] :
+            status === 'Active' ? ['finish','fail'] : ['start','fix','review'];
+          for (const button of row.querySelectorAll<HTMLButtonElement>('button')) {
+            const action = button.dataset.action!;
+            button.hidden = !available.includes(action);
+            button.classList.toggle('primary', id === nextId && !['fail','why'].includes(action));
+            button.setAttribute('aria-label', button.textContent + ' · ' + title);
+            if (action === 'why') button.setAttribute('aria-pressed', String(why === id));
+          }
+        }
+        get('[data-message]').textContent = why === 'deliver' ? 'Waiting on · ' + blockers.join(' · ')
+          : why === 'check' ? 'Retesting depends on this repair · ' + project.repair
+          : record.repair ? project.failure + ' Apply the fix before retesting.'
+          : record.check === 'Active' ? project.question + ' Choose a simulated result.'
+          : complete ? 'Open Capsule for the activity log or Today to switch projects.'
+          : record.log[0] ?? 'Start a check or review the AI proposal. Your choices change the plan.';
+      }
+    };
+  });
+</script>
+
+<style>
+  #atlas-demo { font-size: .91rem; line-height: 1.4; }
+  .tools, .switch, .next { display: flex; align-items: center; }
+  .tools { justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  select { min-height: 38px; background: var(--ws-paper); border: 1px solid var(--ws-line); font-weight: 600; padding: 4px 9px; }
+  .switch { background: var(--ws-tint); }
+  .switch button { font-size: .86rem; font-weight: 600; padding: 7px 11px; min-height: 38px; color: var(--ws-muted); }
+  .switch button:hover, .switch [aria-pressed=true] { background: var(--ws-hover); color: var(--ws-accent); }
+  .switch [aria-pressed=true] { box-shadow: inset 0 -3px var(--ws-accent); }
+  .next { margin-top: 10px; justify-content: space-between; gap: 6px; border-left: 3px solid var(--ws-accent); }
+  .next strong { display: block; font-size: 1rem; }
+  .revision { font: 600 .79rem var(--ws-mono); color: var(--ws-accent); white-space: nowrap; }
+  .task { display: grid; grid-template-columns: 6.1rem 1fr auto; align-items: center; gap: 4px 8px; padding: 6px 0; min-height: 49px; border-bottom: 1px solid var(--ws-line); }
+  .status { display: flex; align-items: center; gap: 7px; color: var(--ws-accent); font-weight: 650; font-size: .82rem; }
+  .status::before { content: ''; background: currentColor; width: 8px; height: 8px; }
+  [data-status=Blocked] .status { color: var(--ws-muted); }
+  [data-status=Blocked] .status::before { background: transparent; border: 1px solid currentColor; }
+  [data-status=Decision] .status { color: var(--ws-warm); }
+  [data-status=Decision] .status::before { transform: rotate(45deg); }
+  [data-status=Done] .status::before { content: '✓'; width: auto; height: auto; background: transparent; }
+  [data-status=Done] .title { color: var(--ws-muted); text-decoration: line-through; }
+  .task .ws-btn { min-width: 60px; }
+  [data-message] { margin-top: 9px; }
+  .review, .capsule { display: grid; gap: 9px; padding-top: 14px; }
+  .proposed { padding-left: 10px; border-left: 3px solid var(--ws-accent); }
+  .capsule ol { padding-left: 20px; font-size: .86rem; }
+  .capsule li { margin-bottom: 4px; }
+  .capsule li::marker { color: var(--ws-accent); }
+  .overview { width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; padding: 12px; border-bottom: 1px solid var(--ws-line); }
+  .overview:hover { background: var(--ws-hover); }
+  .overview span:last-child { grid-area: 1 / 2 / 4; align-self: center; color: var(--ws-accent); font-size: 1.25rem; }
+  @container demo (max-width: 465px) {
+    .switch, select { width: 100%; }
+    .switch button { flex: 1; padding-inline: 3px; }
+    .task { grid-template-columns: minmax(0,1fr) auto; }
+    .task .demo-controls { grid-area: 1 / 2 / 3; }
+    .next { flex-wrap: wrap; }
+    .tools select { font-size: 16px; }
+  }
+  @container demo (max-width: 330px) {
+    .task .demo-controls { flex-direction: column; }
+    .task .ws-btn { padding-inline: 7px; }
+  }
+  @media (pointer: coarse) { select, .switch button { min-height: 44px; } }
+</style>

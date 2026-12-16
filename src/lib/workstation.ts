@@ -1,4 +1,5 @@
 import { paintLandscape } from './landscape';
+import { restoreDemos, snapshotDemos } from '../components/worklist/demo';
 
 function setupWorkstation() {
   const root = document.querySelector<HTMLElement>('#workstation')!;
@@ -231,7 +232,6 @@ function setupWorkstation() {
       // Returning from an article should reopen a filtered list at the same row.
       const query = scroller.querySelector<HTMLInputElement>('[data-panel]:not([hidden]) input[type=search]');
       const row = link.closest('details');
-      const example = link.closest('article[data-project-key]');
       history.replaceState(
         {
           ...history.state,
@@ -240,9 +240,7 @@ function setupWorkstation() {
             link: link.getAttribute('href'),
             query: query?.value,
             open: !!row?.open,
-            example: example?.id,
-            step: example?.querySelector<HTMLElement>('[data-step]:not([hidden])')?.dataset.step,
-            scale: example?.querySelector<HTMLElement>('[data-scale][aria-pressed=true]')?.dataset.scale,
+            demos: snapshotDemos(),
           },
         },
         '',
@@ -293,13 +291,7 @@ function setupWorkstation() {
     const link = Array.from(panel.querySelectorAll('a')).find((a) => a.getAttribute('href') === saved.link);
     const row = link?.closest('details');
     if (row && saved.open) row.open = true;
-    if (saved.example) {
-      document
-        .getElementById(saved.example)
-        ?.dispatchEvent(
-          new CustomEvent('example:restore', { detail: { step: saved.step, scale: saved.scale } }),
-        );
-    }
+    restoreDemos(saved.demos);
     scroller.scrollTop = saved.top;
     link?.focus({ preventScroll: true });
     const { chartReturn, ...rest } = history.state;
