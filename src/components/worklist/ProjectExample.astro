@@ -1,0 +1,135 @@
+---
+import type { ProjectRow } from '../../lib/project-publication.mjs';
+import type { Example } from './examples';
+
+interface Props {
+  example: Example;
+  project: ProjectRow;
+  noteTitle?: string;
+}
+
+const { example, project, noteTitle } = Astro.props;
+const { name, slug, context, heading, intro, steps } = example;
+// The guided review ships with this site. The Math Atlas lives on a separate site.
+const trial = project.trialUrl?.replace(/^https:\/\/ppeck\.me\/demo\//, '/demo/');
+---
+
+<article id={`project-${slug}`} data-project-anchor data-project-key={slug} aria-labelledby={`title-${slug}`}>
+  <p class="ws-kicker">{name} · {context}</p>
+  <h3 id={`title-${slug}`}>{heading}</h3>
+  {intro && <p>{intro}</p>}
+  {steps ? (
+    <div aria-live="polite" aria-atomic="true">
+      {steps.map((step, index) => (
+        <div hidden={index !== 0} data-step={step.action}>
+          <dl class="sample">
+            {step.fields.map(([label, value]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>{step.question && <strong>{step.question} </strong>}{step.detail}</p>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div class="sample plot" aria-live="polite" aria-atomic="true">
+      {[2, 3].map((base) => (
+        <div data-quantity={base}>
+          <strong>{base * 2}</strong>
+          <span aria-hidden="true">{Array.from({ length: base * 5 }, (_, index) => <i hidden={index >= base * 2} />)}</span>
+        </div>
+      ))}
+    </div>
+  )}
+  <div class="actions">
+    {steps ? (
+      <button type="button" class="ws-btn primary" data-next hidden>{steps[0].action}</button>
+    ) : (
+      <div class="factors" role="group" aria-label="Scale factor" hidden>
+        {[1,2,3,4,5].map((factor) => (
+          <button type="button" class="ws-btn" aria-pressed={factor === 2} data-scale={factor}>{factor}×</button>
+        ))}
+      </div>
+    )}
+    {noteTitle && <a class="ws-btn" href={`/blog/${example.note}/`} aria-label={`Design note · ${noteTitle}`}>Design note</a>}
+  </div>
+  <div class="case-links">
+    <a href={project.writeupUrl} id={`project-${slug}-case`} data-project-case aria-label={`Open full case · ${project.title}`}>Full case</a>
+    {trial && <a href={trial} data-project-trial>{project.trialLabel}</a>}
+    {project.demoUrl && <a href={project.demoUrl} target="_blank" rel="noopener">{project.demoLinkLabel} ↗</a>}
+    {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener">GitHub ↗</a>}
+  </div>
+</article>
+
+<script>
+  for (const sample of document.querySelectorAll<HTMLElement>('article[data-project-key]')) {
+    const steps = sample.querySelectorAll<HTMLElement>('[data-step]');
+    const next = sample.querySelector<HTMLButtonElement>('[data-next]');
+    if (next && steps.length) {
+      let index = 0;
+      next.hidden = false;
+      const show = (target: number) => {
+        steps[index].hidden = true;
+        index = target;
+        steps[index].hidden = false;
+        next.textContent = steps[index].dataset.step ?? 'Next';
+      };
+      next.addEventListener('click', () => show((index + 1) % steps.length));
+      sample.addEventListener('example:restore', event => {
+        const action = (event as CustomEvent).detail.step;
+        const target = Array.from(steps).findIndex(step => step.dataset.step === action);
+        if (target >= 0) show(target);
+      });
+    }
+    const factors = sample.querySelector<HTMLElement>('.factors');
+    if (!factors) continue;
+    factors.hidden = false;
+    const buttons = factors.querySelectorAll<HTMLButtonElement>('[data-scale]');
+    sample.addEventListener('example:restore', event => {
+      const factor = (event as CustomEvent).detail.scale;
+      Array.from(buttons).find(button => button.dataset.scale === factor)?.click();
+    });
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+        for (const row of sample.querySelectorAll<HTMLElement>('[data-quantity]')) {
+          const count = Number(button.dataset.scale) * Number(row.dataset.quantity);
+          row.querySelector('strong')!.textContent = String(count);
+          row.querySelectorAll('i').forEach((block, index) => block.hidden = index >= count);
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+  article { padding: var(--ws-pad); color: var(--ws-ink); overflow-wrap: anywhere; }
+  article:not([hidden]) + article:not([hidden]) { border-top: 1px solid var(--ws-line); }
+  .ws-kicker { color: var(--ws-accent); }
+  h3 { font-size: clamp(1.22rem, 3cqw, 1.55rem); margin: 5px 0 12px; font-weight: 650; letter-spacing: -.025em; }
+  .sample { padding: 12px 15px; background: var(--ws-tint); border-left: 3px solid var(--ws-accent); margin: 14px 0; }
+  .sample div + div { margin-top: 10px; }
+  dt { font-size: .86rem; color: var(--ws-muted); }
+  dd { font-weight: 600; margin-top: 2px; white-space: pre-line; font-variant-numeric: tabular-nums; }
+  dl div + div:last-child dd { color: var(--ws-warm); }
+  .actions, .case-links, .factors { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .actions { margin-top: 16px; }
+  .case-links { border-top: 1px solid var(--ws-line); margin-top: 18px; padding-top: 10px; gap: 0 15px; }
+  .case-links a { padding: 5px 0; font-size: .85rem; font-weight: 600; color: var(--ws-accent); }
+  .case-links a:hover { text-decoration: underline; }
+  .plot div { display: grid; grid-template-columns: 2em 1fr; align-items: center; font: 600 1rem var(--ws-mono); }
+  .plot span { display: grid; gap: 2px; grid-template-columns: repeat(15, 1fr); }
+  .plot i { background: var(--ws-accent); height: 24px; }
+  .plot div + div i { background: var(--ws-warm); }
+  .factors { gap: 4px; }
+  .factors button { padding: 5px; min-width: 40px; }
+  .factors button[aria-pressed="true"] { background: var(--ws-hover); border-color: var(--ws-accent); box-shadow: inset 0 -3px var(--ws-accent); }
+  @media (pointer: coarse) {
+    .case-links a { padding: 11px 0; }
+    .factors button { min-width: 44px; }
+  }
+</style>

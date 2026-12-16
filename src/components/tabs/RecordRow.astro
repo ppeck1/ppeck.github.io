@@ -1,0 +1,73 @@
+---
+interface Props {
+  label: string;
+  title: string;
+  subtitle?: string;
+  href?: string;
+}
+
+const { label, title, subtitle, href } = Astro.props;
+---
+
+<div class="record-row">
+  <dt>{label}</dt>
+  <dd>
+    <strong>{href ? <a href={href}>{title}</a> : title}</strong>
+    {subtitle && <small>{subtitle}</small>}
+    <slot />
+  </dd>
+</div>
+
+<style>
+  .record-row {
+    display: grid;
+    grid-template-columns: minmax(10.75rem, 26%) minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--ws-line);
+  }
+
+  .record-row:last-child { border-bottom: none; }
+
+  dt {
+    font: 0.8rem/1.45 var(--ws-mono);
+    color: var(--ws-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    display: block;
+    font-weight: 650;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  small {
+    display: block;
+    font-size: 0.85rem;
+    margin-top: 0.125rem;
+    color: var(--ws-muted);
+  }
+
+  dd :global(p) { margin: 0.3rem 0 0; }
+
+  dd :global(a:not(.ws-btn)) {
+    display: inline-block;
+    color: var(--ws-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  dd > :global(p + a) { margin-top: 0.25rem; }
+
+  @container (max-width: 580px) {
+    .record-row { grid-template-columns: 1fr; gap: 0.25rem; }
+  }
+</style>

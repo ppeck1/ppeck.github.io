@@ -48,8 +48,8 @@ test('metadata loss does not change selected projects or their ordering', () => 
 });
 
 test('audience ordering keeps the clinical sequence and promotes only the authored learning lead', () => {
-  const clinical = ['preflight-review', 'smartphrase-builder', 'hospital-break-coverage', 'bag_of_holding', 'project-atlas'];
-  const projects = clinical.map((slug, index) => project(slug, { priority: index === 0 ? 0.5 : index, portfolioGroup: 'selected' }));
+  const clinical = ['preflight-review', 'smartphrase-builder', 'project-atlas', 'resume-tailor'];
+  const projects = clinical.map((slug, index) => project(slug, { priority: index + 1, portfolioGroup: 'selected' }));
   projects.push(project('mathematical-expression-atlas', { priority: 5, portfolioGroup: 'selected', audiencePriority: { learning: 0 } }));
   projects.push(project('supporting-tool', { priority: 0, portfolioGroup: 'tools' }));
   const rows = projectRows(projects), before = structuredClone(rows);

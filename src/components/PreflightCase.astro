@@ -139,7 +139,6 @@ const stages = [
     line-height: 1.65;
   }
   :global([data-theme='dark']) .preflight { --ink: #75e1d1; }
-  :global(body:has(.preflight) .theme-toggle) { position: absolute; color: var(--text-primary); }
   :global(body:has(.preflight) .back-link) { color: var(--text-primary); position: relative; z-index: 1; }
   .cover {
     position: relative;
@@ -268,7 +267,7 @@ const stages = [
   @media (max-width: 720px) {
     .intro { padding: 1.6rem 1.25rem; }
     .cover::after { background: linear-gradient(90deg,#071731f5,#07173145),linear-gradient(0deg,#071731e6 7%,#07173166 78%,#07173115); }
-    .cover img { object-position: 57% center; }
+    .cover img { object-position: 78% center; }
     .facts, .inputs { grid-template-columns: 1fr; gap: .65rem; }
     .facts, .body { padding-inline: 1.18rem; }
     .compare { grid-template-columns: 1fr; gap: 1.3rem; }

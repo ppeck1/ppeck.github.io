@@ -30,11 +30,23 @@ function caseLinks(section) {
 }
 assert.deepEqual(
   caseLinks(selected),
-  ['preflight-review', 'smartphrase-builder', 'hospital-break-coverage', 'bag_of_holding', 'project-atlas', 'mathematical-expression-atlas'],
-  'Preflight should lead Selected Work without displacing the existing cases'
+  ['preflight-review', 'smartphrase-builder', 'project-atlas', 'resume-tailor', 'mathematical-expression-atlas'],
+  'The five interactive examples should match the public résumé in order'
 );
+const archive = home.split('id="group-archive"')[1]?.split('</section>')[0] ?? '';
+for (const slug of ['hospital-break-coverage', 'bag_of_holding']) {
+  assert.ok(caseLinks(archive).includes(slug), `Keep ${slug} in the project archive`);
+}
+for (const link of caseLinks(home)) {
+  await access(`dist/projects/${link}/index.html`);
+  assert.equal(home.split(`id="project-${link}"`).length - 1, 1, `One destination for ${link}`);
+}
+for (const file of ['resume.pdf','resume/page-1.webp','resume/page-2.webp','portrait.webp']) {
+  assert.ok(home.includes(`/assets/${file}`), `Missing workstation asset ${file}`);
+  await access(`dist/assets/${file}`);
+}
 assert.equal(home.split('id="project-preflight-review"').length - 1, 1, 'Preflight should appear in just one project group');
-assert.ok(selected.includes('href="https://ppeck.me/demo/preflight-review/#leo"'), 'Selected Work should open Leo’s handoff directly');
+assert.ok(selected.includes('href="/demo/preflight-review/#leo"'), 'Selected Work should open the bundled handoff directly');
 assert.ok(selected.includes('data-project-audience="learning"'), 'Selected cards need an explicit learning-design choice');
 assert.ok(selected.includes('href="https://ppeck.me/mathcards/#card/ratio-scale"'), 'Math Atlas trial must open the actual first lesson');
 assert.ok(selected.includes('Try a 30-second lesson.'));
@@ -70,6 +82,9 @@ const [preflight, story, feed] = await Promise.all([
 assert.ok(home.includes(`href="${preflightPath}"`) && home.includes(`href="${storyPath.slice(0,-1)}"`));
 assert.ok(feed.includes(storyPath), 'Publish the Preflight article in the notes feed');
 assert.ok(!preflight.includes('codeRepository'), 'Preflight keeps its source private');
+for (const html of [home, preflight, story]) {
+  assert.ok(html.includes('id="workstation"') && html.includes('id="chart-content"'), 'The chart window should surround all page types');
+}
 assert.ok(preflight.includes(`href="${storyPath}"`) && story.includes(`href="${preflightPath}"`));
 assert.ok(preflight.includes(`src="${demoPath}"`) && story.includes(`href="${demoPath}#leo"`));
 for (const asset of ['nurse-handoff.png', 'nurse-handoff-mobile.png', 'horizon.webp']) {

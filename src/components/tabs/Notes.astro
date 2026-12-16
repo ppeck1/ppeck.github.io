@@ -1,184 +1,164 @@
 ---
-// Notes.astro - Blog posts list
 import { getCollection } from 'astro:content';
+import { examples } from '../worklist/examples';
 
-const allPosts = await getCollection('blog', ({ data }) => {
-  return data.draft !== true;
+const published = new Set((await getCollection('projects', ({ data }) => !data.draft)).map(({ slug }) => slug));
+const related = examples.filter(example => published.has(example.slug));
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map(({ data, slug }) => ({ data, slug, project: related.find(example => example.note === slug) }));
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
 });
 
-const posts = allPosts.sort((a, b) =>
-  b.data.date.valueOf() - a.data.date.valueOf()
-);
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC'
-  }).format(date);
-}
 ---
 
-<div class="tab-panel" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" tabindex="0" hidden>
-  <h2>Notes - Progress Notes and Field Observations</h2>
-
-  <p class="tldr"><strong>TL;DR:</strong> Short essays and working notes on clinical systems, AI governance, documentation, workflow geometry, cognitive load, and the strange middle ground between disciplines.</p>
-
-  <p>The notes section is not a traditional blog. It is closer to a public notebook: observations, working language, project reflections, and attempts to name patterns before the categories fully settle.</p>
-
-  <div class="posts-list">
-    {posts.length === 0 ? (
-      <p class="no-posts">No posts yet. Check back soon!</p>
-    ) : (
-      posts.map((post) => (
-        <article class="post-card">
-          <div class="post-meta">
-            <time datetime={post.data.date.toISOString()}>
-              {formatDate(post.data.date)}
-            </time>
-            {post.data.tags && post.data.tags.length > 0 && (
-              <div class="post-tags">
-                {post.data.tags.slice(0, 3).map(tag => (
-                  <span class="tag">{tag}</span>
-                ))}
-              </div>
-            )}
-          </div>
-          {post.data.image && (
-            <a href={`/blog/${post.slug}`} class="post-image-link" aria-label={`Open ${post.data.title}`}>
-              <img src={post.data.image} alt={post.data.imageAlt || `${post.data.title} image`} loading="lazy" />
-            </a>
-          )}
-          <h3>
-            <a href={`/blog/${post.slug}`}>{post.data.title}</a>
-          </h3>
-          <p class="post-description">{post.data.description}</p>
-        </article>
-      ))
-    )}
+<div class="notes">
+  <div class="heading">
+    <h2 class="ws-kicker">Field notes</h2>
+    <span role="status" data-note-count>{posts.length} notes</span>
+    <a href="/blog/rss.xml" class="rss">RSS feed</a>
   </div>
-
-  {posts.length > 0 && (
-    <div class="view-all">
-      <p><strong>These notes will change over time.</strong> E-MyR is intentionally a living chart, not a frozen snapshot.</p>
-    </div>
-  )}
+  <div class="search" hidden>
+    <input
+      type="search"
+      placeholder="Search titles, summaries and topics"
+      aria-label="Search field notes"
+      aria-controls="field-notes"
+      autocomplete="off"
+    />
+    <button type="button" class="ws-btn" hidden>Clear</button>
+  </div>
+  <div id="field-notes">
+    {posts.map(({ data, slug, project }, index) => (
+      <details name="field-note" open={index === 0} data-topics={[project?.name, ...(data.tags ?? [])].join(' ')}>
+        <summary>
+          <time datetime={data.date.toISOString()}>{dateFormat.format(data.date)}</time>
+          <span>{data.title}</span>
+        </summary>
+        <p>{data.description}</p>
+        <div class="links">
+          <a href={'/blog/' + slug} aria-label={'Read note — ' + data.title}>Read note →</a>
+          {project && <a href={'#project-' + project.slug}>Try {project.name} →</a>}
+        </div>
+      </details>
+    ))}
+    <p data-empty-notes hidden={posts.length > 0}>No notes found.</p>
+  </div>
 </div>
 
+<script>
+  function mountNotes() {
+    const root = document.querySelector<HTMLElement>('.notes');
+    const search = root?.querySelector<HTMLElement>('.search');
+    const input = search?.querySelector('input');
+    const clear = search?.querySelector('button');
+    const count = root?.querySelector<HTMLElement>('[data-note-count]');
+    const empty = root?.querySelector<HTMLElement>('[data-empty-notes]');
+    if (!root || !search || !input || !clear || !count || !empty) return;
+
+    const simplify = (text: string) => text.toLowerCase()
+      .normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, '').replace(/[-–]/g, ' ');
+    const notes = Array.from(root.querySelectorAll('details'), row => ({
+      row,
+      text: simplify([row.querySelector('summary')?.textContent, row.querySelector('p')?.textContent, row.dataset.topics].join(' ')),
+    }));
+
+    const filter = () => {
+      const terms = simplify(input.value).split(/\s+/).filter(Boolean);
+      const results = notes.filter(({ row, text }) => {
+        row.hidden = !terms.every(term => text.includes(term));
+        return !row.hidden;
+      });
+      clear.hidden = !input.value;
+      empty.hidden = results.length > 0;
+      count.textContent = results.length + (results.length === 1 ? ' note' : ' notes');
+      if (results[0]) results[0].row.open = true;
+    };
+
+    search.hidden = false;
+    input.addEventListener('input', filter);
+    clear.addEventListener('click', () => {
+      input.value = '';
+      filter();
+      input.focus();
+    });
+    filter();
+  }
+  mountNotes();
+</script>
+
 <style>
-  .tldr {
-    background: var(--bg-secondary);
-    padding: 1rem;
-    border-left: 3px solid var(--color-teal);
-    margin: 1.5rem 0;
-    font-size: 0.95rem;
-  }
-
-  .posts-list {
-    margin: 2rem 0;
-    display: grid;
-    gap: 2rem;
-  }
-
-  .post-card {
-    padding: 1.5rem;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    transition: all 0.2s ease;
-  }
-
-  .post-card:hover {
-    border-color: var(--color-teal);
-    transform: translateY(-2px);
-  }
-
-  .post-meta {
+  .notes { padding: var(--ws-pad); }
+  .heading, .search:not([hidden]), .links {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
+    gap: 0.65rem;
   }
-
-  .post-meta time {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
+  .heading { flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .heading h2 { margin: 0; }
+  [data-note-count], time {
+    color: var(--ws-muted);
+    font: 0.8rem/1.5 var(--ws-mono);
   }
-
-  .post-image-link {
-    display: block;
-    margin: 0.75rem 0 1rem;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    overflow: hidden;
-    background: var(--bg-primary);
+  .rss { margin-left: auto; }
+  .search { margin-bottom: 0.55rem; }
+  input {
+    min-width: 0;
+    flex: 1;
+    border: 1px solid var(--ws-line);
+    border-radius: 3px;
+    background: var(--ws-paper);
+    color: var(--ws-ink);
+    padding: 0.55rem 0.7rem;
+    font: inherit;
   }
+  input::placeholder { color: var(--ws-muted); opacity: 1; }
+  .search button[hidden], details[hidden] { display: none; }
 
-  .post-image-link img {
-    display: block;
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
+  details { border-bottom: 1px solid var(--ws-line); }
+  summary {
+    display: grid;
+    align-items: baseline;
+    grid-template-columns: 0.5rem 7rem minmax(0, 1fr);
+    gap: 0.75rem;
+    cursor: pointer;
+    line-height: 1.4;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.75rem 0;
   }
-
-  .post-tags {
-    display: flex;
-    gap: 0.5rem;
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: '';
+    border-right: 2px solid var(--ws-accent);
+    border-bottom: 2px solid var(--ws-accent);
+    transform: rotate(-45deg);
+    width: 0.4rem;
+    height: 0.4rem;
+    align-self: center;
+  }
+  details[open] summary::before { transform: rotate(45deg); }
+  summary:hover { color: var(--ws-accent); }
+  p { margin: 0; font-size: 0.93rem; }
+  .links {
     flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 0.3rem 0 0.75rem;
   }
-
-  .tag {
-    font-size: 0.75rem;
-    padding: 0.25rem 0.5rem;
-    background: var(--bg-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    color: var(--text-secondary);
+  a {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ws-accent);
+    padding: 0.25rem 0;
   }
+  a:hover { text-decoration: underline; }
+  [data-empty-notes] { padding: 1rem 0; color: var(--ws-muted); }
 
-  .post-card h3 {
-    margin: 0 0 0.5rem 0;
-    font-size: 1.5rem;
-  }
-
-  .post-card h3 a {
-    color: var(--text-primary);
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-
-  .post-card h3 a:hover {
-    color: var(--color-teal);
-  }
-
-  .post-description {
-    color: var(--text-secondary);
-    margin: 0;
-    line-height: 1.6;
-  }
-
-  .no-posts {
-    text-align: center;
-    padding: 2rem;
-    color: var(--text-secondary);
-  }
-
-  .view-all {
-    margin-top: 2rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border-color);
-  }
-
-  @media (max-width: 768px) {
-    .post-meta {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .post-image-link img {
-      height: 150px;
-    }
+  @container (max-width: 580px) {
+    summary { grid-template-columns: 0.5rem 1fr; row-gap: 0.15rem; }
+    summary span { grid-column: 2; }
+    input { font-size: 1rem; }
+    .links a { padding-block: 0.6rem; }
   }
 </style>

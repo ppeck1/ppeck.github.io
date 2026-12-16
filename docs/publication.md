@@ -9,7 +9,7 @@ portfolioGroup: tools
 sourceVisibility: public
 ```
 
-`portfolioGroup` is `selected`, `research`, `tools`, or `creative`. The four selected cases are ordered by `priority`. Supporting cases render in their own group.
+`src/components/worklist/examples.ts` defines the five interactive examples in résumé order. Only published project entries can appear there. The learning-design preference moves Math Atlas first using `audiencePriority.learning`. Remaining published records appear in the searchable archive. The `portfolioGroup` fields map to research, tools and creative groups, with additional cases from the previous `selected` group filed under More case studies.
 
 `sourceVisibility` is `public`, `private`, or `none`; omission defaults to `none`. Only an explicit `public` declaration produces a source link or GitHub social image. Private-source case studies can use reviewed portfolio images without linking the repository. This setting also controls source links in the individual case header and its `SoftwareSourceCode` metadata.
 
@@ -22,8 +22,8 @@ npm ci
 npm run check
 ```
 
-The check runs publication-policy and optional-intro regression tests, builds the site, and scans generated HTML for held private source URLs and unresolved authoring citations. It verifies the four selected cases and the private-source Focal Loom case. An optional offline build can set `PORTFOLIO_OFFLINE=1`; source publication decisions remain identical without GitHub metadata.
+The check runs publication and optional-intro regression tests, builds the site, and scans generated HTML for private source URLs and unresolved citations. It checks all five example links, archive destinations, résumé assets, shared desktop and the private-source Focal Loom case. Set `PORTFOLIO_OFFLINE=1` to skip optional GitHub metadata.
 
 Pull requests run the same check with read-only repository permissions. Pages artifacts and deployment are limited to main-branch runs. The existing weekly rebuild refreshes optional repository metadata.
 
-The homepage opens directly to the portfolio. The dock's Play Intro action starts the optional animation; no saved suppression preference is required.
+The homepage opens directly to the portfolio. The E-MyR menu's Play startup sequence action starts the optional animation.

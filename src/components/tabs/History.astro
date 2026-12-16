@@ -1,273 +1,62 @@
 ---
-// History.astro - Merged background tab: condensed work history + org pills
-// + Meds/Labs reduced to TL;DR strips. Full record lives in the resume PDF.
-interface Props { preflightUrl?: string }
-const { preflightUrl } = Astro.props;
+import { getCollection } from 'astro:content';
+import RecordRow from './RecordRow.astro';
 
-const timelineCards = [
-  {
-    title: 'Clinical workflow and documentation systems',
-    intro: 'Most recent clinical work: remote triage, chronic care, and documentation-heavy healthcare operations.',
-    items: [
-      'Mapped nurse-led triage and care-management workflows into clearer decision lanes',
-      'Designed structured documentation components that reduced repeated entry and improved consistency',
-      'Worked directly inside EHR and remote-care systems where the practical question is whether a tool supports safe work',
-    ],
-  },
-  {
-    title: 'Emergency, rehab, and high-acuity environments',
-    intro: 'Earlier acute and post-acute work shaped how I think about handoffs, failure modes, and cognitive load.',
-    items: [
-      'Worked where unclear lanes, incomplete information, and timing pressure directly affect safety',
-      'Learned to treat handoff quality, escalation logic, and documentation clarity as operational safety issues, not administrative preferences',
-    ],
-  },
-  {
-    title: 'Technical and governed AI systems',
-    intro: 'In parallel with nursing: software that supports judgment without becoming unaccountable infrastructure.',
-    items: [
-      'Built local-first tools for document intake, knowledge organization, operational memory, and review workflows',
-      'Designed governance patterns for human-reviewed AI output, audit trails, state visibility, and boundary enforcement',
-      'Python, JavaScript/TypeScript, SQL, FastAPI, React, SQLite, Pytest, Playwright, and REST APIs across applied prototypes',
-    ],
-  },
-  {
-    title: 'Experimental and creative systems',
-    intro: 'Work outside traditional software categories that informs how I think about resilience, feedback, and constraints.',
-    items: [
-      'Built and tested small biological systems: hydroponics, aquaponics, nutrient-flow experiments, regenerative garden layouts',
-      'Developed ecommerce and creative infrastructure; photography and macro videography as studies in signal and attention',
-    ],
-  },
-];
+const published = new Set((await getCollection('projects', ({ data }) => !data.draft)).map(({ slug }) => slug));
 
-const clinicalOrgs = [
-  'Signallamp Health / Tellihealth',
-  'Nobis Health / Orlando Rehabilitation Hospital',
-  'Encompass Health',
-  'VitaLounge',
-  'Quantum Health',
-  'Southeastern Ohio Regional Medical Center',
-  'Grant Medical Center (OhioHealth)',
-  'Nationwide Children’s Hospital',
-  'Grant Life Link',
-  'MedCorp EMS',
-];
-
-const creativeOrgs = [
-  'Independent software prototypes',
-  'Visual media and ecommerce systems',
-  'Local-first knowledge and workflow tools',
-  'Biological and garden-system experiments',
-];
-
-const medsPills = [
-  'Map the real workflow',
-  'Clarify the lanes',
-  'Structure the documentation',
-  'Preserve human judgment',
-  'Automate only what can be evaluated',
-];
-
-const labsPills = [
-  'Friction & rework',
-  'Handoff quality',
-  'Cognitive load',
-  'Provenance & review status',
-  'Behavior under stress',
+const earlierExperience = [
+  { period: '2016–2017', place: 'Quantum Health', work: 'Member care coordination and benefits navigation' },
+  { period: '2015–2017', place: 'Travel emergency nursing', work: 'Intermittent emergency department assignments in Cambridge, Ohio' },
+  { period: '2015–2016', place: 'Grant Life Link', work: 'Guided paramedic students through pediatric clinical rotations' },
+  { period: '2015', place: 'OhioHealth Grant Medical Center', work: 'Adult Emergency Department RN' },
 ];
 ---
 
-<div class="tab-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden>
-  <h2>History - Systems I Have Worked Inside</h2>
-
-  {preflightUrl && (
-    <section class="architecture" aria-labelledby="architecture-heading">
-      <p class="role-date">2026 · Clinical software</p>
-      <h3 id="architecture-heading">Lead Clinical Architect for a healthcare reconciliation prototype</h3>
-      <p>I mapped the nurse-to-flight-surgeon handoff, designed the review states and built a working prototype with synthetic records. I delivered the interface, data model and developer guide.</p>
-      <p>The startup was one of 16 selected for the <a href="https://medtechahead.org/programs/startup-program-fall-2026/">Fall 2026 MedTech Ahead Startup Program</a>. I prepared a browser demonstration and a technical brief for the team.</p>
-      <a class="case-link" href={preflightUrl} data-project-case>Explore the Preflight architecture and demo →</a>
-    </section>
-  )}
-
-  <p class="tldr">Clinical triage, emergency care, rehab operations, EHR documentation, local-first software, governed AI, biological systems, ecommerce infrastructure.</p>
-
-  <p>My work is systems-first because my background has been systems-heavy. I have worked inside clinical environments where unclear handoffs create risk, remote workflows where documentation becomes infrastructure, and technical projects where a system is only useful if it behaves safely under constraint.</p>
-
-  <div class="timeline-cards">
-    {timelineCards.map((card) => (
-      <section class="card">
-        <h3>{card.title}</h3>
-        <p class="card-intro">{card.intro}</p>
-        <ul>
-          {card.items.map((item) => (
-            <li>{item}</li>
-          ))}
-        </ul>
-      </section>
-    ))}
-  </div>
-
-  <h3>Organizations and contexts</h3>
-  <p class="card-intro">A non-exhaustive list of organizations whose systems and workflows have shaped how I think.</p>
-  <div class="pill-strip" aria-label="Healthcare and clinical organizations">
-    {clinicalOrgs.map((org) => (
-      <span class="pill">{org}</span>
-    ))}
-  </div>
-  <div class="pill-strip" aria-label="Creative and systems-adjacent contexts">
-    {creativeOrgs.map((org) => (
-      <span class="pill secondary">{org}</span>
-    ))}
-  </div>
-
-  <h3>Meds – Interventions I Reach For</h3>
-  <div class="pill-strip" aria-label="Standing orders">
-    {medsPills.map((item) => (
-      <span class="pill">{item}</span>
-    ))}
-  </div>
-  <p class="strip-note">I do not treat AI as the intervention by default. Often the useful intervention is upstream: naming the workflow, reducing ambiguity, strengthening documentation, and deciding where automation is safe enough to test.</p>
-
-  <h3>Labs – Signals I Watch</h3>
-  <div class="pill-strip" aria-label="Signal panel">
-    {labsPills.map((item) => (
-      <span class="pill">{item}</span>
-    ))}
-  </div>
-  <p class="strip-note">A system can look successful while quietly transferring burden to the people inside it. These are the signals I watch before trusting the story the dashboard tells.</p>
-
-  <p class="full-record">
-    This is the condensed chart. The full record lives in
-    <a href="/assets/resume.pdf" download>the resume (PDF)</a>.
-  </p>
+<div class="history">
+  <h2 class="ws-kicker">Selected clinical experience</h2>
+  <dl>
+    <RecordRow label="2026" title="Lead Clinical Architect" subtitle="Independent contractor · Healthcare reconciliation prototype">
+      <p>I mapped the handoff from nurse to flight surgeon, built both review screens and delivered a data model and developer guide. I built Preflight separately so visitors could try the workflow with fictional records.</p>
+      {published.has('preflight-review') && <a href="#project-preflight-review">Explore Preflight →</a>}
+    </RecordRow>
+    <RecordRow label="Jun 2024 – Present" title="Telephone Triage RN" subtitle="Signallamp Health / Tellihealth · Remote">
+      <p>I document triage calls in Epic and route follow-up through Salesforce. I created shared Epic templates and setup guides for 30+ clinicians and built a workbook for specialty handoffs and routing exceptions.</p>
+      {published.has('smartphrase-builder') && <a href="#project-smartphrase-builder">Try my offline SmartPhrase Builder →</a>}
+    </RecordRow>
+    <RecordRow label="Oct 2024 – Jun 2025" title="RN Case Manager, PRN" subtitle="Orlando Rehabilitation Hospital / Nobis Health · Orlando, FL">
+      <p>I coordinated care transitions with patients, families and the rehab team, tracked discharge barriers and prepared documentation for continued-stay reviews.</p>
+    </RecordRow>
+    <RecordRow label="Feb 2023 – Jun 2024" title="Case Manager" subtitle="Encompass Health · Altamonte Springs, FL">
+      <p>I managed up to 18 concurrent inpatient rehabilitation cases and led weekly interdisciplinary conferences to plan discharges.</p>
+    </RecordRow>
+    <RecordRow label="Aug 2012 – Sep 2016" title="Pediatric Emergency Department RN" subtitle="Nationwide Children’s Hospital · Columbus, OH">
+      <p>I progressed from patient care assistant to RN in the same department, rotated through trauma, intake lead and float assignments, and coached colleagues and students.</p>
+    </RecordRow>
+  </dl>
+  <details>
+    <summary>Additional clinical experience</summary>
+    <dl>
+      {earlierExperience.map(({ period, place, work }) => (
+        <RecordRow label={period} title={place} subtitle={work} />
+      ))}
+    </dl>
+  </details>
+  <a class="ws-btn" href="#documents">View résumé and credentials</a>
 </div>
 
 <style>
-  .tldr {
-    background: var(--bg-secondary);
-    padding: 1rem;
-    border-left: 3px solid var(--color-teal);
-    margin: 1.5rem 0;
-    font-size: 0.95rem;
-  }
-
-  #panel-history h3 {
-    color: var(--color-teal);
-    margin-top: 2.5rem;
+  .history { padding: var(--ws-pad); }
+  .history h2, dl { margin: 0; }
+  details {
+    border-block: 1px solid var(--ws-line);
     margin-bottom: 1rem;
   }
-
-  #panel-history ul {
-    margin: 1rem 0 0;
-    padding-left: 1.5rem;
+  summary {
+    padding: 0.8rem 0;
+    color: var(--ws-accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
   }
-
-  #panel-history li {
-    margin: 0.5rem 0;
-    line-height: 1.6;
-  }
-
-  .timeline-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
-    margin: 2rem 0;
-  }
-
-  .architecture {
-    padding: clamp(1.1rem, 3.5vw, 1.65rem);
-    margin-top: 1.5rem;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-  }
-  .architecture .role-date {
-    margin: 0;
-    color: var(--chart-link-color);
-    font-size: .8rem;
-    font-weight: 650;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-  #panel-history .architecture h3 {
-    margin: .5rem 0 .75rem;
-    color: var(--text-primary);
-    text-wrap: balance;
-  }
-  .architecture p { margin: .75rem 0; }
-  .architecture a {
-    color: var(--chart-link-color);
-    text-decoration: underline;
-    text-underline-offset: .17em;
-  }
-  .case-link { display: inline-block; padding: .4rem 0; font-weight: 650; }
-
-  .card {
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 1.25rem;
-  }
-
-  .card h3 {
-    margin-top: 0 !important;
-    margin-bottom: 0.6rem;
-  }
-
-  .card-intro {
-    color: var(--text-secondary);
-    font-size: 0.95rem;
-    margin: 0;
-  }
-
-  .pill-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0.75rem 0 1rem;
-  }
-
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.4rem 0.8rem;
-    border: 1px solid var(--color-teal);
-    border-radius: 999px;
-    background: var(--bg-secondary);
-    color: var(--color-teal);
-    font-size: 0.88rem;
-    line-height: 1.3;
-  }
-
-  .pill.secondary {
-    border-color: var(--border-color);
-    color: var(--text-secondary);
-  }
-
-  .strip-note {
-    color: var(--text-secondary);
-    line-height: 1.6;
-    margin: 0.5rem 0 1.5rem;
-  }
-
-  .full-record {
-    margin: 2.5rem 0 1rem;
-    padding: 1rem;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-left: 3px solid var(--color-teal);
-    border-radius: 6px;
-  }
-
-  .full-record a {
-    color: var(--color-teal);
-  }
-
-  @media (max-width: 860px) {
-    .timeline-cards {
-      grid-template-columns: 1fr;
-    }
-  }
+  summary:hover { text-decoration: underline; }
 </style>

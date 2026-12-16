@@ -1,7 +1,6 @@
 ---
 // ProjectLayout.astro - Individual project case study template
 import Layout from './Layout.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
 import PreflightCase from '../components/PreflightCase.astro';
 
 interface Props {
@@ -72,7 +71,7 @@ if (programmingLanguage.length === 1) {
 }
 ---
 
-<Layout title={`${title} — Paul Peck`} description={description} image={image} ogType="article" keywords={[title, ...tags]} published={date}>
+<Layout page="project" title={`${title} — Paul Peck`} description={description} image={image} ogType="article" keywords={[title, ...tags]} published={date}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(projectSchema)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify({
     '@context': 'https://schema.org',
@@ -82,9 +81,8 @@ if (programmingLanguage.length === 1) {
       { '@type': 'ListItem', position: 2, name: title, item: new URL(Astro.url.pathname, Astro.site).href },
     ],
   })} />
-  <ThemeToggle />
 
-  <main class="project-container">
+  <div class="project-container">
     <nav class="back-nav" aria-label="Project navigation">
       <a href={`/#project-${projectSlug}`} class="back-link">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -146,19 +144,19 @@ if (programmingLanguage.length === 1) {
       </div>
     </article>
     )}
-  </main>
+  </div>
 </Layout>
 
 <style>
   .project-container {
     max-width: 900px;
     margin: 0 auto;
-    padding: 2rem;
-    min-height: 100vh;
+    padding: 1rem var(--ws-pad) var(--ws-pad);
+    overflow-wrap: anywhere;
   }
 
   .back-nav {
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
   }
 
   .back-link {
@@ -184,7 +182,7 @@ if (programmingLanguage.length === 1) {
 
   .project {
     background: var(--bg-secondary);
-    padding: 3rem;
+    padding: var(--ws-pad);
     border-radius: 12px;
     border: 1px solid var(--border-color);
   }
@@ -254,25 +252,23 @@ if (programmingLanguage.length === 1) {
     justify-content: center;
     gap: 0.6rem;
     margin: 1.25rem 0 0.5rem;
-    padding: 1rem 2rem;
+    padding: .75rem 1rem;
     background: var(--color-teal);
-    color: #000;
+    color: var(--ws-paper);
     font-weight: 700;
-    font-size: 1.05rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 1rem;
     text-decoration: none;
     border-radius: 8px;
     border: 2px solid transparent;
     transition: background 0.18s, box-shadow 0.18s, transform 0.15s, border-color 0.18s;
-    box-shadow: 0 4px 18px rgba(0, 200, 180, 0.25);
+
   }
 
   .demo-cta:hover {
     background: transparent;
     color: var(--color-teal);
     border-color: var(--color-teal);
-    box-shadow: 0 6px 28px rgba(0, 200, 180, 0.35);
+
     transform: translateY(-2px);
   }
 
@@ -357,7 +353,7 @@ if (programmingLanguage.length === 1) {
   }
 
   .project-content :global(.demo-embed-wide) {
-    width: min(1180px, calc(100vw - 2rem));
+    width: min(1180px, calc(100cqw - 2rem));
     margin-left: 50%;
     transform: translateX(-50%);
     border-radius: 12px;
@@ -396,34 +392,14 @@ if (programmingLanguage.length === 1) {
       padding: 1rem;
     }
     .project {
-      padding: 2rem 1.5rem;
+      padding: 1rem;
     }
     .project-header h1 {
       font-size: 1.9rem;
     }
     .project-content :global(.demo-embed-wide) {
-      width: calc(100vw - 2rem);
+      width: calc(100cqw - 2rem);
       border-radius: 8px;
     }
   }
 </style>
-
-<script is:inline>
-  (function () {
-    const backLink = document.querySelector('.back-link');
-    if (!backLink || !document.referrer || history.length < 2) return;
-    const referrer = new URL(document.referrer);
-    if (referrer.origin !== location.origin || referrer.pathname !== '/') return;
-
-    backLink.addEventListener('click', (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      try {
-        if (sessionStorage.getItem('emr-project-return') !== location.pathname) return;
-      } catch {
-        return;
-      }
-      event.preventDefault();
-      history.back();
-    });
-  })();
-</script>

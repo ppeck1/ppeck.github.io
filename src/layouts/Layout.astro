@@ -1,6 +1,9 @@
 ---
-// Layout.astro - Main site layout
+import Workstation from '../components/workstation/Workstation.astro';
+import { profile } from '../lib/profile';
+
 interface Props {
+  page?: 'home' | 'project' | 'post';
   title?: string;
   description?: string;
   image?: string;
@@ -10,8 +13,9 @@ interface Props {
 }
 
 const {
-  title = 'Paul Peck, RN — Clinical Informatics & Documentation Workflow | E-MyR',
-  description = 'Paul Peck is a registered nurse and clinical systems builder focused on Epic documentation workflows, triage operations, and human-reviewed healthcare AI prototypes.',
+  page = 'home',
+  title = `${profile.name} — ${profile.headline} | E-MyR`,
+  description = 'Open Paul Peck’s professional chart. Explore clinical informatics, telephone triage, Epic documentation workflows and interactive software projects.',
   image = '/assets/preview.png',
   ogType = 'website',
   keywords = [],
@@ -24,7 +28,7 @@ const keywordContent = keywords.length > 0 ? keywords.join(', ') : undefined;
 ---
 
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -38,10 +42,13 @@ const keywordContent = keywords.length > 0 ? keywords.join(', ') : undefined;
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script is:inline>
+      try {
+        const pref = localStorage.getItem('emr-theme');
+        document.documentElement.dataset.theme = pref === 'dark' || pref === 'light'
+          ? pref : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {}
+    </script>
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
@@ -61,11 +68,11 @@ const keywordContent = keywords.length > 0 ? keywords.join(', ') : undefined;
     <slot name="head" />
   </head>
   <body>
-    <slot />
+    <Workstation page={page}><slot /></Workstation>
   </body>
 </html>
 
 <style is:global>
   @import '../styles/global.css';
-  @import '../styles/emr.css';
+  @import '../styles/workstation.css';
 </style>

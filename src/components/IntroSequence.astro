@@ -1,434 +1,208 @@
 ---
-// IntroSequence.astro - CRT boot sequence (power-on → POST → ECG) + Welcome modal
-// Ported from the E-MyR Design System boot components (BootScreen/EcgTrace).
-// Content opens immediately. window.restartIntro() starts an optional replay.
+// Optional replay. The chart is usable immediately, including without JavaScript.
 ---
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-  rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=VT323&display=swap"
-/>
-
-<div id="boot-screen" class="emyr-boot hidden">
-  <div class="tube" id="boot-tube">
-    <div class="crt-fizzle hidden" id="boot-fizzle"></div>
-
-    <div class="post hidden" id="boot-post">
-      <div class="post-line hidden">E-MyR BIOS v3.0 — PECK SYSTEMS LAB</div>
-      <div class="post-line hidden">CPU: RN-CORE @ 4.0 GHz .......... <span class="ok">OK</span></div>
-      <div class="post-line hidden">MEMORY CHECK: 640K CLINICAL ..... <span class="ok">OK</span></div>
-      <div class="post-line hidden">MOUNTING CHART: PECK, PAUL T .... <span class="ok">OK</span></div>
-      <div class="post-line hidden amber">VITALS ACQUIRED. LOADING CHART...</div>
-      <span class="crt-cursor"></span>
+<dialog id="boot-screen" aria-label="E-MyR workstation startup" data-phase="standby">
+  <div class="tube">
+    <div class="standby">
+      <div class="label">E-MyR &nbsp; / &nbsp; Workstation 3.0</div>
+      <button type="button" id="boot-power">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M12 2v10M6.5 5.5a9 9 0 1 0 11 0" />
+        </svg>
+        Power on
+      </button>
     </div>
 
-    <div class="ecg-stage hidden" id="boot-ecg">
-      <div class="logo">E-MyR</div>
-      <div class="sub">ELECTRONIC MEDICAL RECORD SYSTEM</div>
-      <svg viewBox="0 0 300 60" width="300" height="60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path class="ecg-glow" d="M10 30 H80 L90 25 L100 30 H130 L140 35 L150 10 L160 45 L170 30 H200 L215 20 L230 30 H290"></path>
-        <path class="ecg-line" id="boot-ecg-path" d="M10 30 H80 L90 25 L100 30 H130 L140 35 L150 10 L160 45 L170 30 H200 L215 20 L230 30 H290"></path>
+    <div class="post" aria-hidden="true">
+      <div>E-MyR BIOS v3.0</div>
+      <div>Mounting professional record <span>OK</span></div>
+      <div>Indexing projects <span>OK</span></div>
+      <div>Opening field notes <span>OK</span></div>
+      <div class="ready">PECK, PAUL &nbsp; / &nbsp; CHART READY ▌</div>
+    </div>
+
+    <div class="welcome">
+      <div class="label">E-MyR &nbsp; / &nbsp; Professional chart</div>
+      <div class="name">Paul Peck, RN</div>
+      <svg viewBox="0 0 300 60" aria-hidden="true">
+        <path pathLength="1" d="M1 30 H80 L90 25 L100 30 H130 L140 35 L150 6 L160 49 L170 30 H200 L215 20 L230 30 H299" />
       </svg>
-      <div class="sub bpm">SINUS RHYTHM DETECTED · 62 BPM</div>
-    </div>
-
-    <div class="crt-overlay"></div>
-    <button class="skip hidden" id="boot-skip">[ESC] SKIP INTRO</button>
-  </div>
-
-  <button class="power-btn hidden" id="boot-power" aria-label="Power on">⏻ POWER</button>
-</div>
-
-<div id="intro-modal" class="intro-modal hidden">
-  <div class="intro-modal-content">
-    <h1>Welcome to E-MyR</h1>
-    <h2>Paul Peck, RN</h2>
-    <p>E-MyR is a clinical systems portfolio built like a chart: part professional record, part workflow lab, part evidence trail.</p>
-    <div class="intro-modal-buttons">
-      <button id="enter-chart">Enter Chart &rarr;</button>
+      <div>Clinical Informatics &amp; Workflow Design</div>
     </div>
   </div>
-</div>
+  <button type="button" id="boot-skip"><span aria-hidden="true">[Esc]</span> Skip intro</button>
+  <audio id="boot-tone" src="/assets/audio/ekg-beep.mp3" preload="none"></audio>
+</dialog>
 
-<style is:global>
-  /* ============================================
-     CRT boot layer — tokens scoped to the boot overlay.
-     VT323 only ever renders inside .emyr-boot.
-     ============================================ */
-  .emyr-boot {
-    --crt-bg: #020807;
-    --crt-phosphor: #00E5B8;
-    --crt-phosphor-bright: #8CFFE9;
-    --crt-phosphor-dim: rgba(0, 229, 184, 0.55);
-    --crt-amber: #FFB000;
-    --crt-scanline: rgba(0, 0, 0, 0.32);
-    --crt-glow: rgba(0, 229, 184, 0.35);
-    --glow-phosphor: 0 0 6px var(--crt-glow), 0 0 18px var(--crt-glow);
-    --glow-text: 0 0 4px var(--crt-glow);
-    --font-crt: 'VT323', 'IBM Plex Mono', monospace;
-
+<style>
+  #boot-screen {
+    --phosphor: #76ffe4;
+    --glow: 0 0 14px rgba(0, 229, 184, 0.45);
     position: fixed;
     inset: 0;
-    z-index: 99999;
-    background: #000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.6s ease-out;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-width: none;
+    max-height: none;
+    width: 100%;
+    height: 100%;
+    background: #020807;
+    color: var(--phosphor);
+    font: clamp(14px, 2.4vmin, 21px)/1.55 Consolas, "SFMono-Regular", monospace;
+    text-align: center;
+    text-shadow: var(--glow);
   }
-  .emyr-boot.hidden { display: none; }
-  .emyr-boot.fading { opacity: 0; pointer-events: none; }
-
-  .emyr-boot .tube {
-    position: absolute;
-    inset: 0;
-    background: var(--crt-bg);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    transform-origin: center center;
-  }
-  .emyr-boot .tube.off { visibility: hidden; }
-
-  .emyr-boot .hidden { display: none; }
-
-  /* Scanlines + vignette */
-  .emyr-boot .crt-overlay {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent 0px,
-      transparent 2px,
-      var(--crt-scanline) 3px,
-      transparent 4px
-    );
-  }
-  .emyr-boot .crt-overlay::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
-  }
-
-  /* Power-on pop: collapse-from-line + bloom */
-  @keyframes crtPowerOn {
-    0%   { transform: scaleY(0.004) scaleX(0); filter: brightness(30); }
-    32%  { transform: scaleY(0.004) scaleX(1); filter: brightness(24); }
-    52%  { transform: scaleY(0.02) scaleX(1);  filter: brightness(12); }
-    100% { transform: scale(1); filter: brightness(1); }
-  }
-  .emyr-boot .tube.crt-power-on { animation: crtPowerOn 0.7s ease-out forwards; }
-
-  /* Idle flicker — subtle luminance wobble */
-  @keyframes crtFlicker {
-    0%   { opacity: 1; }
-    3%   { opacity: 0.96; }
-    6%   { opacity: 1; }
-    54%  { opacity: 0.985; }
-    56%  { opacity: 1; }
-    92%  { opacity: 0.97; }
-    100% { opacity: 1; }
-  }
-  .emyr-boot .tube.crt-flicker { animation: crtFlicker 3.5s infinite; }
-
-  /* Static fizzle burst at power-on */
-  @keyframes crtFizzle {
-    0%   { opacity: 0.9; }
-    100% { opacity: 0; }
-  }
-  .emyr-boot .crt-fizzle {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: repeating-conic-gradient(rgba(255,255,255,0.12) 0% 0.0001%, transparent 0.0002% 0.02%);
-    background-size: 7px 7px;
-    mix-blend-mode: screen;
-    animation: crtFizzle 0.9s ease-out forwards;
-  }
-
-  /* POST readout */
-  .emyr-boot .post {
-    font-family: var(--font-crt);
-    font-size: clamp(16px, 2.2vmin, 22px);
-    line-height: 1.5;
-    color: var(--crt-phosphor);
-    text-shadow: var(--glow-text);
-    width: min(560px, 82vw);
-    white-space: pre-wrap;
+  #boot-screen:not([open]) { display: none; }
+  #boot-screen::backdrop { background: #000; }
+  .tube {
     position: relative;
-    z-index: 1;
+    display: grid;
+    min-height: 100%;
+    padding: 4.5rem 1rem;
+    place-items: center;
+    background: radial-gradient(ellipse at center, #06322c 0%, #020807 78%);
   }
-  .emyr-boot .post .ok { color: var(--crt-phosphor-bright); }
-  .emyr-boot .post .amber { color: var(--crt-amber); }
-
-  @keyframes crtBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-  .emyr-boot .crt-cursor::after {
-    content: '█';
-    animation: crtBlink 1s steps(1) infinite;
-  }
-
-  /* ECG stage */
-  .emyr-boot .ecg-stage { text-align: center; position: relative; z-index: 1; }
-  .emyr-boot .logo {
-    font-family: var(--font-crt);
-    font-size: clamp(40px, 7vmin, 64px);
-    color: var(--crt-phosphor-bright);
-    text-shadow: var(--glow-phosphor);
-    letter-spacing: 4px;
-    margin-bottom: 4px;
-  }
-  .emyr-boot .sub {
-    font-family: var(--font-crt);
-    font-size: clamp(15px, 2.4vmin, 20px);
-    color: var(--crt-phosphor-dim);
-    letter-spacing: 2px;
-    margin-bottom: 28px;
-  }
-  .emyr-boot .sub.bpm { margin-top: 24px; margin-bottom: 0; }
-  .emyr-boot .ecg-stage svg { display: block; margin: 0 auto; }
-  .emyr-boot .ecg-line {
-    stroke: var(--crt-phosphor);
-    stroke-width: 2;
-    fill: none;
-    stroke-linecap: round;
-  }
-  .emyr-boot .ecg-glow {
-    stroke: var(--crt-phosphor);
-    stroke-width: 4;
-    fill: none;
-    opacity: 0.4;
-    filter: blur(2px);
-    stroke-linecap: round;
-  }
-  @keyframes drawHeartbeat { to { stroke-dashoffset: 0; } }
-
-  /* Power button (off state / replay) */
-  @keyframes crtBtnBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.35; } }
-  .emyr-boot .power-btn {
-    background: none;
-    border: 2px solid var(--crt-phosphor-dim);
-    color: var(--crt-phosphor);
-    font-family: var(--font-crt);
-    font-size: 1.6rem;
-    padding: 14px 34px;
-    cursor: pointer;
-    letter-spacing: 3px;
-    border-radius: 2px;
-    text-shadow: var(--glow-text);
-    transition: all 0.2s ease;
-    animation: crtBtnBlink 2s steps(1) infinite;
-    position: relative;
-    z-index: 2;
-  }
-  .emyr-boot .power-btn:hover {
-    background: rgba(0, 229, 184, 0.08);
-    border-color: var(--crt-phosphor);
-    animation: none;
-  }
-
-  /* Skip control */
-  .emyr-boot .skip {
+  .tube::after {
+    content: "";
     position: absolute;
-    bottom: 18px;
-    right: 22px;
-    font-family: var(--font-crt);
-    font-size: 15px;
-    color: var(--crt-phosphor-dim);
-    background: none;
-    border: none;
-    cursor: pointer;
-    letter-spacing: 1px;
-    z-index: 2;
+    inset: 0;
+    background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.23) 3px, transparent 4px);
+    pointer-events: none;
   }
-  .emyr-boot .skip:hover { color: var(--crt-phosphor); }
+  .label, button {
+    text-transform: uppercase;
+    font: inherit;
+    letter-spacing: .08em;
+    color: inherit;
+  }
+  .label {
+    font-size: .84em;
+    margin-bottom: 1rem;
+  }
+  button {
+    cursor: pointer;
+    background: #031a17;
+    border: 1px solid #16ad92;
+    border-radius: 3px;
+    min-height: 44px;
+  }
+  button:hover { background: #07423b; }
+  button:focus-visible { outline: 2px solid #ffcb69; outline-offset: 4px; }
+  #boot-power {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .8rem 1.4rem;
+    font-size: 1.25em;
+    box-shadow: var(--glow);
+  }
+  #boot-skip {
+    position: fixed;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    right: max(1rem, env(safe-area-inset-right));
+    padding: .4rem .8rem;
+    font-size: .875rem;
+  }
+  [data-phase="standby"] :is(.post, .welcome),
+  [data-phase="post"] :is(.standby, .welcome),
+  [data-phase="welcome"] :is(.standby, .post) { display: none; }
+  .post {
+    width: min(42ch, 100%);
+    text-align: left;
+    font-size: clamp(12px, 3.4vw, 1em);
+  }
+  .post div { display: flex; align-items: baseline; gap: .5ch; }
+  .post div:first-child { margin-bottom: 1em; }
+  .post span { flex: 1; display: flex; align-items: baseline; gap: .5ch; }
+  .post span::before { content: ""; flex: 1; border-bottom: 1px dotted; }
+  .post .ready { margin-top: 1em; color: #ffcb69; }
+  .name { font-weight: 700; font-size: clamp(28px, 7vmin, 72px); }
+  .welcome svg { display: block; width: min(300px, 78vw); margin: .75rem auto 1rem; }
+  path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 2; }
+  .welcome path { filter: drop-shadow(0 0 3px #16ad92); }
 
-  /* Reduced motion: no animation frames at all */
-  @media (prefers-reduced-motion: reduce) {
-    .emyr-boot .tube.crt-power-on,
-    .emyr-boot .tube.crt-flicker,
-    .emyr-boot .crt-fizzle,
-    .emyr-boot .crt-cursor::after,
-    .emyr-boot .power-btn {
-      animation: none !important;
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes power-on {
+      0% { transform: scale(.05, .005); }
+      45% { transform: scale(1, .01); }
+      100% { transform: scale(1); }
     }
+    @keyframes print-line { from { visibility: hidden; } to { visibility: visible; } }
+    @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    [data-phase="post"] .tube { animation: power-on .45s ease-out; }
+    .post div { animation: print-line .01s step-end .45s backwards; }
+    .post div:nth-child(2) { animation-delay: .65s; }
+    .post div:nth-child(3) { animation-delay: .85s; }
+    .post div:nth-child(4) { animation-delay: 1.05s; }
+    .post div:nth-child(5) { animation-delay: 1.25s; }
+    .welcome path { stroke-dasharray: 1; animation: trace 1.45s ease-out; }
   }
 </style>
 
 <script>
-  const boot = document.getElementById('boot-screen');
-  const tube = document.getElementById('boot-tube');
-  const fizzle = document.getElementById('boot-fizzle');
-  const post = document.getElementById('boot-post');
-  const postLines = Array.from(document.querySelectorAll('#boot-post .post-line'));
-  const ecgStage = document.getElementById('boot-ecg');
-  const ecgPaths = Array.from(document.querySelectorAll('#boot-ecg path'));
-  const skipBtn = document.getElementById('boot-skip');
-  const powerBtn = document.getElementById('boot-power');
-  const introModal = document.getElementById('intro-modal');
-  const enterButton = document.getElementById('enter-chart');
-
-  // phase: 'idle' | 'off' | 'poweron' | 'post' | 'ecg' | 'fading'
-  let phase = 'idle';
-  let timers: ReturnType<typeof setTimeout>[] = [];
-  let audio: HTMLAudioElement | null = null;
-  let audioAllowed = false; // only after a user gesture (⏻ POWER click)
-
-  function after(ms: number, fn: () => void) {
-    timers.push(setTimeout(fn, ms));
-  }
-
-  function clearTimers() {
-    timers.forEach(clearTimeout);
-    timers = [];
-  }
-
-  function resetBoot() {
-    clearTimers();
-    tube?.classList.remove('crt-power-on', 'crt-flicker');
-    tube?.classList.add('off');
-    fizzle?.classList.add('hidden');
-    post?.classList.add('hidden');
-    postLines.forEach((l) => l.classList.add('hidden'));
-    ecgStage?.classList.add('hidden');
-    ecgPaths.forEach((p) => {
-      const path = p as unknown as SVGPathElement;
-      path.style.strokeDasharray = '';
-      path.style.strokeDashoffset = '';
-      path.style.animation = '';
-    });
-    skipBtn?.classList.add('hidden');
-    powerBtn?.classList.add('hidden');
-    boot?.classList.remove('fading');
-  }
-
-  function showModal() {
-    introModal?.classList.remove('hidden');
-  }
-
-  function finishBoot() {
-    if (phase === 'fading') return;
-    phase = 'fading';
-    clearTimers();
-    boot?.classList.add('fading');
-    after(600, () => {
-      boot?.classList.add('hidden');
-      showModal();
-    });
-  }
-
-  function startEcg() {
-    phase = 'ecg';
-    post?.classList.add('hidden');
-    ecgStage?.classList.remove('hidden');
-
-    // Stroke-draw the heartbeat. Resetting animation first makes Chrome replay it reliably.
-    ecgPaths.forEach((p) => {
-      const path = p as unknown as SVGPathElement;
-      const len = path.getTotalLength();
-      path.style.strokeDasharray = String(len);
-      path.style.strokeDashoffset = String(len);
-      path.style.animation = 'none';
-      path.getBoundingClientRect();
-      path.style.animation = 'drawHeartbeat 2.2s ease-out forwards';
-    });
-
-    if (audioAllowed && audio) {
-      try {
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
-      } catch (e) { /* audio is best-effort */ }
-    }
-
-    after(2200, finishBoot);
-  }
-
-  function typePostLines(i: number) {
-    if (phase !== 'post') return;
-    if (i >= postLines.length) {
-      after(350, startEcg);
-      return;
-    }
-    postLines[i].classList.remove('hidden');
-    after(260, () => typePostLines(i + 1));
-  }
-
-  function powerOn() {
-    phase = 'poweron';
-    tube?.classList.remove('off');
-    tube?.classList.add('crt-power-on');
-    fizzle?.classList.remove('hidden');
-    skipBtn?.classList.remove('hidden');
-    after(850, () => {
-      tube?.classList.remove('crt-power-on');
-      tube?.classList.add('crt-flicker');
-      fizzle?.classList.add('hidden');
-      phase = 'post';
-      post?.classList.remove('hidden');
-      typePostLines(0);
-    });
-  }
-
-  function playIntro(opts?: { withPowerButton?: boolean }) {
-    resetBoot();
-    boot?.classList.remove('hidden');
-    if (opts && opts.withPowerButton) {
-      // Deliberate replay via dock: show ⏻ POWER; the click is the audio gesture.
-      phase = 'off';
-      powerBtn?.classList.remove('hidden');
-    } else {
-      // Autoplay on page load: no gesture available, so no beep — jump to power-on.
-      powerOn();
-    }
-  }
+  const boot = document.getElementById('boot-screen') as HTMLDialogElement;
+  const power = document.getElementById('boot-power') as HTMLButtonElement;
+  const skip = document.getElementById('boot-skip') as HTMLButtonElement;
+  const tone = document.getElementById('boot-tone') as HTMLAudioElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let timer: ReturnType<typeof setTimeout>;
 
   function closeIntro() {
-    const wasVisible = (boot && !boot.classList.contains('hidden')) ||
-      (introModal && !introModal.classList.contains('hidden'));
-    clearTimers();
-    phase = 'idle';
-    boot?.classList.add('hidden');
-    introModal?.classList.add('hidden');
-    audio?.pause();
-    if (wasVisible) document.getElementById('dock-restart')?.focus();
+    if (!boot.open) return;
+    clearTimeout(timer);
+    tone.pause();
+    boot.close();
+    // The launch menu has closed. Return to its always-visible trigger.
+    document.getElementById('ws-start')?.focus({ preventScroll: true });
   }
 
-  powerBtn?.addEventListener('click', () => {
-    if (phase !== 'off') return;
-    audioAllowed = true;
-    if (!audio) {
-      try {
-        audio = new Audio('/assets/audio/ekg-beep.mp3');
-        audio.volume = 0.35;
-      } catch (e) { /* no audio support */ }
+  function showTitle() {
+    clearTimeout(timer);
+    boot.dataset.phase = 'welcome';
+    if (!reduced.matches) {
+      tone.volume = 0.35;
+      tone.currentTime = 0;
+      tone.play().catch(() => {}); // Missing or blocked sound never holds up the chart.
     }
-    powerBtn.classList.add('hidden');
-    powerOn();
+    timer = setTimeout(closeIntro, reduced.matches ? 1100 : 1850);
+  }
+
+  power.addEventListener('click', () => {
+    if (!boot.open || boot.dataset.phase !== 'standby') return;
+    skip.focus();
+    if (reduced.matches) {
+      showTitle();
+    } else {
+      boot.dataset.phase = 'post';
+      timer = setTimeout(showTitle, 1850);
+    }
   });
-
-  skipBtn?.addEventListener('click', closeIntro);
-
-  // Escape cancels every replay state, including the waiting POWER screen.
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
+  reduced.addEventListener('change', () => {
+    if (boot.open && reduced.matches && boot.dataset.phase === 'post') showTitle();
+  });
+  skip.addEventListener('click', closeIntro);
+  boot.addEventListener('cancel', (event) => {
+    event.preventDefault();
     closeIntro();
   });
-
-  // Content is immediately available. The dock starts the optional replay.
-  resetBoot();
-  closeIntro();
-
-  // "Enter Chart" returns from the optional replay.
-  enterButton?.addEventListener('click', () => closeIntro());
-
-  // Dock "Play Intro" button calls this.
-  // Replay is gesture-initiated, so it gets the full ⏻ POWER + beep treatment.
-  (window as any).restartIntro = () => {
-    closeIntro();
-    playIntro({ withPowerButton: true });
-  };
+  boot.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeIntro();
+    } else if (event.key === 'Tab') {
+      // Only Skip remains after power-on. Keep both tab directions in the dialog.
+      event.preventDefault();
+      if (boot.dataset.phase === 'standby' && document.activeElement === skip) power.focus();
+      else skip.focus();
+    }
+  });
+  function restartIntro() {
+    if (boot.open) return;
+    boot.dataset.phase = 'standby';
+    boot.showModal(); // Native modal makes the rest of the workstation inert.
+    power.focus();
+  }
+  Object.assign(window, { restartIntro });
 </script>

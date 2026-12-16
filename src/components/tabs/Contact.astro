@@ -1,0 +1,63 @@
+---
+import { profile } from '../../lib/profile';
+import RecordRow from './RecordRow.astro';
+const github = new URL(profile.github);
+---
+
+<div class="contact">
+  <h2 class="ws-kicker">Contact Paul</h2>
+  <dl>
+    <RecordRow label="Email" title={profile.email} href={'mailto:' + profile.email} subtitle="Clinical workflow, documentation and project inquiries">
+      <div class="copy-row" hidden>
+        <button class="ws-btn" type="button" data-copy-email>Copy email</button>
+        <span role="status"></span>
+      </div>
+    </RecordRow>
+    <RecordRow label="LinkedIn" title={profile.name} href={profile.linkedin} subtitle="Professional profile" />
+    <RecordRow label="GitHub" title={github.host + github.pathname} href={profile.github} subtitle="Public projects and code" />
+    <RecordRow label="Location" title={profile.city} subtitle="Columbus area · Remote or hybrid" />
+  </dl>
+  <div class="actions">
+    <a class="ws-btn primary" href="#projects">Open projects →</a>
+    <a class="ws-btn" href={profile.resume} download="Paul-Peck-RN.pdf">Download résumé</a>
+  </div>
+</div>
+
+<script>
+  const row = document.querySelector<HTMLElement>('.contact .copy-row');
+  const email = document.querySelector<HTMLAnchorElement>('.contact a[href^="mailto:"]');
+  const status = row?.querySelector<HTMLElement>('[role="status"]');
+  const button = row?.querySelector<HTMLButtonElement>('[data-copy-email]');
+  if (row && email && status && button) {
+    row.hidden = false;
+    let clearMessage: number;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(email.innerText.trim());
+        status.textContent = 'Copied';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(email);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = 'Use Copy to copy the selected address.';
+      }
+      window.clearTimeout(clearMessage);
+      clearMessage = window.setTimeout(() => { status.textContent = ''; }, 4000);
+    });
+  }
+</script>
+
+<style>
+  .contact { padding: var(--ws-pad); }
+  .contact h2, dl { margin: 0; }
+  .actions, .copy-row:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.6rem;
+  }
+  [role="status"] { font-size: 0.85rem; color: var(--ws-accent); }
+</style>

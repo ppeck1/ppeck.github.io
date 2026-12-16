@@ -1,0 +1,118 @@
+---
+import IntroSequence from '../IntroSequence.astro';
+import PixelIcons from './PixelIcons.astro';
+import { profile } from '../../lib/profile';
+
+interface Props { page: 'home' | 'project' | 'post' }
+const { page } = Astro.props;
+const home = page === 'home';
+const section = home ? 'summary' : page === 'project' ? 'projects' : 'notes';
+const url = (anchor: string) => (home ? '#' : '/#') + anchor;
+const shortcuts = [
+  ['summary', 'My chart', 'epc'],
+  ['documents', 'Résumé', 'efile'],
+  ['projects', 'Projects', 'efolder'],
+  ['notes', 'Notes', 'enote'],
+];
+const tabs = [
+  ['summary', 'Summary'], ['history', 'History'], ['projects', 'Projects'],
+  ['notes', 'Notes'], ['documents', 'Documents'],
+];
+---
+
+<IntroSequence />
+<div id="workstation" data-page={page} data-view={section}>
+  <a href="#chart-content" class="ws-skip">Skip to chart content</a>
+  <PixelIcons />
+  <div class="ws-desktop">
+    <canvas class="ws-landscape" aria-hidden="true"></canvas>
+    <nav class="ws-icons" aria-label="Desktop shortcuts">
+      {shortcuts.map(([id, label, icon]) => (
+        <a href={url(id)}>
+          <svg aria-hidden="true"><use href={`#${icon}`} /></svg>
+          <span>{label}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="ws-window" id="chart-window">
+      <div class="ws-bar">
+        <svg aria-hidden="true"><use href="#epc" /></svg>
+        <b>E-MyR</b>
+        <span id="ws-title" aria-live="polite">{home ? 'Chart preview' : page === 'post' ? 'Field note' : 'Project case'}</span>
+        <button type="button" class="ws-bevel" id="ws-min" aria-label="Minimize window" title="Minimize window">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12h12v2H2z" /></svg>
+        </button>
+        <button type="button" class="ws-bevel" id="ws-max" aria-label="Maximize window" title="Maximize window">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1 2h14v12H1zm2 3v7h10V5z" /></svg>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M4 1h11v10h-3v4H1V5h3zm2 3v1h6v4h1V4zm-3 4v5h7V8z" /></svg>
+        </button>
+      </div>
+      <div class="ws-paper">
+        <header class="ws-profile">
+          <a href={url('summary')} aria-label="Paul Peck, RN — chart summary">
+            <img src={profile.portrait} alt="" width="54" height="54" />
+            <div><strong>{profile.name}</strong><span>{profile.headline}</span></div>
+          </a>
+          <div>
+            <a href={url('documents')}>Résumé</a>
+            <a href={url('contact')}>Contact</a>
+          </div>
+        </header>
+        <nav class="ws-tabs" aria-label="Chart sections">
+          {tabs.map(([id, label]) => (
+            <a href={url(id)} data-tab={id} aria-current={section === id ? 'page' : undefined}>
+              {id === 'documents' ? <><span class="ws-long">Documents</span><span class="ws-short">Docs</span></> : label}
+            </a>
+          ))}
+        </nav>
+        <main class="ws-scroll" id="chart-content" tabindex="-1"><slot /></main>
+      </div>
+      <footer class="ws-status">
+        <span><i aria-hidden="true"></i> Public portfolio</span>
+        <span id="ws-context">{home ? 'Professional record' : 'Read only'}</span>
+      </footer>
+    </div>
+
+    <button class="ws-restore" type="button" hidden>Restore E-MyR <span aria-hidden="true">↗</span></button>
+  </div>
+
+  <div class="ws-taskbar">
+    <button class="ws-bevel" type="button" id="ws-start" aria-label="E-MyR menu" aria-controls="ws-launcher" aria-expanded="false">
+      <svg aria-hidden="true"><use href="#epc" /></svg>E-MyR
+    </button>
+    <nav id="ws-launcher" aria-label="Workstation menu" hidden>
+      <div><svg aria-hidden="true"><use href="#epc" /></svg> E-MyR <small>v3.0</small></div>
+      {shortcuts.map(([id, label, icon]) => (
+        <a href={url(id)}>
+          <svg aria-hidden="true"><use href={`#${icon}`} /></svg>{label}
+        </a>
+      ))}
+      <a href={url('history')}>Work history</a>
+      <a href={url('contact')}>Contact Paul</a>
+      <hr />
+      <a href={profile.resume} download="Paul-Peck-RN.pdf">Download résumé (PDF)</a>
+      <button id="ws-center" type="button">Center window</button>
+      <button id="dock-restart" type="button">Play startup sequence</button>
+    </nav>
+    <button type="button" class="ws-bevel" id="ws-task" aria-controls="chart-window" aria-expanded="true">
+      <svg aria-hidden="true"><use href="#efile" /></svg>{profile.name}
+    </button>
+    <div class="ws-tray">
+      <button id="ws-theme" type="button" aria-label="Toggle theme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+      </button>
+      <svg class="ws-pulse" aria-hidden="true" viewBox="0 0 45 20"><path stroke="currentColor" fill="none" stroke-width="2" d="M0 11h10l4-4 4 4h3l3-9 4 16 3-7h14"/></svg>
+      <time id="ws-clock" title="Local time in Worthington, Ohio"></time>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../../lib/workstation';
+</script>

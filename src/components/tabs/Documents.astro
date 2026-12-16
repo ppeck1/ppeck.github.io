@@ -1,133 +1,138 @@
 ---
-// Documents.astro - Credentials and verification
+import { profile } from '../../lib/profile';
+import RecordRow from './RecordRow.astro';
+
+const pages = [
+  { src: '/assets/resume/page-1.webp', label: 'Profile and clinical experience' },
+  { src: '/assets/resume/page-2.webp', label: 'Projects, education, licensure and tools' },
+];
 ---
 
-<div class="tab-panel" id="panel-documents" role="tabpanel" aria-labelledby="tab-documents" tabindex="0" hidden>
-  <h2>Documents – Verification</h2>
-
-  <p class="tldr"><strong>TL;DR:</strong> Resume, credentials, source links, and professional verification.</p>
-
-  <p>I keep public claims conservative. Where possible, I prefer concrete artifacts, visible systems, and bounded evidence over inflated positioning.</p>
-
-  <div class="document-grid">
-    <div class="document-card">
-      <h3>Resume</h3>
-      <p class="institution">Current resume (PDF).</p>
-      <div class="document-links">
-        <a href="/assets/resume.pdf" download>Download Resume</a>
+<div class="documents">
+  <div class="toolbar">
+    <div class="pager">
+      <h2>Résumé</h2>
+      <div class="controls" hidden>
+        <span role="status" aria-atomic="true">Page 1 of 2</span>
+        <button class="ws-btn" type="button" aria-controls="resume-pages">Page 2 →</button>
       </div>
     </div>
-
-    <div class="document-card">
-      <h3>Registered Nurse – Ohio Multistate License</h3>
-      <p class="license-info">Ohio RN 384332, Active and Unencumbered, Expires 10/31/2027</p>
-      <p>License status can be verified via the Nursys QuickConfirm portal.</p>
-      <div class="document-links">
-        <a href="https://www.nursys.com" target="_blank" rel="noopener">Verify Online</a>
-      </div>
+    <div class="actions">
+      <a class="ws-btn" href={profile.resume} target="_blank" rel="noopener">Open PDF ↗</a>
+      <a class="ws-btn primary" href={profile.resume} download="Paul-Peck-RN.pdf">Download PDF</a>
     </div>
+  </div>
 
-    <div class="document-card">
-      <h3>Associate Degree in Nursing (ADN)</h3>
-      <p class="institution">ADN — Nursing, 2012 · Chamberlain College of Nursing</p>
-      <div class="document-links">
-        <a href="/assets/pp_NURSING_ADN.pdf" download>Download Credential (PDF)</a>
-      </div>
-    </div>
+  <details>
+    <summary>License, degree and certificates</summary>
+    <dl>
+      <RecordRow label="Licensure" title="Registered Nurse" subtitle="Ohio multistate compact license">
+        <a href="https://www.nursys.com" target="_blank" rel="noopener">Verify with Nursys QuickConfirm ↗</a>
+      </RecordRow>
+      <RecordRow label="Education" title="Associate Degree in Nursing" subtitle="Chamberlain College of Nursing · Columbus, Ohio · 2012">
+        <a href="/assets/pp_NURSING_ADN.pdf" download>Download credential (PDF)</a>
+      </RecordRow>
+      <RecordRow label="Certificate" title="Programming for Everybody (Python)" subtitle="University of Michigan · Coursera">
+        <a href="https://www.coursera.org/account/accomplishments/verify/YNCNEVGXEJDG" target="_blank" rel="noopener">Verify Python certificate ↗</a>
+      </RecordRow>
+      <RecordRow label="Certificate" title="Systems Thinking Basics" subtitle="Coursera">
+        <a href="https://coursera.org/verify/IL7X19XU9VH9" target="_blank" rel="noopener">Verify Systems Thinking certificate ↗</a>
+      </RecordRow>
+    </dl>
+  </details>
 
-    <div class="document-card">
-      <h3>Bachelor of Science in Nursing (BSN) – In Progress</h3>
-      <p class="institution">Currently enrolled at Ohio University. No expected completion date is represented.</p>
-    </div>
-
-    <div class="document-card">
-      <h3>Programming for Everybody (Python)</h3>
-      <p class="institution">University of Michigan | Coursera</p>
-      <div class="document-links">
-        <a href="https://www.coursera.org/account/accomplishments/verify/YNCNEVGXEJDG" target="_blank" rel="noopener">Verify Online</a>
-      </div>
-    </div>
-
-    <div class="document-card">
-      <h3>Systems Thinking Basics</h3>
-      <p class="institution">Coursera</p>
-      <div class="document-links">
-        <a href="https://coursera.org/verify/IL7X19XU9VH9" target="_blank" rel="noopener">Verify Online</a>
-      </div>
-    </div>
+  <div id="resume-pages">
+    {pages.map(({ src, label }, index) => (
+      <a href={profile.resume + '#page=' + (index + 1)} target="_blank" rel="noopener" data-resume-page={index + 1}>
+        <img
+          src={src}
+          width="850"
+          height="1100"
+          loading="lazy"
+          decoding="async"
+          alt={'Open résumé PDF on page ' + (index + 1) + ' · ' + label}
+        />
+      </a>
+    ))}
   </div>
 </div>
 
+<script>
+  const controls = document.querySelector<HTMLElement>('.documents .controls');
+  const pages = document.querySelectorAll<HTMLAnchorElement>('[data-resume-page]');
+  const counter = controls?.querySelector('[role="status"]');
+  const toggle = controls?.querySelector('button');
+
+  if (controls && counter && toggle && pages.length === 2) {
+    let page = 1;
+    const showPage = () => {
+      pages.forEach((sheet, index) => { sheet.hidden = index + 1 !== page; });
+      counter.textContent = 'Page ' + page + ' of 2';
+      toggle.textContent = page === 1 ? 'Page 2 →' : '← Page 1';
+      window.dispatchEvent(new CustomEvent('resume:page', { detail: { page } }));
+    };
+    toggle.addEventListener('click', () => {
+      page = page === 1 ? 2 : 1;
+      showPage();
+      toggle.closest('.ws-scroll')?.scrollTo({ top: 0 });
+    });
+    showPage();
+    controls.hidden = false;
+  }
+</script>
+
 <style>
-  .tldr {
-    background: var(--bg-secondary);
-    padding: 1rem;
-    border-left: 3px solid var(--color-teal);
-    margin: 1.5rem 0;
-    font-size: 0.95rem;
-  }
-
-  #panel-documents > p {
-    margin: 1.5rem 0;
-    font-size: 1.05rem;
-    color: var(--text-secondary);
-  }
-
-  .document-grid {
-    margin: 2rem 0;
-    display: grid;
-    gap: 1.5rem;
-  }
-
-  .document-card {
-    padding: 1.5rem;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    transition: all 0.2s ease;
-  }
-
-  .document-card:hover {
-    border-color: var(--color-teal);
-  }
-
-  .document-card h3 {
-    color: var(--color-teal);
-    margin: 0 0 0.75rem 0;
-    font-size: 1.2rem;
-  }
-
-  .institution {
-    color: var(--text-secondary);
-    font-size: 0.95rem;
-    margin: 0.5rem 0;
-  }
-
-  .license-info {
-    font-weight: 500;
-    margin: 0.5rem 0;
-  }
-
-  .document-links {
+  .toolbar, .pager, .controls:not([hidden]), .actions {
     display: flex;
-    gap: 1rem;
     flex-wrap: wrap;
-    margin-top: 1rem;
+    align-items: center;
+    gap: 0.55rem;
   }
-
-  .document-links a {
-    padding: 0.5rem 1rem;
-    background: var(--bg-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    justify-content: space-between;
+    padding: 0.75rem var(--ws-pad);
+    border-bottom: 1px solid var(--ws-line);
+    background: var(--ws-paper);
+  }
+  h2 { margin: 0; font-size: 1.05rem; }
+  [role="status"] { color: var(--ws-muted); font: 0.8rem/1.4 var(--ws-mono); }
+  details { padding: 0 var(--ws-pad); border-bottom: 1px solid var(--ws-line); }
+  summary {
+    color: var(--ws-accent);
+    font-weight: 600;
     font-size: 0.9rem;
-    transition: all 0.2s ease;
-    text-decoration: none;
+    padding: 0.7rem 0;
+    cursor: pointer;
   }
+  summary:hover { text-decoration: underline; }
+  dl { margin: 0; }
+  #resume-pages {
+    background: var(--ws-tint);
+    padding: var(--ws-pad);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ws-pad);
+  }
+  [data-resume-page] {
+    width: min(100%, 44rem);
+    min-width: 0;
+    margin-inline: auto;
+    border: 1px solid var(--ws-line);
+    cursor: zoom-in;
+  }
+  [data-resume-page]:hover { opacity: 1; border-color: var(--ws-accent); }
+  img { display: block; width: 100%; height: auto; }
 
-  .document-links a:hover {
-    background: var(--color-teal);
-    color: white;
-    border-color: var(--color-teal);
+  @container (max-width: 560px) {
+    .pager, .actions { width: 100%; }
+    .pager { justify-content: space-between; }
+    .actions a { flex: 1; padding-inline: 5px; font-size: .87rem; }
+    #resume-pages { padding: 0.4rem; }
+  }
+  @media (max-height: 500px) {
+    .toolbar { position: static; }
   }
 </style>

@@ -1,141 +1,79 @@
-/* CSS Custom Properties - Color System */
+/* Shared across the chart, articles and case studies. */
 :root {
-  /* Color Palette */
-  --color-teal: #009688;
-  --color-orange: #C46B3B;
-  --color-green: #4CAF50;
-  
-  /* Light Mode */
-  /* Teal-tinted background (keeps teal as the dominant accent without killing readability) */
-  --bg-primary: #F1FBFA;
-  --bg-secondary: #FFFFFF;
-  --text-primary: #1B1B1B;
-  --text-secondary: #666666;
-  --border-color: #E0E0E0;
-  
-  /* Dot Grid - Light Mode */
-  --dot-grid-color: rgba(196, 107, 59, 0.14); /* Orange at 8% */
-  --dot-size: 1.5px;
-  --dot-spacing: 22px;
+  color-scheme: light;
+  --ws-paper: #fafcf9;
+  --ws-tint: #eff5f2;
+  --ws-ink: #162f38;
+  --ws-muted: #486069;
+  --ws-line: #c7d4d3;
+  --ws-accent: #026560;
+  --ws-hover: #dcefea;
+  --ws-chrome: #d4dedd;
+  --ws-edge: white;
+  --ws-rim: #657c81;
+  --ws-warm: #90531f;
+  --ws-mono: Consolas, 'SFMono-Regular', monospace;
+  --ws-pad: clamp(16px, 2.4vw, 28px);
+  --color-teal: var(--ws-accent);
+  --chart-link-color: var(--ws-accent);
+  --color-orange: var(--ws-warm);
+  --color-green: #267446;
+  --bg-primary: var(--ws-tint);
+  --bg-secondary: var(--ws-paper);
+  --text-primary: var(--ws-ink);
+  --text-secondary: var(--ws-muted);
+  --border-color: var(--ws-line);
 }
-
-[data-theme='dark'] {
-  /* Dark Mode */
-  --bg-primary: #061B1A;
-  --bg-secondary: #0B2423;
-  --text-primary: #F5F5F3;
-  --text-secondary: #B0B0B0;
-  --border-color: rgba(245, 245, 243, 0.12);
-  
-  /* Dot Grid - Dark Mode */
-  --dot-grid-color: rgba(196, 107, 59, 0.12); /* Orange at 6% */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ws-paper: #102b2b;
+  --ws-tint: #173a39;
+  --ws-ink: #eaf4f0;
+  --ws-muted: #b1cdca;
+  --ws-line: #365552;
+  --ws-accent: #7de1c7;
+  --ws-hover: #254d48;
+  --ws-chrome: #233e41;
+  --ws-edge: #54706f;
+  --ws-rim: #0b2025;
+  --ws-warm: #ffbf7c;
+  --color-green: #8ce5a5;
 }
-
-/* Global Resets */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 
-    'Helvetica Neue', Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden], .hidden { display: none !important; }
 body {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
-  min-height: 100vh;
-  position: relative;
+  background: #10495a;
+  color: var(--ws-ink);
+  font: 1rem/1.5 "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
-
-/* Dot Grid Background */
-body::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  /* Must be above body background, below all content */
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(
-    circle,
-    var(--dot-grid-color) var(--dot-size),
-    transparent calc(var(--dot-size) + 0.5px)
-  );
-  background-size: var(--dot-spacing) var(--dot-spacing);
-  background-position: 0 0;
+h1, h2, h3, h4 { line-height: 1.25; font-weight: 650; margin-bottom: 1rem; }
+a { color: var(--ws-accent); text-decoration: none; text-underline-offset: .18em; }
+button, input, select { font: inherit; color: inherit; }
+button, summary, select { cursor: pointer; }
+button { border: 0; background: none; }
+:focus-visible { outline: 3px solid var(--ws-accent); outline-offset: 2px; }
+code,pre { font-family: var(--ws-mono); font-size: .93em; }
+code { padding: .12em .3em; background: var(--ws-tint); }
+pre { padding: 1rem; overflow-x: auto; max-width: 100%; margin: 1rem 0; }
+pre code { padding: 0; background: transparent; }
+.ws-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .65rem;
+  min-height: 42px; padding: .52rem .95rem; border-radius: 3px;
+  color: var(--ws-ink); font: 600 .94rem/1.35 "Segoe UI", system-ui, sans-serif;
+  border: 1px solid var(--ws-line); background: var(--ws-tint);
+  text-align: center; text-decoration: none;
 }
-
-/* Typography */
-h1, h2, h3, h4, h5, h6 {
-  font-weight: 600;
-  line-height: 1.3;
-  margin-bottom: 1rem;
+.ws-btn:hover { color: var(--ws-ink); border-color: var(--ws-accent); background: var(--ws-hover); }
+.ws-btn.primary { background: #075e5a; color: white; border-color: #075751; }
+.ws-btn.primary:hover { background: #084944; }
+[data-theme="dark"] .ws-btn.primary { background: #08726b; border-color: #46978c; }
+[data-theme="dark"] .ws-btn.primary:hover { background: #085950; }
+.ws-kicker {
+  font: 600 .76rem/1.4 var(--ws-mono);
+  color: var(--ws-muted); letter-spacing: .085em; text-transform: uppercase; margin: 0;
 }
-
-h1 { font-size: 2.5rem; }
-h2 { font-size: 2rem; }
-h3 { font-size: 1.5rem; }
-
-a {
-  color: var(--color-teal);
-  text-decoration: none;
-  transition: opacity 0.2s ease;
-}
-
-a:hover {
-  opacity: 0.8;
-}
-
-/* Smooth Transitions */
-* {
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-}
-
-/* Code Blocks */
-code {
-  font-family: 'Monaco', 'Courier New', monospace;
-  background: var(--bg-secondary);
-  padding: 0.2em 0.4em;
-  border-radius: 3px;
-  font-size: 0.9em;
-}
-
-pre {
-  background: var(--bg-secondary);
-  padding: 1rem;
-  border-radius: 6px;
-  overflow-x: auto;
-  margin: 1rem 0;
-}
-
-pre code {
-  background: none;
-  padding: 0;
-}
-
-/* Utility Classes */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2rem;
-}
-
-.text-center {
-  text-align: center;
-}
-
-.hidden {
-  display: none !important;
+@media (pointer: coarse) { .ws-btn { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

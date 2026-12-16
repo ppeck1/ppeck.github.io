@@ -1,6 +1,14 @@
-# ppeck.me v2 - E-MyR Clinical Systems Lab
+# E-MyR v3.0 · Paul Peck, RN
 
-Interactive EMR-style portfolio and blog for Paul Peck, RN.
+A local clinical workstation portfolio built with Astro. Open Paul's professional chart, step through five project examples, search the archive and field notes, or read the résumé. Each project and article has its own URL.
+
+## Reopen the local preview
+
+From this repository, run `npm run dev -- --host 127.0.0.1 --port 4322` and open the local address Astro reports. The default preview for this branch is [127.0.0.1:4322](http://127.0.0.1:4322/). If another process is using the port, Astro prints the next available address. Starting or building locally does not publish anything.
+
+Drag the chart by its title bar, double-click to maximize or restore, or click its taskbar button to minimize. The E-MyR menu includes window centering, the résumé download and the optional startup sequence. The moon or sun changes the theme. On narrow screens, pick a project from the dropdown.
+
+The five quick examples use bundled sample data. Preflight and SmartPhrase Builder also include full local demos. The full Math Atlas, GitHub repositories, releases and verification sites are external. GitHub comments stay off on localhost.
 
 ## 🏗️ Built With
 
@@ -20,7 +28,7 @@ Interactive EMR-style portfolio and blog for Paul Peck, RN.
 
 1. **Install dependencies**
    ```bash
-   npm install
+   npm ci
    ```
 
 2. **Start development server**
@@ -28,7 +36,7 @@ Interactive EMR-style portfolio and blog for Paul Peck, RN.
    npm run dev
    ```
    
-   Visit `http://localhost:4321` in your browser
+   Open the URL printed by Astro.
 
 3. **Build for production**
    ```bash
@@ -43,20 +51,22 @@ Interactive EMR-style portfolio and blog for Paul Peck, RN.
 ## 📁 Project Structure
 
 ```
-ppeck-me-v2/
+ppeck1.github.io/
 ├── src/
 │   ├── components/         # Reusable components
-│   │   ├── tabs/          # EMR tab components
-│   │   ├── IntroSequence.astro
-│   │   ├── ThemeToggle.astro
-│   │   └── Dock.astro
+│   │   ├── tabs/          # Chart sections
+│   │   ├── workstation/   # Shared window, desktop icons and taskbar
+│   │   ├── worklist/      # Sample interactions and archive navigation
+│   │   └── IntroSequence.astro
+│   ├── lib/               # Profile, desktop behavior, wallpaper and publication
 │   ├── content/           # Content collections
 │   │   ├── blog/         # Blog posts (Markdown)
 │   │   └── projects/     # Project case studies
 │   ├── layouts/          # Page layouts
 │   ├── pages/            # Routes
 │   │   ├── index.astro          # Main EMR interface
-│   │   └── blog/[slug].astro    # Blog posts
+│   │   ├── blog/[slug].astro    # Blog posts
+│   │   └── projects/[slug].astro
 │   └── styles/           # Global styles
 ├── public/               # Static assets
 └── astro.config.mjs     # Astro configuration
@@ -105,15 +115,15 @@ Edit `src/styles/global.css` to modify the color palette:
 
 ```css
 :root {
-  --color-teal: #009688;      /* Primary accent */
-  --color-orange: #C46B3B;    /* Warm accent */
-  --color-green: #4CAF50;     /* Success/active */
+  --ws-accent: #026560;
+  --ws-paper: #fafcf9;
+  --ws-ink: #162f38;
 }
 ```
 
 ### Adding Assets
 
-Place PDFs, images, and other static files in `public/assets/`
+Place intended public files in `public/assets/`. The active résumé is `public/assets/resume.pdf`. Replace both portrait Letter page previews in `public/assets/resume/` when changing it. The profile and contact links live in `src/lib/profile.ts`. The older repository-root HTML and assets are outside the Astro build.
 
 ## 🚢 Deployment to GitHub Pages
 
@@ -135,14 +145,14 @@ Place PDFs, images, and other static files in `public/assets/`
 ## 📝 Notes
 
 - Theme preference saved in `localStorage` as `emr-theme`
-- Last active tab saved as `emr-last-tab`
-- The chart opens immediately; Play Intro in the dock starts an optional replay.
+- Direct section links include `/#history`, `/#projects`, `/#group-archive`, `/#notes`, `/#documents` and `/#contact`.
+- Legacy `#diagnosis` links still open Projects. The base URL opens the chart preview.
 
 ## 🔧 Development Tips
 
 - Use `npm run dev` for hot-reloading during development
 - Blog posts auto-appear in the Notes tab
-- Authored project records appear in the Diagnosis tab according to their publication settings.
+- Authored project records appear in Projects according to their publication settings.
 - [Publication settings and verification](docs/publication.md) explain groups, source visibility, and draft routes.
 - All content is type-checked via TypeScript
 

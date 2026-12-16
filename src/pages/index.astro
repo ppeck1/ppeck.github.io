@@ -1,83 +1,37 @@
 ---
-// src/pages/index.astro - Main EMR interface
 import Layout from '../layouts/Layout.astro';
-import IntroSequence from '../components/IntroSequence.astro';
-import TabNavigation from '../components/TabNavigation.astro';
-import Dock from '../components/Dock.astro';
-
-// Import all tab components
-import Demographics from '../components/tabs/Demographics.astro';
+import Summary from '../components/tabs/Summary.astro';
 import History from '../components/tabs/History.astro';
-import Diagnosis from '../components/tabs/Diagnosis.astro';
+import Projects from '../components/tabs/Diagnosis.astro';
 import Notes from '../components/tabs/Notes.astro';
 import Documents from '../components/tabs/Documents.astro';
-import { getEntry } from 'astro:content';
+import Contact from '../components/tabs/Contact.astro';
+import { profile } from '../lib/profile';
 
-const preflight = await getEntry('projects', 'preflight-review');
-const preflightUrl = preflight && !preflight.data.draft ? `/projects/${preflight.slug}/` : undefined;
-
-// Person structured data (home page only)
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Paul Peck',
   honorificSuffix: 'RN',
-  jobTitle: 'Registered Nurse and Clinical Systems Builder',
-  description:
-    'Clinical informatics, Epic documentation workflows, triage operations, and human-reviewed healthcare AI prototypes.',
-  url: 'https://ppeck.me',
+  jobTitle: 'Registered Nurse',
+  description: profile.headline,
+  url: Astro.site,
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'Columbus',
+    addressLocality: profile.city.split(',')[0],
     addressRegion: 'OH',
-    addressCountry: 'US'
+    addressCountry: 'US',
   },
-  sameAs: [
-    'https://www.linkedin.com/in/paul-peck-759737211/',
-    'https://github.com/ppeck1'
-  ]
+  sameAs: [profile.linkedin, profile.github],
 };
 ---
 
 <Layout>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(personSchema)} />
-  <IntroSequence />
-  
-  <div class="emr-container">
-    <a class="skip-link" href="#chart-content">Skip to content</a>
-    <TabNavigation />
-    
-    <main id="chart-content" class="tab-panels" tabindex="-1">
-      <Demographics {preflightUrl} />
-      <History {preflightUrl} />
-      <Diagnosis />
-      <Notes />
-      <Documents />
-    </main>
-    
-    <Dock />
-  </div>
+  <section data-panel="summary" id="summary" aria-label="Profile summary"><Summary /></section>
+  <section data-panel="history" id="history" aria-label="Work history"><History /></section>
+  <section data-panel="projects" id="projects" aria-label="Projects"><Projects /></section>
+  <section data-panel="notes" id="notes" aria-label="Field notes"><Notes /></section>
+  <section data-panel="documents" id="documents" aria-label="Résumé and credentials"><Documents /></section>
+  <section data-panel="contact" id="contact" aria-label="Contact"><Contact /></section>
 </Layout>
-
-<style>
-  /* Additional page-specific styles if needed */
-  .emr-container {
-    padding-bottom: 80px; /* Space for dock */
-  }
-
-  .skip-link {
-    position: fixed;
-    inset: 0.5rem auto auto 0.5rem;
-    z-index: 5100;
-    transform: translateY(-200%);
-    padding: 0.5rem 0.75rem;
-    border: 2px solid var(--color-teal);
-    border-radius: 4px;
-    background: var(--bg-secondary);
-    color: var(--text-primary);
-  }
-
-  .skip-link:focus {
-    transform: none;
-  }
-</style>

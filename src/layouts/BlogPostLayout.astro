@@ -1,7 +1,6 @@
 ---
 // BlogPostLayout.astro - Individual blog post template
 import Layout from './Layout.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
 
 interface Props {
   title: string;
@@ -42,9 +41,8 @@ const postSchema = {
 };
 ---
 
-<Layout title={`${title} — Paul Peck, RN | E-MyR`} description={description} image={image} ogType="article">
+<Layout page="post" title={`${title} — Paul Peck, RN | E-MyR`} description={description} image={image} ogType="article">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(postSchema)} />
-  <ThemeToggle />
 
   <div class:list={['blog-post-container', { 'with-banner': banner }]}>
     <nav class="back-nav">
@@ -99,12 +97,12 @@ const postSchema = {
   .blog-post-container {
     max-width: 800px;
     margin: 0 auto;
-    padding: 2rem;
-    min-height: 100vh;
+    padding: 1rem var(--ws-pad) var(--ws-pad);
+    overflow-wrap: anywhere;
   }
 
   .back-nav {
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
   }
 
   .back-link {
@@ -131,7 +129,7 @@ const postSchema = {
 
   .blog-post {
     background: var(--bg-secondary);
-    padding: 3rem;
+    padding: var(--ws-pad);
     border-radius: 12px;
     border: 1px solid var(--border-color);
   }
@@ -215,6 +213,11 @@ const postSchema = {
 
   .post-content :global(p) {
     margin: 1rem 0;
+  }
+
+  .post-content :global(img) {
+    max-width: 100%;
+    height: auto;
   }
 
   .post-content :global(ul),
@@ -321,7 +324,6 @@ const postSchema = {
     max-width: 896px;
   }
   :global([data-theme=dark]) .with-banner { --reading-link: #79e1d2; }
-  :global(body:has(.with-banner) .theme-toggle) { position: absolute; color: var(--text-primary); }
   .with-banner .back-link, .with-banner .comments-heading { color: var(--reading-link); }
   .with-banner .blog-post { padding: 0 var(--inset) var(--inset); overflow: hidden; }
   .with-banner .post-header {
@@ -387,7 +389,7 @@ const postSchema = {
     }
 
     .blog-post {
-      padding: 2rem 1.5rem;
+      padding: 1rem;
     }
 
     .post-header h1 {
@@ -404,15 +406,6 @@ const postSchema = {
   }
 </style>
 
-<script>
-  const backLink = document.querySelector('.back-link');
-  if (backLink) {
-    backLink.addEventListener('click', () => {
-      localStorage.setItem('emr-last-tab', 'notes');
-    });
-  }
-</script>
-
 <script is:inline>
   (function () {
     // giscus: comments as GitHub Discussions on ppeck1/ppeck1.github.io.
@@ -425,6 +418,10 @@ const postSchema = {
 
     const container = document.getElementById('giscus-container');
     if (!container) return;
+    if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+      container.closest('.post-comments').hidden = true;
+      return;
+    }
 
     const s = document.createElement('script');
     s.src = 'https://giscus.app/client.js';

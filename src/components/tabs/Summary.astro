@@ -1,0 +1,86 @@
+---
+import { profile } from '../../lib/profile';
+import { getEntry } from 'astro:content';
+
+const workflows = [
+  { slug: 'preflight-review', title: 'Review Leo’s handoff', subtitle: 'Preflight · Fictional spaceflight review',
+    icon: 'M2 14l7-4V5q0-3 2-3t2 3v5l8 4v2l-8-1v4l3 2v1l-5-1-5 1v-1l3-2v-4l-7 1z' },
+  { slug: 'smartphrase-builder', title: 'Check a reusable note', subtitle: 'SmartPhrase Builder · Offline draft',
+    icon: 'M6 4H4v18h16v-7M8 4V2h8v4H8zM8 17l1-4L19 3l3 3-10 10z' },
+];
+const shortcuts = await Promise.all(workflows.map(async item => {
+  const entry = await getEntry('projects', item.slug);
+  return entry && !entry.data.draft ? item : null;
+}));
+---
+
+<div class="preview">
+  <header>
+    <img src={profile.portrait} width="112" height="112" alt="Pixel portrait of Paul Peck" fetchpriority="high" />
+    <div>
+      <h1>{profile.name}</h1>
+      <p class="role">{profile.headline}</p>
+      <p class="place">{profile.city}</p>
+    </div>
+  </header>
+  <p class="lead">I’m a telephone triage nurse. I built Epic templates and setup guides for a team of 30+ clinicians. I also build tools that show the next person what changed and what still needs a decision.</p>
+  <div class="shortcuts">
+    <a class="ws-btn primary" href="#projects">Open chart <span aria-hidden="true">→</span></a>
+    <a class="ws-btn" href="#documents">View résumé</a>
+    <a class="ws-btn" href="#contact">Contact</a>
+  </div>
+  <div class="workflows">
+    <h2 class="ws-kicker">Try a workflow</h2>
+    <a href="#history">Work history <span aria-hidden="true">→</span></a>
+  </div>
+  {shortcuts.map(item => item && (
+    <a class="launch" href={`#project-${item.slug}`}>
+      <span class="tile" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7">
+          <path d={item.icon} />
+        </svg>
+      </span>
+      <span><strong>{item.title}</strong><small>{item.subtitle}</small></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  ))}
+</div>
+
+<style>
+  .preview { padding: var(--ws-pad) var(--ws-pad) calc(var(--ws-pad) * .6); }
+  header { display: flex; gap: clamp(14px, 3cqw, 24px); align-items: center; }
+  header img { width: clamp(68px, 16cqw, 112px); height: auto; border: 2px solid var(--ws-rim); box-shadow: 0 0 0 3px var(--ws-tint); image-rendering: pixelated; }
+  h1 { font-size: clamp(1.38rem, 5cqw, 2.4rem); letter-spacing: -.04em; margin: 0; line-height: 1.16; }
+  .role { font-size: clamp(.91rem, 2.9cqw, 1.2rem); font-weight: 600; color: var(--ws-accent); margin-top: 5px; line-height: 1.3; }
+  .place { font-size: .88rem; color: var(--ws-muted); margin-top: 6px; }
+  .lead { margin: 1.35rem 0 1.15rem; font-size: 1.02rem; line-height: 1.55; text-wrap: pretty; }
+  .shortcuts { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .shortcuts span { font-size: 1.15em; }
+  .workflows { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: 1.2rem; border-bottom: 1px solid var(--ws-line); }
+  .workflows a { padding: .55rem 0; font-weight: 600; font-size: .9rem; }
+  .workflows a:hover { text-decoration: underline; }
+  .launch { display: flex; padding: 13px 3px; gap: 14px; align-items: center; color: var(--ws-ink); }
+  .launch + .launch { border-top: 1px solid var(--ws-line); }
+  .launch:hover, .launch:focus-visible { background: var(--ws-tint); }
+  .launch small { display: block; color: var(--ws-muted); margin-top: 2px; font-size: .88rem; }
+  .launch strong { font-weight: 600; }
+  .tile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; background: var(--ws-hover); border-radius: 4px; color: var(--ws-accent); }
+  .tile svg { width: 24px; }
+  .arrow { font: 600 1.2rem var(--ws-mono); color: var(--ws-accent); margin-left: auto; padding-inline: 4px; }
+  @container (max-width: 490px) {
+    .lead { font-size: .94rem; margin: 1rem 0; }
+    .shortcuts { gap: 6px; }
+    .shortcuts .ws-btn { padding-inline: 9px; font-size: .85rem; gap: 5px; }
+    .workflows { margin-top: .8rem; }
+    .launch { font-size: .91rem; gap: 10px; }
+    .launch small, .place { font-size: .81rem; }
+    .tile { width: 34px; height: 34px; }
+    .tile svg { width: 20px; }
+    .arrow { padding-inline: 0; }
+  }
+  @container (max-width: 355px) {
+    .shortcuts .ws-btn { font-size: .78rem; padding-inline: 6px; }
+    .shortcuts span { display: none; }
+    .workflows a { font-size: .8rem; }
+  }
+</style>
