@@ -1,14 +1,18 @@
 ---
 title: "Preflight — Commercial Spaceflight Medical Review"
-description: "A browser simulation of nurse-led record reconciliation and flight surgeon review. Inspect source documents, follow a handoff and reopen a decision when new evidence arrives."
+description: "Follow a nurse’s handoff to a flight surgeon and see how new evidence reopens a decision. Explore 24 scenarios with eight fictional passengers."
 date: 2026-12-15
 tags: ["clinical-informatics", "javascript", "workflow-design", "testing"]
 demo: "/demo/preflight-review/"
 demoLabel: "Open interactive demo"
 demoLinkLabel: "Open Preflight"
-image: "/assets/project-shots/preflight-review/review.png"
-imageAlt: "Preflight with guided review, document import, the EMR dashboard and the flight surgeon queue."
-portfolioGroup: research
+trial:
+  label: "Review Leo’s handoff"
+  url: "https://ppeck.me/demo/preflight-review/#leo"
+image: "/assets/blog/preflight/horizon.webp"
+imageAlt: "Sunrise over Earth’s horizon as seen from orbit."
+portfolioGroup: selected
+priority: 0.5
 sourceVisibility: private
 status: active
 draft: false

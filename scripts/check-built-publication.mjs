@@ -30,9 +30,11 @@ function caseLinks(section) {
 }
 assert.deepEqual(
   caseLinks(selected),
-  ['smartphrase-builder', 'hospital-break-coverage', 'bag_of_holding', 'project-atlas', 'mathematical-expression-atlas'],
-  'Selected Work should lead with clinical documentation and operations cases'
+  ['preflight-review', 'smartphrase-builder', 'hospital-break-coverage', 'bag_of_holding', 'project-atlas', 'mathematical-expression-atlas'],
+  'Preflight should lead Selected Work without displacing the existing cases'
 );
+assert.equal(home.split('id="project-preflight-review"').length - 1, 1, 'Preflight should appear in just one project group');
+assert.ok(selected.includes('href="https://ppeck.me/demo/preflight-review/#leo"'), 'Selected Work should open Leo’s handoff directly');
 assert.ok(selected.includes('data-project-audience="learning"'), 'Selected cards need an explicit learning-design choice');
 assert.ok(selected.includes('href="https://ppeck.me/mathcards/#card/ratio-scale"'), 'Math Atlas trial must open the actual first lesson');
 assert.ok(selected.includes('Try a 30-second lesson.'));
