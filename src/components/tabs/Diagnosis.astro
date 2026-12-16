@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { projectGroups, projectRows, type RepositoryMetadata } from '../../lib/project-publication.mjs';
+import { groupExamples, projectGroups, projectRows, type RepositoryMetadata } from '../../lib/project-publication.mjs';
 import { examples } from '../worklist/examples';
 import ProjectExample from '../worklist/ProjectExample.astro';
 
@@ -24,10 +24,8 @@ if (import.meta.env.PROD && process.env.PORTFOLIO_OFFLINE !== '1') {
 }
 
 const rows = projectRows(projects, repositories);
-const selected = examples.flatMap(example => {
-  const project = rows.find(row => row.key === example.slug);
-  return project ? [{ project, example }] : [];
-});
+const categories = groupExamples(rows, examples);
+const selected = categories.flatMap(category => category.items);
 const archive = rows.filter(row => !selected.some(item => item.project === row));
 const groups = projectGroups.map(group => ({
   id: group.key === 'selected' ? 'additional' : group.key,
@@ -38,26 +36,29 @@ const groups = projectGroups.map(group => ({
 
 <div class="worklist" data-worklist>
   <nav aria-label="Project worklist">
-    <h2 id="pinned-heading" class="ws-kicker">Selected work</h2>
+    <h2 id="pinned-heading" class="visually-hidden">Selected work</h2>
     <div id="worklist-links" data-selected-projects>
-      {selected.map(({ project, example }, index) => (
-        <a href={`#project-${example.slug}`} data-project-key={example.slug} data-priority={index + 1}
-           data-audience-priority={JSON.stringify(project.audiencePriority)}>{example.name}</a>
+      {categories.map(({ key, title, items }) => (
+        <div data-category={key} role="group" aria-labelledby={`group-${key}`}>
+          <h3 id={`group-${key}`} class="ws-kicker">
+            <svg aria-hidden="true"><use href="#efolder" /></svg>
+            {title}
+          </h3>
+          {items.map(({ example }) => (
+            <a href={`#project-${example.slug}`} data-project-key={example.slug}>{example.name}</a>
+          ))}
+        </div>
       ))}
     </div>
     <a href="#group-archive" class="archive-link">Project archive <span>{archive.length}</span></a>
     <select aria-label="Choose project" id="casePick" hidden>
-      {selected.map(({ example }) => <option value={`project-${example.slug}`}>{example.name}</option>)}
+      {categories.map(({ title, items }) => (
+        <optgroup label={title}>
+          {items.map(({ example }) => <option value={`project-${example.slug}`}>{example.name}</option>)}
+        </optgroup>
+      ))}
       <option value="group-archive">Project archive ({archive.length})</option>
     </select>
-    <div class="ordering" hidden>
-      <span class="ws-kicker">Start with</span>
-      <div role="group" aria-label="Order selected work">
-        <button type="button" data-project-audience="clinical" aria-controls="worklist-links" aria-pressed="true">Clinical roles</button>
-        <button type="button" data-project-audience="learning" aria-controls="worklist-links" aria-pressed="false">Learning design</button>
-      </div>
-      <span class="visually-hidden" role="status" data-project-audience-status></span>
-    </div>
   </nav>
   <section id="group-selected" data-project-anchor aria-labelledby="pinned-heading">
     {selected.map(({ example, project }) => (
@@ -106,20 +107,25 @@ const groups = projectGroups.map(group => ({
 <style>
   .worklist { display: grid; grid-template-columns: 31% minmax(0, 1fr); min-height: 100%; color: var(--ws-ink); }
   .worklist [hidden] { display: none !important; }
-  nav { grid-row: span 2; background: var(--ws-tint); border-right: 1px solid var(--ws-line); padding: 18px 0; }
-  #pinned-heading { padding: 0 15px 10px; margin: 0; }
-  #worklist-links { counter-reset: position; }
-  #worklist-links a::before { counter-increment: position; content: counter(position, decimal-leading-zero); font: 12px var(--ws-mono); color: var(--ws-muted); }
+  nav { grid-row: span 2; background: var(--ws-tint); border-right: 1px solid var(--ws-line); padding: 12px 0; }
+  [data-category] + [data-category] { margin-top: 9px; }
+  [data-category] h3 {
+    display: flex; align-items: center; gap: 8px; padding: 5px 12px;
+    font-size: .76rem; letter-spacing: .055em; color: var(--ws-accent);
+  }
+  [data-category] svg { flex: none; width: 20px; height: 20px; shape-rendering: crispEdges; }
+  [data-category] a { position: relative; padding: 9px 12px 9px 40px; }
+  [data-category] a::before, [data-category] a::after {
+    content: ''; position: absolute; left: 22px; border-color: var(--ws-rim);
+  }
+  [data-category] a::before { top: 0; bottom: 0; border-left: 1px dotted var(--ws-rim); }
+  [data-category] a:last-child::before { bottom: 50%; }
+  [data-category] a::after { top: 50%; width: 11px; border-top: 1px dotted var(--ws-rim); }
   nav a { color: var(--ws-ink); padding: 11px 15px; display: flex; align-items: baseline; gap: 10px; font-size: .9rem; line-height: 1.4; text-decoration: none; }
   nav a:hover { background: var(--ws-hover); opacity: 1; }
   nav a[aria-current="true"] { background: var(--ws-hover); box-shadow: inset 3px 0 var(--ws-accent); font-weight: 650; }
   .archive-link { justify-content: space-between; border-top: 1px solid var(--ws-line); margin-top: 10px; color: var(--ws-accent); font-weight: 600; }
   .archive-link span { font: 13px var(--ws-mono); }
-  .ordering { padding: 16px 15px 0; border-top: 1px solid var(--ws-line); margin-top: 8px; }
-  .ordering [role="group"] { display: flex; flex-wrap: wrap; gap: 3px 6px; margin-top: 7px; }
-  .ordering button { font: inherit; font-size: .8rem; background: transparent; border: 1px solid transparent; padding: 6px; color: var(--ws-muted); cursor: pointer; }
-  .ordering button:hover, .ordering button[aria-pressed="true"] { background: var(--ws-paper); color: var(--ws-accent); }
-  .ordering button[aria-pressed="true"] { border-color: var(--ws-line); font-weight: 650; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
   #casePick { display: none; }
   #casePick, input { background: var(--ws-paper); border: 1px solid var(--ws-line); color: var(--ws-ink); font: inherit; font-size: 16px; padding: 9px 10px; min-height: 44px; width: 100%; }
@@ -143,12 +149,9 @@ const groups = projectGroups.map(group => ({
     .worklist { display: flex; flex-direction: column; }
     nav { display: contents; }
     .worklist[data-ready] :is(#worklist-links, .archive-link) { display: none; }
-    .worklist[data-ready] #pinned-heading { position: absolute; clip-path: inset(50%); }
     #casePick { display: block; align-self: stretch; width: auto; margin: var(--ws-pad) var(--ws-pad) 0; background: var(--ws-tint); }
-    .ordering { order: 1; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: auto 0 0; background: var(--ws-tint); padding: 8px var(--ws-pad); }
-    .ordering [role="group"] { margin: 0; }
   }
   @media (pointer: coarse) {
-    nav a, .ordering button, .links a { min-height: 44px; }
+    nav a, .links a { min-height: 44px; }
   }
 </style>

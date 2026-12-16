@@ -1,5 +1,5 @@
 ---
-import type { ProjectRow } from '../../lib/project-publication.mjs';
+import { exampleCategories, type ProjectRow } from '../../lib/project-publication.mjs';
 import type { Example } from './examples';
 
 interface Props {
@@ -16,7 +16,7 @@ const trial = project.trialUrl?.replace(/^https:\/\/ppeck\.me\/demo\//, '/demo/'
 <article id={`project-${slug}`} data-project-anchor data-project-key={slug} aria-labelledby={`title-${slug}`}>
   <header>
     <div>
-      <p class="ws-kicker">{name} · {context}</p>
+      <p class="ws-kicker"><span class="name">{name}</span><span class="category">{exampleCategories[example.category]}</span> · {context}</p>
       <h3 id={`title-${slug}`}>{heading}</h3>
     </div>
     <button type="button" data-reset aria-label={`Reset ${name} example`} hidden>
@@ -42,6 +42,11 @@ const trial = project.trialUrl?.replace(/^https:\/\/ppeck\.me\/demo\//, '/demo/'
   article:not([hidden]) + article:not([hidden]) { border-top: 1px solid var(--ws-line); }
   header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 12px; }
   .ws-kicker { color: var(--ws-accent); }
+  .category { display: none; }
+  @container (max-width: 660px) {
+    :global(.worklist[data-ready]) .name { display: none; }
+    :global(.worklist[data-ready]) .category { display: inline; }
+  }
   h3 { font-size: clamp(1.22rem, 3cqw, 1.55rem); margin: 4px 0 0; font-weight: 650; letter-spacing: -.025em; }
   [data-reset] { flex: none; color: var(--ws-muted); display: flex; gap: 5px; align-items: center; padding: 8px; font-size: .83rem; font-weight: 600; }
   [data-reset] svg { width: 15px; height: 15px; }

@@ -11,8 +11,6 @@ demoLabel: Open the atlas
 pinned: true
 featured: false
 priority: 5
-audiencePriority:
-  learning: 0
 trial:
   label: "Try a 30-second lesson."
   url: https://ppeck.me/mathcards/#card/ratio-scale

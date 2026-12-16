@@ -47,7 +47,19 @@ for (const file of ['resume.pdf','resume/page-1.webp','resume/page-2.webp','port
 }
 assert.equal(home.split('id="project-preflight-review"').length - 1, 1, 'Preflight should appear in just one project group');
 assert.ok(selected.includes('href="/demo/preflight-review/#leo"'), 'Selected Work should open the bundled handoff directly');
-assert.ok(selected.includes('data-project-audience="learning"'), 'Selected cards need an explicit learning-design choice');
+const folders = [
+  ['clinical', 'Clinical informatics', ['preflight-review', 'smartphrase-builder']],
+  ['workflow', 'Workflow tools', ['project-atlas', 'resume-tailor']],
+  ['learning', 'Learning design', ['mathematical-expression-atlas']],
+];
+for (const [key, title, slugs] of folders) {
+  const desktop = selected.split(`data-category="${key}"`)[1]?.split('</div>')[0] ?? '';
+  const compact = selected.split(`<optgroup label="${title}"`)[1]?.split('</optgroup>')[0] ?? '';
+  assert.ok(desktop.includes(title), `Missing worklist folder for ${title}`);
+  assert.deepEqual([...desktop.matchAll(/href="#project-([^"]+)"/g)].map(m => m[1]), slugs, `Desktop · ${title}`);
+  assert.deepEqual([...compact.matchAll(/value="project-([^"]+)"/g)].map(m => m[1]), slugs, `Mobile · ${title}`);
+}
+assert.ok(!selected.includes('data-project-audience'), 'The old ordering buttons must stay retired');
 assert.ok(selected.includes('href="https://ppeck.me/mathcards/#card/ratio-scale"'), 'Math Atlas trial must open the actual first lesson');
 assert.ok(selected.includes('Try a 30-second lesson.'));
 const math = await readFile('dist/projects/mathematical-expression-atlas/index.html', 'utf8');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectRows, selectedProjectRows, publicSourceUrl, publicProjectLinks } from '../src/lib/project-publication.mjs';
+import { groupExamples, projectRows, publicSourceUrl, publicProjectLinks } from '../src/lib/project-publication.mjs';
 
 const project = (slug, data = {}) => ({ slug, data: {
   title: slug, date: '2026-11-01', status: 'active', repo: `ppeck1/${slug}`, ...data,
@@ -47,15 +47,29 @@ test('metadata loss does not change selected projects or their ordering', () => 
   }
 });
 
-test('audience ordering keeps the clinical sequence and promotes only the authored learning lead', () => {
-  const clinical = ['preflight-review', 'smartphrase-builder', 'project-atlas', 'resume-tailor'];
-  const projects = clinical.map((slug, index) => project(slug, { priority: index + 1, portfolioGroup: 'selected' }));
-  projects.push(project('mathematical-expression-atlas', { priority: 5, portfolioGroup: 'selected', audiencePriority: { learning: 0 } }));
-  projects.push(project('supporting-tool', { priority: 0, portfolioGroup: 'tools' }));
-  const rows = projectRows(projects), before = structuredClone(rows);
-  assert.deepEqual(selectedProjectRows(rows).map((row) => row.key), [...clinical, 'mathematical-expression-atlas']);
-  assert.deepEqual(selectedProjectRows(rows, 'learning').map((row) => row.key), ['mathematical-expression-atlas', ...clinical]);
-  assert.deepEqual(rows, before, 'Changing presentation cannot mutate project metadata or remove other groups');
+test('demo categories follow the authored subjects and keep the order inside each folder', () => {
+  const examples = [
+    { slug: 'planner', category: 'workflow' },
+    { slug: 'handoff', category: 'clinical' },
+    { slug: 'lesson', category: 'learning' },
+    { slug: 'drafting', category: 'clinical' },
+  ];
+  const rows = projectRows([...examples.map(({ slug }) => project(slug)), project('archive-only')]);
+  const before = structuredClone(rows);
+  const groups = groupExamples(rows, examples);
+  assert.deepEqual(groups.map(({ title, items }) => [title, items.map(({ project }) => project.key)]), [
+    ['Clinical informatics', ['handoff', 'drafting']],
+    ['Workflow tools', ['planner']],
+    ['Learning design', ['lesson']],
+  ]);
+  assert.deepEqual(rows, before);
+});
+
+test('unpublished demos cannot create a link or an empty folder', () => {
+  const rows = projectRows([project('archived-example'), project('hidden', { draft: true })]);
+  assert.deepEqual(groupExamples(rows, [
+    { slug: 'missing', category: 'workflow' }, { slug: 'hidden', category: 'clinical' },
+  ]), []);
 });
 
 test('a trial action is explicit, separate from the full demo, and optional for other cards', () => {

@@ -42,7 +42,6 @@ export function projectRows(projects, repositories = []) {
       key: slug,
       group: data.portfolioGroup ?? 'tools',
       priority: data.priority ?? 100,
-      audiencePriority: data.audiencePriority ?? {},
       title: data.title,
       status: meta?.archived ? 'archived' : data.status,
       description: data.description,
@@ -61,9 +60,20 @@ export function projectRows(projects, repositories = []) {
   });
 }
 
-export function selectedProjectRows(rows, audience = 'clinical') {
-  return rows.filter((row) => row.group === 'selected').sort((a, b) =>
-    (a.audiencePriority?.[audience] ?? a.priority ?? 100) -
-    (b.audiencePriority?.[audience] ?? b.priority ?? 100)
-  );
+// Interactive demos have their own subject areas. The archive still uses portfolioGroup.
+export const exampleCategories = {
+  clinical: 'Clinical informatics',
+  workflow: 'Workflow tools',
+  learning: 'Learning design',
+};
+
+export function groupExamples(rows, examples) {
+  const published = new Map(rows.map(row => [row.key, row]));
+  return Object.entries(exampleCategories).flatMap(([key, title]) => {
+    const items = examples.flatMap(example => {
+      const project = published.get(example.slug);
+      return project && example.category === key ? [{ example, project }] : [];
+    });
+    return items.length ? [{ key, title, items }] : [];
+  });
 }

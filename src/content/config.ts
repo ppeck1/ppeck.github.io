@@ -38,10 +38,6 @@ const projects = defineCollection({
     imageAlt: z.string().optional(),
     featured: z.boolean().default(false),
     priority: z.number().default(100),
-    audiencePriority: z.object({
-      clinical: z.number().optional(),
-      learning: z.number().optional(),
-    }).optional(),
     trial: z.object({
       label: z.string().min(1),
       url: z.string().url().startsWith('https://'),

@@ -9,7 +9,9 @@ portfolioGroup: tools
 sourceVisibility: public
 ```
 
-`src/components/worklist/examples.ts` defines the five interactive examples in résumé order. Only published project entries can appear there. The learning-design preference moves Math Atlas first using `audiencePriority.learning`. Remaining published records appear in the searchable archive. The `portfolioGroup` fields map to research, tools and creative groups, with additional cases from the previous `selected` group filed under More case studies.
+`src/components/worklist/examples.ts` assigns each interactive example to Clinical informatics, Workflow tools or Learning design. The desktop folders and mobile project picker share the same groups and include only published projects. Older links with `?audience=learning#projects` still open Math Atlas. An explicit project link takes precedence.
+
+Remaining published records appear in the searchable archive. The `portfolioGroup` fields map to research, tools and creative groups, with additional cases from the previous `selected` group filed under More case studies.
 
 `sourceVisibility` is `public`, `private`, or `none`; omission defaults to `none`. Only an explicit `public` declaration produces a source link or GitHub social image. Private-source case studies can use reviewed portfolio images without linking the repository. This setting also controls source links in the individual case header and its `SoftwareSourceCode` metadata.
 

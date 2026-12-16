@@ -14,7 +14,6 @@ export interface ProjectRow {
   key: string;
   group: Group;
   priority: number;
-  audiencePriority: { clinical?: number; learning?: number };
   title: string;
   status: string;
   description: string;
@@ -36,4 +35,7 @@ export function repositoryFor(data: Data): string | null;
 export function publicSourceUrl(data: Data): string | null;
 export function publicProjectLinks(data: Data): { label: string; url: string }[];
 export function projectRows(projects: Project[], repositories?: RepositoryMetadata[]): ProjectRow[];
-export function selectedProjectRows(rows: ProjectRow[], audience?: 'clinical' | 'learning'): ProjectRow[];
+export const exampleCategories: Record<'clinical' | 'workflow' | 'learning', string>;
+export function groupExamples<T extends { slug: string; category: keyof typeof exampleCategories }>(
+  rows: ProjectRow[], examples: T[],
+): { key: string; title: string; items: { example: T; project: ProjectRow }[] }[];
