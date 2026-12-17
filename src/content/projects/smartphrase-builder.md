@@ -21,9 +21,9 @@ sourceVisibility: public
 
 > **TL;DR:** SmartPhrase Builder turns a hard-to-read setup task into three steps: name the phrase, build it one block at a time, and copy plain text into Epic for testing.
 
-## Try it here
+## Try the builder
 
-The builder below is the real tool. It runs in your browser and keeps the draft on this device.
+The builder opens in a workstation window and keeps the draft on this device.
 
 Do not enter patient information. This prototype is not connected to Epic and cannot publish or approve clinical content.
 
@@ -31,7 +31,7 @@ Do not enter patient information. This prototype is not connected to Epic and ca
 
 In this training scenario, a clinician wants reusable instructions without carrying over the previous visit’s follow-up interval. The draft uses a name token for the greeting and leaves the interval for the clinician to enter. My workplace documentation experience informed the design. The public example uses generic wording and tokens.
 
-1. In the builder below, name the phrase `FOLLOWUP` and put the sample body in a **Text** block. To skip typing, save the example JSON and choose **More → Open file…** in the builder. [Get the sample draft JSON](https://raw.githubusercontent.com/ppeck1/epic-smartphrase-visual-builder/51b177313a97b7d17d8256c199971022d1ee0db4/examples/follow-up-draft.json)
+1. In the builder, name the phrase `FOLLOWUP` and put the sample body in a **Text** block. To skip typing, [save the sample draft JSON](https://raw.githubusercontent.com/ppeck1/epic-smartphrase-visual-builder/51b177313a97b7d17d8256c199971022d1ee0db4/examples/follow-up-draft.json) and choose **More → Open file…**.
 2. Choose **Copy for Epic**. The builder copies only the phrase body and leaves both tokens in place.
 
    ```text
@@ -40,21 +40,6 @@ In this training scenario, a clinician wants reusable instructions without carry
    ```
 
 3. In an approved Epic training or test environment, create `FOLLOWUP` in SmartPhrase Manager using the copied body. Run the phrase with a fictional test chart. Confirm that the name token resolves as expected in that Epic setup, fill the wildcard with a fictional interval, and read back the finished text. Follow the local review process before any clinical use.
-
-<div class="demo-embed demo-embed-wide">
-  <div class="demo-bar">
-    <span>SmartPhrase Builder — live offline prototype</span>
-    <a href="/demo/smartphrase-builder/" target="_blank" rel="noopener">Open full screen -&gt;</a>
-  </div>
-  <iframe
-    src="/demo/smartphrase-builder/?embed=1"
-    width="100%"
-    height="820"
-    title="SmartPhrase Builder interactive demo"
-    loading="lazy"
-    allow="clipboard-write"
-  ></iframe>
-</div>
 
 ## The problem
 

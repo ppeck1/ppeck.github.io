@@ -30,25 +30,11 @@ I made the Mathematical Expression Atlas because I really enjoy math. Thinking o
 
 The result is a browser-based field notebook: short stories beside working calculations and interactive visuals. A variable has a place in the explanation, a role in the formula, and a visible effect in the scene.
 
-## Try it here
+## Try a lesson
 
-The embedded atlas runs from the same repository-backed demo as the full-screen version.
+Open the 30-second lesson and change one input. Watch how the formula and diagram respond together.
 
-The Code Language Library is a separate lab demo with an interactive map of languages, runtimes, and tools. [Explore the Code Language Library](/demo/code-language-library/)
-
-<div class="demo-embed demo-embed-wide">
-  <div class="demo-bar">
-    <span>Mathematical Expression Atlas — interactive learning prototype</span>
-    <a href="/mathcards/?v=0.34.0&amp;build=152f3303" target="_blank" rel="noopener">Open full screen -&gt;</a>
-  </div>
-  <iframe
-    src="https://ppeck.me/mathcards/?v=0.34.0&amp;build=152f3303"
-    width="100%"
-    height="820"
-    title="Mathematical Expression Atlas interactive demo"
-    loading="lazy"
-  ></iframe>
-</div>
+For a different kind of map, [explore the Code Language Library](/demo/code-language-library/) to see how programming languages, runtimes and tools fit together.
 
 ## The problem
 
@@ -98,9 +84,9 @@ The reference index is built ahead of time, alongside the offline app. Opening t
 
 That modularity matters because the front-end design is still developing. I want to improve how an idea feels without rebuilding the mathematics underneath it.
 
-## Keeping the demo current
+## Which version opens here?
 
-The live demo is built directly from the public repository. Changes to the main branch run the checks and rebuild the atlas before GitHub Pages publishes it. This page links to that deployment rather than maintaining another copy of the card data.
+The workstation runs a snapshot of the Mathematical Expression Atlas, **v0.34.0** (build `152f3303`). The lesson and the full atlas use the same copy, so you can repeat the examples here even as the public repository changes.
 
 ## Current state
 
@@ -114,7 +100,6 @@ The purpose is personal and practical: make mathematics easier to explore as a l
 
 ## Explore
 
-- [Open the Mathematical Expression Atlas](https://ppeck.me/mathcards/?v=0.34.0&build=152f3303)
 - [Source code on GitHub](https://github.com/ppeck1/mathcards)
 - [Build manifest](https://github.com/ppeck1/mathcards/blob/main/dist/build-manifest.json) and [v0.34.0 release record](https://github.com/ppeck1/mathcards/blob/main/docs/RELEASE_0_34_0.md)
 - [Read why I started building it](/blog/math-as-description/)

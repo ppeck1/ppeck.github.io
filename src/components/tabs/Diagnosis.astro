@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import { groupExamples, projectGroups, projectRows, type RepositoryMetadata } from '../../lib/project-publication.mjs';
+import { publishedGames } from '../../lib/games';
+import { demoRoute } from '../../lib/demo-routes.mjs';
 import { examples } from '../worklist/examples';
 import ProjectExample from '../worklist/ProjectExample.astro';
 
@@ -26,74 +28,113 @@ if (import.meta.env.PROD && process.env.PORTFOLIO_OFFLINE !== '1') {
 const rows = projectRows(projects, repositories);
 const categories = groupExamples(rows, examples);
 const selected = categories.flatMap(category => category.items);
-const archive = rows.filter(row => !selected.some(item => item.project === row));
+const games = await publishedGames();
+const archive = rows.filter(row => !selected.some(item => item.project === row) && !games.some(game => game.slug === row.key));
 const groups = projectGroups.map(group => ({
   id: group.key === 'selected' ? 'additional' : group.key,
   title: group.key === 'selected' ? 'More case studies' : group.title,
   rows: archive.filter(row => row.group === group.key),
 })).filter(group => group.rows.length);
+const labels: Record<string, string> = {
+  'preflight-review': 'Spaceflight medical review', 'smartphrase-builder': 'Reusable clinical notes',
+  'project-atlas': 'Project planning', 'resume-tailor': 'Job applications',
+  'mathematical-expression-atlas': 'Visual math lessons',
+};
+const keywords = (id: string) => {
+  const project = rows.find(row => row.key === id)!;
+  return [project.title, project.description, ...project.tags].join(' ');
+};
 ---
 
 <div class="worklist" data-worklist>
-  <nav aria-label="Project worklist">
-    <h2 id="pinned-heading" class="visually-hidden">Selected work</h2>
-    <div id="worklist-links" data-selected-projects>
-      {categories.map(({ key, title, items }) => (
-        <div data-category={key} role="group" aria-labelledby={`group-${key}`}>
-          <h3 id={`group-${key}`} class="ws-kicker">
-            <svg aria-hidden="true"><use href="#efolder" /></svg>
-            {title}
-          </h3>
-          {items.map(({ example }) => (
-            <a href={`#project-${example.slug}`} data-project-key={example.slug}>{example.name}</a>
-          ))}
-        </div>
-      ))}
+  <div id="project-directory">
+    <div class="directory-tools" hidden>
+      <nav aria-label="Project view">
+        <a href="#projects" aria-current="page">
+          <svg class="pixel" aria-hidden="true"><use href="#efolder" /></svg>Folders
+        </a>
+        <a href="#group-archive">
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3h3v3H2zm5 0h11v3H7zM2 9h3v3H2zm5 0h11v3H7zM2 15h3v3H2zm5 0h11v3H7z"/></svg>List
+        </a>
+      </nav>
+      <span role="status" data-match-count>{rows.length} projects</span>
+      <label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+        </svg>
+        <input type="search" placeholder="Search projects" aria-label="Search projects" autocomplete="off"/>
+        <button type="button" aria-label="Clear search" hidden>×</button>
+      </label>
     </div>
-    <a href="#group-archive" class="archive-link">Project archive <span>{archive.length}</span></a>
-    <select aria-label="Choose project" id="casePick" hidden>
-      {categories.map(({ title, items }) => (
-        <optgroup label={title}>
-          {items.map(({ example }) => <option value={`project-${example.slug}`}>{example.name}</option>)}
-        </optgroup>
-      ))}
-      <option value="group-archive">Project archive ({archive.length})</option>
-    </select>
-  </nav>
-  <section id="group-selected" data-project-anchor aria-labelledby="pinned-heading">
-    {selected.map(({ example, project }) => (
-      <ProjectExample example={example} project={project} noteTitle={noteTitles.get(example.note)} />
-    ))}
-  </section>
-  <section id="group-archive" data-project-anchor aria-labelledby="archive-title">
-    <div class="archive-heading">
-      <h2 id="archive-title">Project archive</h2>
-      <span role="status" data-match-count>{archive.length} projects</span>
-    </div>
-    <div class="archive-filter" hidden>
-      <input type="search" aria-label="Search project archive" placeholder="Search titles, descriptions or tools" autocomplete="off" />
-      <button class="ws-btn" type="button" hidden>Clear</button>
-    </div>
-    <p data-no-matches hidden>No matching projects. Try a different word or clear your search.</p>
-    {groups.map(group => (
-      <div class="archive-group" id={`group-${group.id}`} data-project-anchor>
-        <h3 class="ws-kicker" tabindex="-1">{group.title}</h3>
-        {group.rows.map(row => (
-          <details id={`project-${row.key}`} data-project-anchor data-tags={row.tags.join(' ')}>
-            <summary>{row.title}</summary>
-            <div class="archive-body">
-              <p>{row.description}</p>
-              <p class="metadata">{[row.status, row.language, row.pushed, ...row.tags.slice(0, 4)].filter(Boolean).join(' · ')}</p>
-              <div class="links">
-                <a href={row.writeupUrl} data-project-case id={`project-${row.key}-case`}>Full case</a>
-                {row.trialUrl && <a href={row.trialUrl} data-project-trial>{row.trialLabel}</a>}
-                {row.demoUrl && <a href={row.demoUrl} target="_blank" rel="noopener">{row.demoLinkLabel} ↗</a>}
-                {row.githubUrl && <a href={row.githubUrl} target="_blank" rel="noopener">GitHub ↗</a>}
-              </div>
-            </div>
-          </details>
+    <p data-no-matches hidden>No matching projects. Try another name or clear your search.</p>
+    <nav aria-label="Project folders" class="directory">
+      <div class="subjects">
+        {categories.map(({ key, title, items }) => (
+          <div class="group" data-category={key} role="group" aria-labelledby={`group-${key}`}>
+            <h3 id={`group-${key}`} class="ws-kicker">{title}</h3>
+            {items.map(({ example, project }) => (
+              <a class="item" href={`#project-${example.slug}`} data-example={example.slug} data-keywords={keywords(project.key)}>
+                <svg class="pixel" aria-hidden="true"><use href="#folder-demo" /></svg>
+                <span><strong>{example.name}</strong><small>{labels[project.key]}</small></span>
+              </a>
+            ))}
+          </div>
         ))}
       </div>
+      {games.length > 0 && (
+        <div class="group games" role="group" aria-labelledby="group-games">
+          <h3 id="group-games" class="ws-kicker">Games</h3>
+          {/* A focusable fragment target would steal focus back from a game opened on page load. */}
+          {games.map(game => (
+            <a class="item" href={game.project} data-open-game={game.slug} data-keywords={keywords(game.slug)}>
+              <svg class="pixel" aria-hidden="true"><use href={'#' + game.icon} /></svg>
+              <span id={'project-' + game.slug}><strong>{game.name}</strong><small>{game.genre}</small></span>
+            </a>
+          ))}
+        </div>
+      )}
+      <div id="group-archive">
+        {groups.map(group => (
+          <div class="group archive" id={`group-${group.id}`} data-project-anchor>
+            <h3 class="ws-kicker" tabindex="-1">{group.title}</h3>
+            {group.rows.map(row => (
+              <details id={`project-${row.key}`} data-project-anchor data-keywords={keywords(row.key)}>
+                <summary class="item" data-demo-link={demoRoute(row.demoUrl) ? row.demoUrl : undefined}>
+                  <svg class="pixel" aria-hidden="true"><use href={demoRoute(row.demoUrl) ? '#folder-demo' : '#efolder'} /></svg>
+                  <span><strong>{row.title.split(/ [—-] /)[0]}</strong><small>{row.title.split(/ [—-] /).slice(1).join(' · ') || row.tags.slice(0,2).join(' · ')}</small></span>
+                </summary>
+                <div class="archive-body">
+                  <p>{row.description}</p>
+                  <p class="metadata">{[row.status, row.language, row.pushed, ...row.tags.slice(0,4)].filter(Boolean).join(' · ')}</p>
+                  <div class="links">
+                    <a href={row.writeupUrl} data-project-case id={`project-${row.key}-case`}>Full case</a>
+                    {row.trialUrl && <a href={row.trialUrl} data-project-trial>{row.trialLabel}</a>}
+                    {row.demoUrl && (demoRoute(row.demoUrl) ? <a href={row.demoUrl} data-demo-launch>{row.demoLinkLabel}</a> :
+                      row.key === 'ppeck-me-v2' ? <a href="#summary">View chart</a> :
+                      <a href={row.demoUrl} target="_blank" rel="noopener">{row.demoLinkLabel} ↗</a>)}
+                    {row.githubUrl && <a href={row.githubUrl} target="_blank" rel="noopener">GitHub ↗</a>}
+                  </div>
+                </div>
+              </details>
+            ))}
+          </div>
+        ))}
+      </div>
+    </nav>
+  </div>
+  <section id="group-selected" data-project-anchor aria-label="Interactive projects">
+    <nav class="case-nav" aria-label="Project navigation" hidden>
+      <a href="#projects">← All projects</a>
+      <select aria-label="Choose project" id="casePick">
+        {categories.map(({ title, items }) => (
+          <optgroup label={title}>
+            {items.map(({ example }) => <option value={`project-${example.slug}`}>{example.name}</option>)}
+          </optgroup>
+        ))}
+      </select>
+    </nav>
+    {selected.map(({ example, project }) => (
+      <ProjectExample example={example} project={project} noteTitle={noteTitles.get(example.note)} />
     ))}
   </section>
 </div>
@@ -105,53 +146,89 @@ const groups = projectGroups.map(group => ({
 </script>
 
 <style>
-  .worklist { display: grid; grid-template-columns: 31% minmax(0, 1fr); min-height: 100%; color: var(--ws-ink); }
-  .worklist [hidden] { display: none !important; }
-  nav { grid-row: span 2; background: var(--ws-tint); border-right: 1px solid var(--ws-line); padding: 12px 0; }
-  [data-category] + [data-category] { margin-top: 9px; }
-  [data-category] h3 {
-    display: flex; align-items: center; gap: 8px; padding: 5px 12px;
-    font-size: .76rem; letter-spacing: .055em; color: var(--ws-accent);
-  }
-  [data-category] svg { flex: none; width: 20px; height: 20px; shape-rendering: crispEdges; }
-  [data-category] a { position: relative; padding: 9px 12px 9px 40px; }
-  [data-category] a::before, [data-category] a::after {
-    content: ''; position: absolute; left: 22px; border-color: var(--ws-rim);
-  }
-  [data-category] a::before { top: 0; bottom: 0; border-left: 1px dotted var(--ws-rim); }
-  [data-category] a:last-child::before { bottom: 50%; }
-  [data-category] a::after { top: 50%; width: 11px; border-top: 1px dotted var(--ws-rim); }
-  nav a { color: var(--ws-ink); padding: 11px 15px; display: flex; align-items: baseline; gap: 10px; font-size: .9rem; line-height: 1.4; text-decoration: none; }
-  nav a:hover { background: var(--ws-hover); opacity: 1; }
-  nav a[aria-current="true"] { background: var(--ws-hover); box-shadow: inset 3px 0 var(--ws-accent); font-weight: 650; }
-  .archive-link { justify-content: space-between; border-top: 1px solid var(--ws-line); margin-top: 10px; color: var(--ws-accent); font-weight: 600; }
-  .archive-link span { font: 13px var(--ws-mono); }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
-  #casePick { display: none; }
-  #casePick, input { background: var(--ws-paper); border: 1px solid var(--ws-line); color: var(--ws-ink); font: inherit; font-size: 16px; padding: 9px 10px; min-height: 44px; width: 100%; }
-  #group-archive { padding: var(--ws-pad); overflow-wrap: anywhere; }
-  .archive-filter { display: flex; gap: 8px; }
-  .archive-filter input { min-width: 0; flex: 1; }
-  .archive-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-  .archive-heading h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.02em; }
-  .archive-heading span, .metadata { font-size: .82rem; color: var(--ws-muted); }
-  .archive-group, [data-no-matches] { margin-top: 18px; }
-  .archive-group h3 { margin-bottom: 6px; color: var(--ws-accent); }
-  details { border-bottom: 1px solid var(--ws-line); }
-  summary { padding: 11px 0; cursor: pointer; font-weight: 600; font-size: .93rem; }
-  summary:hover, summary::marker { color: var(--ws-accent); }
-  .archive-body { font-size: .91rem; padding: 0 0 10px; }
-  .metadata { margin: 8px 0 4px; }
+  .worklist { color: var(--ws-ink); }
+  .directory-tools, .case-nav { display: flex; align-items: center; gap: 14px; padding: 10px var(--ws-pad); border-bottom: 1px solid var(--ws-line); background: var(--ws-tint); }
+  .directory-tools { position: sticky; top: 0; z-index: 1; }
+  .directory-tools nav { flex: none; display: flex; border: 1px solid var(--ws-line); background: var(--ws-paper); }
+  .directory :is(.item, h3, a) { scroll-margin-top: 67px; }
+  .directory-tools a { display: flex; align-items: center; padding: 7px 12px; gap: 7px; min-height: 36px; color: var(--ws-ink); font-weight: 600; font-size: .87rem; }
+  .directory-tools a:hover, .directory-tools [aria-current] { background: var(--ws-hover); color: var(--ws-accent); }
+  .directory-tools [aria-current] { box-shadow: inset 0 -2px var(--ws-accent); }
+  .directory-tools svg { width: 18px; height: 18px; flex: none; }
+  .directory-tools .pixel { width: 21px; height: 21px; }
+  .directory-tools > span { color: var(--ws-muted); font: .81rem var(--ws-mono); }
+  .directory-tools label { margin-left: auto; width: min(44%,265px); display: flex; align-items: center; gap: 8px; padding-left: 9px; color: var(--ws-muted); border: 1px solid var(--ws-line); background: var(--ws-paper); }
+  label:focus-within { outline: 2px solid var(--ws-accent); }
+  input { color: var(--ws-ink); background: none; border: 0; min-width: 0; width: 100%; min-height: 36px; font-size: .92rem; outline: none !important; }
+  input::placeholder { color: var(--ws-muted); opacity: 1; }
+  input::-webkit-search-cancel-button { display: none; }
+  label button { padding-inline: 10px; font-size: 1.4rem; }
+  .case-nav a { font-size: .94rem; font-weight: 600; }
+  .case-nav select { margin-left: auto; max-width: 55%; min-height: 38px; color: var(--ws-ink); font-size: .94rem; background: var(--ws-paper); border: 1px solid var(--ws-line); padding: 4px 10px; }
+  .directory, #group-archive { display: grid; gap: 16px; }
+  .directory { padding: 18px var(--ws-pad) var(--ws-pad); }
+  .subjects, .group:not([data-category]) { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 16px; }
+  .ws-kicker { grid-column: 1 / -1; margin-bottom: 5px; padding-bottom: 7px; color: var(--ws-accent); border-bottom: 1px solid var(--ws-line); }
+  .item { display: flex; align-items: center; line-height: 1.28; padding: 9px 4px; gap: 11px; color: var(--ws-ink); overflow-wrap: anywhere; }
+  .subjects .item { align-items: flex-start; }
+  .item::-webkit-details-marker { display: none; }
+  .pixel { shape-rendering: crispEdges; flex: none; }
+  .item svg { width: 43px; height: 43px; filter: drop-shadow(1px 2px 0 #17292519); }
+  .item:hover, .item:focus-visible, details[open] { background: var(--ws-hover); }
+  .item strong { display: block; font-weight: 620; font-size: .95rem; }
+  .item small { display: block; color: var(--ws-muted); margin-top: 3px; font-size: .8rem; }
+  .archive .item svg { width: 34px; height: 34px; }
+  .group.games { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .games .item { gap: 8px; }
+  .games .item strong { font-size: .91rem; }
+  .games .item small { text-wrap: balance; }
+  .archive .item strong { font-size: .9rem; }
+  details[open] { grid-column: 1 / -1; border: 1px solid var(--ws-line); }
+  .archive-body { font-size: .91rem; padding: 0 14px 10px; }
+  .metadata { font-size: .82rem; color: var(--ws-muted); margin: 8px 0 4px; }
   .links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-  .links a { color: var(--ws-accent); font-weight: 600; padding: 6px 0; }
-  .links a:hover { text-decoration: underline; }
-  @container (max-width: 660px) {
-    .worklist { display: flex; flex-direction: column; }
-    nav { display: contents; }
-    .worklist[data-ready] :is(#worklist-links, .archive-link) { display: none; }
-    #casePick { display: block; align-self: stretch; width: auto; margin: var(--ws-pad) var(--ws-pad) 0; background: var(--ws-tint); }
+  .links a { font-weight: 600; padding: 6px 0; }
+  .links a:hover, .case-nav a:hover { text-decoration: underline; }
+  [data-no-matches] { padding: var(--ws-pad); }
+  [data-mode="list"] :is(.subjects,.group) { grid-template-columns: minmax(0,1fr); row-gap: 0; }
+  [data-mode="list"] .subjects { gap: 16px; }
+  [data-mode="list"] .item { padding: 7px; min-height: 40px; border-bottom: 1px solid var(--ws-line); }
+  [data-mode="list"] .item svg { width: 24px; height: 24px; }
+  [data-mode="list"] .item span { flex: 1; display: grid; grid-template-columns: 2fr 3fr; gap: 12px; align-items: baseline; }
+  [data-mode="list"] .item small { margin: 0; }
+  [data-mode="list"] .item strong { font-size: .91rem; }
+  @container (max-width: 710px) {
+    .subjects, .group:not([data-category]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .subjects { row-gap: 16px; }
+    .directory-tools > span { display: none; }
+    .directory-tools label { flex: 1; }
+    .item svg { width: 36px; height: 36px; }
+    .item { gap: 8px; }
+    input, .case-nav select { font-size: 16px; }
   }
-  @media (pointer: coarse) {
-    nav a, .links a { min-height: 44px; }
+  @container (max-width: 525px) {
+    .subjects { grid-template-columns: minmax(0,1fr); }
+    .group[data-category] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 10px; }
+    .directory-tools, .case-nav { gap: 6px; padding: 8px; }
+    .case-nav a { font-size: .82rem; }
+    .directory-tools a { padding-inline: 7px; font-size: .8rem; gap: 4px; }
+    .directory-tools label { padding-left: 6px; gap: 4px; }
+    .directory-tools label svg { display: none; }
+    .directory, #group-archive, .subjects { gap: 12px; }
+    .directory { padding: 14px 12px; }
+    .item { padding: 6px 0; flex-direction: column; text-align: center; gap: 5px; }
+    .subjects .item { align-items: center; }
+    .item strong { font-size: .85rem; }
+    .item small { display: none; }
+    .group.games { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 5px; }
+    [data-mode="list"] .group { grid-template-columns: minmax(0,1fr); }
+    [data-mode="list"] .item { flex-direction: row; text-align: left; gap: 9px; }
+    [data-mode="list"] .item span { display: block; }
+    [data-mode="list"] .item small { display: block; margin-top: 4px; }
   }
+  @container (max-width: 355px) {
+    .directory-tools nav svg { display: none; }
+    .group.games strong { font-size: .76rem; }
+  }
+  @media(pointer:coarse) { .directory-tools a, .case-nav select, input, .links a { min-height: 44px; } }
 </style>

@@ -1,106 +1,82 @@
 export function mountWorklist(root: HTMLElement) {
-  const picker = root.querySelector<HTMLSelectElement>('#casePick')!;
-  const selected = root.querySelector<HTMLElement>('#group-selected')!;
-  const entries = selected.querySelectorAll<HTMLElement>('article');
-  const archive = root.querySelector<HTMLElement>('#group-archive')!;
-  const search = archive.querySelector<HTMLInputElement>('input')!;
-  const clear = archive.querySelector<HTMLButtonElement>('.archive-filter button')!;
-  const rows = archive.querySelectorAll<HTMLDetailsElement>('details');
-  const groups = archive.querySelectorAll<HTMLElement>('.archive-group');
-  const count = archive.querySelector<HTMLElement>('[data-match-count]')!;
-  const empty = archive.querySelector<HTMLElement>('[data-no-matches]')!;
-  const scroller = root.closest<HTMLElement>('.ws-scroll');
-  const items = Array.from(root.querySelectorAll<HTMLAnchorElement>('#worklist-links a'));
-
+  const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const directory = get('#project-directory');
+  const selected = get('#group-selected');
+  const search = get<HTMLInputElement>('input[type=search]');
+  const clear = get<HTMLButtonElement>('.directory-tools button');
+  const groups = directory.querySelectorAll<HTMLElement>('.group,.subjects,#group-archive');
+  const views = directory.querySelectorAll<HTMLAnchorElement>('.directory-tools a');
+  const scroller = root.closest<HTMLElement>('.ws-scroll')!;
+  const report = (status: string) => window.dispatchEvent(new CustomEvent('chart:project', { detail: { status } }));
   const normalize = (text: string) =>
     text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, '').replace(/[-–]/g, ' ');
-  const indexed = Array.from(rows, (row) => ({
-    row,
-    text: normalize(
-      [row.querySelector('summary')?.textContent, row.querySelector('p')?.textContent, row.dataset.tags].join(
-        ' ',
-      ),
-    ),
+  const index = Array.from(directory.querySelectorAll<HTMLElement>('[data-keywords]'), row => ({
+    row, text: normalize([row.dataset.keywords, row.querySelector('.item span')?.textContent ?? row.textContent,
+      row.closest('.group')?.querySelector('h3')?.textContent].join(' ')),
   }));
-
+  let matches = index.length;
   function filter() {
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
-    let matches = 0;
-    for (const { row, text } of indexed) {
-      row.hidden = !terms.every((term) => text.includes(term));
+    matches = 0;
+    for (const { row, text } of index) {
+      row.hidden = !terms.every(term => text.includes(term));
       if (!row.hidden) matches++;
     }
-    for (const group of groups) group.hidden = !group.querySelector('details:not([hidden])');
-    count.textContent = matches + (matches === 1 ? ' project' : ' projects');
-    empty.hidden = matches > 0;
+    for (const group of groups) group.hidden = !group.querySelector('[data-keywords]:not([hidden])');
+    const result = matches + (matches === 1 ? ' project' : ' projects');
+    get('[data-match-count]').textContent = result;
+    get('[data-no-matches]').hidden = matches > 0;
     clear.hidden = !search.value;
+    report(result);
   }
-
+  const audience = new URLSearchParams(location.search).get('audience');
+  let initial = true;
   function display(hash: string) {
     const target = document.getElementById(hash);
-    const inArchive = archive.contains(target) || !items.length;
-    // Older bookmarks used ?audience=learning#projects. Keep their starting
-    // demo while leaving the order of every folder and explicit link intact.
-    const legacy = new URLSearchParams(location.search).get('audience');
-    const category = hash.startsWith('group-') && hash !== 'group-selected' ? hash.slice(6) : legacy;
-    const active = inArchive ? null : (
-      items.find(link => link.hash === '#' + hash) ??
-      items.find(link => link.closest<HTMLElement>('[data-category]')?.dataset.category === category) ??
-      items[0]
-    );
-    selected.hidden = inArchive;
-    archive.hidden = !inArchive;
-    const id = active ? active.hash.slice(1) : archive.id;
-    for (const entry of entries) entry.hidden = entry.id !== id;
-    for (const link of root.querySelectorAll<HTMLAnchorElement>('nav a')) {
-      if (link.hash === '#' + id) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
+    // Honor old audience bookmarks only on entry. All projects must always get back to the directory.
+    const category = hash.startsWith('group-') ? hash.slice(6) : initial && hash === 'projects' ? audience : null;
+    initial = false;
+    const group = Array.from(directory.querySelectorAll<HTMLElement>('[data-category]'))
+      .find(item => item.dataset.category === category);
+    scroller.scrollTop = 0;
+    if (group) {
+      const link = group.querySelector<HTMLAnchorElement>('a[data-example]');
+      if (link) requestAnimationFrame(() => link.click());
     }
-    picker.value = id;
-    if (scroller) scroller.scrollTop = 0;
-    if (inArchive && target && target !== archive) {
-      search.value = '';
-      filter();
-      if (target instanceof HTMLDetailsElement) target.open = true;
+    const inArchive = hash === 'group-archive' || !!target?.closest('#group-archive');
+    root.dataset.mode = inArchive ? 'list' : 'folders';
+    for (const view of views) {
+      if (view.hash === (inArchive ? '#group-archive' : '#projects')) view.setAttribute('aria-current', 'page');
+      else view.removeAttribute('aria-current');
+    }
+    if (target && directory.contains(target) && hash !== 'group-archive') search.value = '';
+    filter();
+    if (target && directory.contains(target) && hash !== 'group-archive') {
+      if (target.querySelector('[data-demo-link]') || target.closest('[data-open-game]')) return;
+      const row = target.closest('details');
+      if (row) row.open = true;
+      const focus = row?.querySelector('summary') ?? target.querySelector<HTMLElement>('summary,h3');
       requestAnimationFrame(() => {
-        if (!scroller || archive.hidden) return;
-        const distance = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-        scroller.scrollTop += distance - 12;
-        target.querySelector<HTMLElement>('summary, h3')?.focus({ preventScroll: true });
+        if (directory.hidden || !focus) return;
+        scroller.scrollTop += focus.getBoundingClientRect().top - get('.directory-tools').getBoundingClientRect().bottom - 10;
+        focus.focus({ preventScroll: true });
       });
     }
-    const detail = {
-      index: active ? items.indexOf(active) + 1 : 0,
-      total: active ? items.length : rows.length,
-      title: active?.textContent ?? 'Project archive',
-    };
-    window.dispatchEvent(new CustomEvent('chart:project', { detail }));
   }
-
   search.addEventListener('input', filter);
   clear.addEventListener('click', () => {
     search.value = '';
     filter();
     search.focus();
   });
-  picker.addEventListener('change', () => {
-    const link = root.querySelector<HTMLAnchorElement>(`nav a[href="#${picker.value}"]`);
-    link?.click();
-  });
   window.addEventListener('chart:navigate', (event) => {
     const { view, hash } = (event as CustomEvent<{ view: string; hash: string }>).detail;
     if (view === 'projects') display(hash);
   });
   root.dataset.ready = '';
-  picker.hidden = false;
-  root.querySelector<HTMLElement>('.archive-filter')!.hidden = false;
-  const initialize = () => {
-    const hash = location.hash.slice(1);
-    if (root.closest('[data-panel]')?.hasAttribute('hidden')) return;
-    if (['projects', 'diagnosis'].includes(hash) || hash.startsWith('project-') || hash.startsWith('group-'))
-      display(hash);
-  };
-  if (document.readyState === 'loading')
-    document.addEventListener('DOMContentLoaded', initialize, { once: true });
-  else initialize();
+  get('.directory-tools').hidden = false;
+  selected.hidden = true;
+  const hash = location.hash.slice(1);
+  if (document.documentElement.classList.contains('ws-ready') &&
+      (['projects','diagnosis'].includes(hash) || /^(project|group)-/.test(hash))) display(hash);
 }

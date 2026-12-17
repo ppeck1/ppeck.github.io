@@ -5,6 +5,7 @@ date: 2026-06-16
 tags: ["knowledge-architecture", "philosophy", "static-site", "graph", "systems", "governed-data"]
 status: active
 demo: "/demo/philosophy-atlas/"
+demoLabel: "Open Philosophy Atlas"
 image: "/assets/project-shots/philosophy-atlas/atlas-cockpit.png"
 imageAlt: "Philosophy Atlas Atlas Cockpit showing five entry modes: Terrain, Folds, Lineages, Timeline, Matrix"
 featured: true
@@ -55,18 +56,6 @@ Local/generated artifact set. No public repo link yet.
 
 ---
 
-## Try It
+## Follow a question
 
-<div class="demo-embed">
-  <div class="demo-bar">
-    <span>Philosophy Atlas — Atlas Cockpit</span>
-    <a href="/demo/philosophy-atlas/" target="_blank" rel="noopener">Open full screen ↗</a>
-  </div>
-  <iframe
-    src="/demo/philosophy-atlas/"
-    width="100%"
-    height="740"
-    title="Philosophy Atlas interactive demo"
-    loading="lazy"
-  ></iframe>
-</div>
+Start in **Folds** and explore **Change & Becoming**. Then switch to **Timeline** to see when the same question surfaced in other traditions.

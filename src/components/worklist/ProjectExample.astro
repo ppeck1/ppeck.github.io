@@ -1,16 +1,19 @@
 ---
 import { exampleCategories, type ProjectRow } from '../../lib/project-publication.mjs';
 import type { Example } from './examples';
+import { demoRoute } from '../../lib/demo-routes.mjs';
 
 interface Props {
   example: Example;
   project: ProjectRow;
   noteTitle?: string;
+  inCase?: boolean;
 }
 
 const { example, project, noteTitle } = Astro.props;
 const { name, slug, context, heading, demo: Demo } = example;
 const trial = project.trialUrl?.replace(/^https:\/\/ppeck\.me\/demo\//, '/demo/');
+const browserDemo = demoRoute(project.demoUrl);
 ---
 
 <article id={`project-${slug}`} data-project-anchor data-project-key={slug} aria-labelledby={`title-${slug}`}>
@@ -27,12 +30,15 @@ const trial = project.trialUrl?.replace(/^https:\/\/ppeck\.me\/demo\//, '/demo/'
     </button>
   </header>
   <p data-description>{project.description}</p>
+  {(trial || browserDemo) && <div class="demo-launches">
+    {browserDemo && <a class="ws-btn primary" href={project.demoUrl!}>{project.demoLinkLabel} <span aria-hidden="true">→</span></a>}
+    {trial && <a class="ws-btn" href={trial} data-project-trial>{project.trialLabel}</a>}
+  </div>}
   <div class="demo"><Demo /></div>
   <div class="case-links">
-    <a href={project.writeupUrl} id={`project-${slug}-case`} data-project-case aria-label={`Open full case · ${project.title}`}>Full case</a>
+    {!Astro.props.inCase && <a href={project.writeupUrl} id={`project-${slug}-case`} data-project-case aria-label={`Open full case · ${project.title}`}>Full case</a>}
     {noteTitle && <a href={`/blog/${example.note}/`} aria-label={`Design note · ${noteTitle}`}>Design note</a>}
-    {trial && <a href={trial} data-project-trial>{project.trialLabel}</a>}
-    {project.demoUrl && <a href={project.demoUrl} target="_blank" rel="noopener">{project.demoLinkLabel} ↗</a>}
+    {project.demoUrl && !browserDemo && <a href={project.demoUrl} target="_blank" rel="noopener">{project.demoLinkLabel} ↗</a>}
     {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener">GitHub ↗</a>}
   </div>
 </article>
@@ -56,6 +62,8 @@ const trial = project.trialUrl?.replace(/^https:\/\/ppeck\.me\/demo\//, '/demo/'
   .case-links a:hover { text-decoration: underline; }
 
   .demo { container: demo / inline-size; }
+  .demo-launches { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+  .demo-launches a { font-size: .87rem; padding: 7px 11px; min-height: 36px; }
   .demo :global(.demo-box) { border: 1px solid var(--ws-line); background: var(--ws-tint); padding: 12px; }
   .demo :global(.demo-label) { color: var(--ws-muted); font: 600 .74rem/1.4 var(--ws-mono); letter-spacing: .06em; text-transform: uppercase; }
   .demo :global(.demo-hint) { color: var(--ws-muted); font-size: .84rem; line-height: 1.45; }

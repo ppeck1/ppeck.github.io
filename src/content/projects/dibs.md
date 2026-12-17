@@ -1,6 +1,6 @@
 ---
 title: "Dibs! — Musical Dots and Boxes"
-description: "An Android-tested Flutter game for two to four seats on one phone, with offline bots and a shared melody that plays as players capture boxes."
+description: "A musical dots and boxes game for two to four players. Play in the browser with friends or local bots."
 date: 2026-11-19
 tags: ["android", "flutter", "game-dev", "audio", "accessibility", "offline"]
 status: active
@@ -25,7 +25,11 @@ Every time someone closes a box in Dibs!, the game plays the next note of one sh
   <figcaption>Android emulator, build 1.0.0+3. The red player has just scored and keeps the turn.</figcaption>
 </figure>
 
-## Current state
+## Browser edition
+
+The browser build uses the rules and instrument samples from Dibs! 1.0.0+4. Pick **Bot** for Player 2 to practice alone, or take turns on the same board. The game keeps the latest match in this browser. Sound starts after an interaction.
+
+## Android testing
 
 The Android preview recorded 142 passing Flutter tests and three emulator integration passes. I installed the release-mode APK on the emulator and verified a touch capture on the board. The build uses development signing. Physical-device audio, touch, and accessibility checks, plus iOS build verification, remain open.
 

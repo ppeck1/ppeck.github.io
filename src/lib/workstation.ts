@@ -1,3 +1,5 @@
+import { positionable } from './window-position';
+import { mountDesktopWindows } from './game-windows';
 import { paintLandscape } from './landscape';
 import { restoreDemos, snapshotDemos } from '../components/worklist/demo';
 
@@ -6,7 +8,7 @@ function setupWorkstation() {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const frame = get('.ws-window');
   const desktop = get('.ws-desktop');
-  const titleBar = get('.ws-bar');
+  const windows = mountDesktopWindows(root);
   const scroller = get('.ws-scroll');
   const launcher = get('#ws-launcher');
   const start = get('#ws-start');
@@ -20,7 +22,7 @@ function setupWorkstation() {
   const views = new Map([
     ['summary', 'Chart preview'],
     ['history', 'Work history'],
-    ['projects', 'Project worklist'],
+    ['projects', 'Projects'],
     ['notes', 'Field notes'],
     ['documents', 'Résumé preview'],
     ['contact', 'Contact'],
@@ -85,6 +87,7 @@ function setupWorkstation() {
   launcher.addEventListener('click', () => showMenu(false));
   get('#dock-restart').addEventListener('click', () => {
     showMenu(false);
+    windows.toChart();
     (window as Window & { restartIntro?: () => void }).restartIntro?.();
   });
 
@@ -98,21 +101,13 @@ function setupWorkstation() {
     else scroller.focus({ preventScroll: true });
   }
   get('#ws-min').addEventListener('click', () => minimize(true));
-  task.addEventListener('click', () => minimize(!frame.hidden));
-  restore.addEventListener('click', () => minimize(false));
+  task.addEventListener('click', () => {
+    const hide = !windows.visible() && !frame.hidden;
+    windows.toChart();
+    minimize(hide);
+  });
+  restore.addEventListener('click', () => { windows.toChart(); minimize(false); });
 
-  // Keep the entire window on the desktop when dragging or changing its contents.
-  let x = 0,
-    y = 0;
-  function positionWindow(left: number, top: number) {
-    const margin = (desktop.clientWidth - frame.offsetWidth) / 2;
-    const vertical = (desktop.clientHeight - frame.offsetHeight) / 2;
-    const offset = parseFloat(getComputedStyle(frame).marginLeft) / 2;
-    x = Math.min(margin - offset - 3, Math.max(-margin - offset + 3, left));
-    y = Math.min(vertical - 3, Math.max(-vertical + 3, top));
-    frame.style.setProperty('--ws-x', x + 'px');
-    frame.style.setProperty('--ws-y', y + 'px');
-  }
   function expand(full: boolean) {
     root.classList.toggle('is-max', full);
     maximize.title = full ? 'Restore window size' : 'Maximize window';
@@ -123,46 +118,19 @@ function setupWorkstation() {
   }
   const toggleSize = () => expand(!root.classList.contains('is-max'));
   maximize.addEventListener('click', toggleSize);
-  titleBar.addEventListener('dblclick', (e) => {
-    if (!(e.target as Element).closest('button')) toggleSize();
-  });
+  const centerChart = positionable(frame, () => root.classList.contains('is-max'), toggleSize);
   get('#ws-center').addEventListener('click', () => {
+    if (windows.visible()) return windows.center();
     expand(false);
     minimize(false);
-    positionWindow(0, 0);
+    centerChart();
   });
   try {
     expand(sessionStorage.getItem('ws-maximized') === 'yes');
   } catch {
     expand(false);
   }
-  const draggable = matchMedia('(min-width:881px) and (min-height:521px) and (pointer:fine)');
-  titleBar.addEventListener('pointerdown', (event) => {
-    if (
-      event.button ||
-      !draggable.matches ||
-      root.classList.contains('is-max') ||
-      (event.target as Element).closest('button')
-    )
-      return;
-    titleBar.setPointerCapture(event.pointerId);
-    const dx = event.clientX - x,
-      dy = event.clientY - y;
-    const move = (e: PointerEvent) => positionWindow(e.clientX - dx, e.clientY - dy);
-    titleBar.addEventListener('pointermove', move);
-    titleBar.addEventListener('lostpointercapture', () => titleBar.removeEventListener('pointermove', move), {
-      once: true,
-    });
-  });
-  new ResizeObserver(() => {
-    if (frame.hidden || root.classList.contains('is-max')) return;
-    if (draggable.matches) positionWindow(x, y);
-    else positionWindow(0, 0);
-  }).observe(frame);
-  new ResizeObserver(() => {
-    syncTheme();
-    if (draggable.matches && !frame.hidden && !root.classList.contains('is-max')) positionWindow(x, y);
-  }).observe(desktop);
+  new ResizeObserver(syncTheme).observe(desktop);
 
   let resumePage = 1,
     worklist = 'Selected work';
@@ -180,12 +148,12 @@ function setupWorkstation() {
     status();
   });
   window.addEventListener('chart:project', (event) => {
-    const { index, total } = (event as CustomEvent).detail;
-    worklist = index ? 'Example ' + index + ' of ' + total : total + ' projects';
+    worklist = (event as CustomEvent).detail.status;
     status();
   });
 
   function navigate(focus = false) {
+    windows.toChart();
     if (frame.hidden) minimize(false);
     if (!home) return;
     const hash = location.hash.slice(1);
@@ -214,13 +182,14 @@ function setupWorkstation() {
     window.dispatchEvent(new CustomEvent('chart:navigate', { detail: { view, hash } }));
     if (focus && (changed || !document.activeElement?.getClientRects().length))
       scroller.focus({ preventScroll: true });
+    windows.fromHash(hash);
   }
 
   // Native links still work as section jumps when scripts are disabled.
   root.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const link = (e.target as Element).closest<HTMLAnchorElement>('a');
-    if (!link || link.target || link.hasAttribute('download')) return;
+    if (!link || link.hasAttribute('data-open-game') || link.target || link.hasAttribute('download')) return;
     if (link.classList.contains('ws-skip')) {
       e.preventDefault();
       if (frame.hidden) minimize(false);
@@ -238,6 +207,8 @@ function setupWorkstation() {
           chartReturn: {
             top: scroller.scrollTop,
             link: link.getAttribute('href'),
+            game: link.closest<HTMLElement>('[data-game]')?.dataset.game,
+            demo: windows.currentDemo(),
             query: query?.value,
             open: !!row?.open,
             demos: snapshotDemos(),
@@ -275,7 +246,8 @@ function setupWorkstation() {
     if (!launcher.hidden) {
       showMenu(false);
       start.focus();
-    } else if (frame.hidden) minimize(false);
+    } else if (windows.visible()) windows.escape();
+    else if (frame.hidden) minimize(false);
     else if (root.classList.contains('is-max')) expand(false);
   });
 
@@ -293,7 +265,11 @@ function setupWorkstation() {
     if (row && saved.open) row.open = true;
     restoreDemos(saved.demos);
     scroller.scrollTop = saved.top;
-    link?.focus({ preventScroll: true });
+    // Project notes can be opened from a game over any chart section.
+    // Restore its folder instead of moving focus to the matching directory row.
+    if (saved.game) windows.fromHash('project-' + saved.game);
+    else if (saved.demo) windows.fromHash('project-' + saved.demo);
+    else link?.focus({ preventScroll: true });
     const { chartReturn, ...rest } = history.state;
     history.replaceState(rest, '');
   }

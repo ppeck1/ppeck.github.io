@@ -2,6 +2,10 @@
 import IntroSequence from '../IntroSequence.astro';
 import PixelIcons from './PixelIcons.astro';
 import { profile } from '../../lib/profile';
+import GameWindow from './GameWindow.astro';
+import WindowBar from './WindowBar.astro';
+import { publishedGames } from '../../lib/games';
+const games = await publishedGames();
 
 interface Props { page: 'home' | 'project' | 'post' }
 const { page } = Astro.props;
@@ -32,6 +36,14 @@ const tabs = [
           <svg aria-hidden="true"><use href={`#${icon}`} /></svg>
           <span>{label}</span>
         </a>
+      ))}
+    </nav>
+    <nav class="ws-icons game-icons" aria-label="Game folders">
+      {games.map(game => (
+        <button type="button" data-open-game={game.slug} aria-controls={'window-' + game.slug}>
+          <svg aria-hidden="true"><use href={'#' + game.icon} /></svg>
+          <span>{game.name}</span>
+        </button>
       ))}
     </nav>
 
@@ -75,6 +87,21 @@ const tabs = [
     </div>
 
     <button class="ws-restore" type="button" hidden>Restore E-MyR <span aria-hidden="true">↗</span></button>
+    {games.map(game => <GameWindow game={game} />)}
+    <template id="demo-window">
+      <section class="game-window demo-window" tabindex="-1" hidden>
+        <WindowBar name="Demo" icon="epc" />
+        <div class="game-body">
+          <div class="game-folder demo-overview" tabindex="-1"></div>
+        </div>
+        <template>
+          <iframe sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-modals" title="Project demo"></iframe>
+        </template>
+      </section>
+      <button type="button" class="ws-bevel game-task demo-task" aria-expanded="false" hidden>
+        <svg aria-hidden="true"><use href="#epc" /></svg><span></span>
+      </button>
+    </template>
   </div>
 
   <div class="ws-taskbar">
@@ -91,13 +118,27 @@ const tabs = [
       <a href={url('history')}>Work history</a>
       <a href={url('contact')}>Contact Paul</a>
       <hr />
+      {games.map(game => (
+        <button type="button" data-open-game={game.slug}>
+          <svg aria-hidden="true"><use href={'#' + game.icon} /></svg>{game.name}
+        </button>
+      ))}
+      <hr />
       <a href={profile.resume} download="Paul-Peck-RN.pdf">Download résumé (PDF)</a>
       <button id="ws-center" type="button">Center window</button>
       <button id="dock-restart" type="button">Play startup sequence</button>
     </nav>
-    <button type="button" class="ws-bevel" id="ws-task" aria-controls="chart-window" aria-expanded="true">
-      <svg aria-hidden="true"><use href="#efile" /></svg>{profile.name}
+    <button type="button" class="ws-bevel" id="ws-task" aria-label={profile.name} aria-controls="chart-window" aria-expanded="true">
+      <svg aria-hidden="true"><use href="#efile" /></svg><span>{profile.name}</span>
     </button>
+    <div class="ws-tasks">
+    {games.map(game => (
+      <button type="button" class="ws-bevel game-task" data-task={game.slug} aria-controls={'window-' + game.slug}
+        aria-expanded="false" aria-label={game.name} title={game.name} hidden>
+        <svg aria-hidden="true"><use href={'#' + game.icon} /></svg><span>{game.name}</span>
+      </button>
+    ))}
+    </div>
     <div class="ws-tray">
       <button id="ws-theme" type="button" aria-label="Toggle theme" title="Toggle theme">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">

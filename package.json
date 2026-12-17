@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "node --test test/*.test.mjs",
-    "check": "npm test && astro check --minimumSeverity error && npm run build && node scripts/check-built-publication.mjs"
+    "check": "npm test && node scripts/import-coheronia.mjs && astro check --minimumSeverity error && npm run build && node scripts/check-built-publication.mjs"
   },
   "dependencies": {
     "astro": "^4.16.17",

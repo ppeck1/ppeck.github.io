@@ -2,7 +2,10 @@
 // src/pages/projects/[slug].astro - Dynamic project case study page
 import { getCollection } from 'astro:content';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
-import { publicSourceUrl, publicProjectLinks } from '../../lib/project-publication.mjs';
+import { publicSourceUrl, publicProjectLinks, projectRows } from '../../lib/project-publication.mjs';
+import ProjectExample from '../../components/worklist/ProjectExample.astro';
+import { examples } from '../../components/worklist/examples';
+import { demoRoute } from '../../lib/demo-routes.mjs';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => data.draft !== true);
@@ -15,6 +18,8 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await project.render();
+// Desktop-only apps still have a hands-on browser example in the portfolio.
+const example = !demoRoute(project.data.demo) && examples.find(entry => entry.slug === project.slug);
 ---
 
 <ProjectLayout
@@ -22,6 +27,7 @@ const { Content } = await project.render();
   description={project.data.description}
   date={project.data.date}
   projectSlug={project.slug}
+  hasExample={!!example}
   tags={project.data.tags}
   github={publicSourceUrl(project.data) ?? undefined}
   demo={project.data.demo}
@@ -33,4 +39,7 @@ const { Content } = await project.render();
   status={project.data.status}
 >
   <Content />
+  {example && <div hidden>
+    <ProjectExample example={example} project={projectRows([project])[0]} inCase />
+  </div>}
 </ProjectLayout>

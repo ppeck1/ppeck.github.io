@@ -1,0 +1,46 @@
+---
+import WindowBar from './WindowBar.astro';
+import type { Game } from '../../lib/games';
+interface Props { game: Game }
+const { game } = Astro.props;
+const { slug, name, base, cover } = game;
+const files = [
+  { id: 'play', label: 'Play ' + name, info: game.controls, icon: 'egame', url: base + 'play/index.html' + (game.launch ?? '') },
+  { id: 'trailer', label: game.trailer, info: 'MP4 · ' + game.duration, icon: 'efilm', url: base + 'trailer.mp4' },
+  ...(game.wiki ? [{ id: 'wiki', label: 'Wiki', info: 'Field guide', icon: 'enote', url: base + 'wiki/index.html' }] : []),
+  { id: 'poster', label: 'Poster', info: cover.endsWith('.svg') ? 'SVG' : cover.endsWith('.jpg') ? 'JPEG' : 'WebP', icon: 'epicture', url: base + cover },
+];
+---
+<section class="game-window" id={`window-${slug}`} data-game={slug} aria-label={name} tabindex="-1" hidden>
+  <WindowBar name={name} icon={game.icon} />
+  <div class="game-body">
+    <div class="game-folder">
+      <div class="game-cover">
+        <img src={base + cover} width="640" height="360" loading="lazy" alt={name + ' poster'} />
+        <h2>{game.genre}</h2>
+        <p>{game.intro}</p>
+      </div>
+      <nav class="game-files" aria-label={name + ' files'}>
+        {files.map(file => (
+          <button type="button" data-file={file.id} data-url={file.url}>
+            <svg aria-hidden="true"><use href={'#' + file.icon} /></svg>
+            <span><strong>{file.label}</strong><small>{file.info}</small></span>
+          </button>
+        ))}
+        <a href={game.project}>
+          <svg aria-hidden="true"><use href="#efile" /></svg>
+          <span><strong>Project notes</strong><small>Open case study</small></span>
+        </a>
+      </nav>
+      <p class="game-tip"><b>First move</b> {game.tip}</p>
+    </div>
+    <template>
+      <video controls playsinline disablepictureinpicture disableRemotePlayback controlslist="noremoteplayback nofullscreen"
+        preload="none" aria-label={`${name} ${game.trailer}`} poster={base + cover}>
+        <track kind="captions" src={base + 'trailer.en.vtt'} srclang="en" label="English" default={game.captions} />
+      </video>
+      <iframe sandbox="allow-scripts allow-same-origin allow-downloads" title={name}></iframe>
+      <img class="game-poster" alt={name + ' poster'} />
+    </template>
+  </div>
+</section>

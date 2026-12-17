@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#294532" />
+    <meta
+      name="description"
+      content="A living garden simulator. Pull a radish, save a flower’s seeds or grow your own garden in Cozy or Living Garden."
+    />
+    <style>
+      body {
+        margin: 0;
+        background: #253d34;
+      }
+      #opening {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        color: #fff0c7;
+        font:
+          600 18px/1.5 system-ui,
+          sans-serif;
+      }
+      #opening img {
+        width: 54px;
+        margin: 0 auto 12px;
+      }
+      #opening a {
+        color: #ffe296;
+        pointer-events: auto;
+        animation: retry 9s step-end;
+      }
+      @keyframes retry {
+        from {
+          visibility: hidden;
+        }
+        to {
+          visibility: visible;
+        }
+      }
+    </style>
+    <title>Tilth: The Garden We Keep</title>
+    <link rel="icon" href="./sprout.svg" />
+    <script type="module" crossorigin src="./assets/index-BHNkq-v8.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/simulation-DUnHORte.js">
+    <link rel="modulepreload" crossorigin href="./assets/field-cards-Do-Trn-U.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-Cz9fcTGx.css">
+  </head>
+  <body>
+    <main id="game" aria-label="Tilth: The Garden We Keep">
+      <div id="scene" aria-hidden="true"></div>
+      <div id="interface">
+        <div id="opening" role="status">
+          <img src="./sprout.svg" alt="" />
+          <span>Opening Tilth…</span>
+          <noscript>Turn on JavaScript to play.</noscript>
+          <a href="">Taking a while? Try again</a>
+        </div>
+      </div>
+      <div id="toast" role="status"></div>
+      <dialog id="panel" aria-labelledby="panel-title"></dialog>
+    </main>
+  </body>
+</html>

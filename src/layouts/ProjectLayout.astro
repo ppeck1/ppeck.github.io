@@ -2,12 +2,15 @@
 // ProjectLayout.astro - Individual project case study template
 import Layout from './Layout.astro';
 import PreflightCase from '../components/PreflightCase.astro';
+import { demoRoute } from '../lib/demo-routes.mjs';
+import { publishedGames } from '../lib/games';
 
 interface Props {
   title: string;
   description: string;
   date: Date;
   projectSlug: string;
+  hasExample?: boolean;
   tags?: string[];
   github?: string;
   demo?: string;
@@ -20,6 +23,8 @@ interface Props {
 }
 
 const { title, description, date, projectSlug, tags = [], github, demo, demoLabel, trial, image, imageAlt, links = [], status = 'active' } = Astro.props;
+const browserDemo = demoRoute(demo);
+const game = (await publishedGames()).find(item => item.slug === projectSlug);
 
 function formatDate(d: Date) {
   return new Intl.DateTimeFormat('en-US', {
@@ -104,24 +109,35 @@ if (programmingLanguage.length === 1) {
           <time datetime={date.toISOString()}>{formatDate(date)}</time>
           <span class={`status status-${status}`}>{status}</span>
         </div>
+        {game && (
+          <div class="game-actions">
+            <button class="ws-btn primary" data-open-game={game.slug} data-open-file="play">Play {game.name}</button>
+            <button class="ws-btn" data-open-game={game.slug} data-open-file="trailer">{game.trailer}</button>
+            {game.wiki && <button class="ws-btn" data-open-game={game.slug} data-open-file="wiki">Wiki</button>}
+            <button class="ws-btn" data-open-game={game.slug} data-open-file="poster">Poster</button>
+          </div>
+        )}
         {(github || links.length > 0) && (
           <p class="project-links">
             {github && <a href={github} target="_blank" rel="noopener">GitHub -&gt;</a>}
             {links.map((link) => (
-              <a href={link.url} target="_blank" rel="noopener">{link.label} -&gt;</a>
+              <a href={link.url} target={demoRoute(link.url) ? undefined : '_blank'} rel="noopener">{link.label} →</a>
             ))}
           </p>
         )}
+        {Astro.props.hasExample && (
+          <a class="demo-cta" href={`/#project-${projectSlug}`} data-example={projectSlug}>Try the interactive example</a>
+        )}
         {trial && <a href={trial.url} class="demo-cta" data-project-trial>{trial.label}</a>}
-        {demo && (
-          <a href={demo} target="_blank" rel="noopener" class="demo-cta">
+        {projectSlug === 'ppeck-me-v2' ? <a href="/#summary" class="demo-cta">View chart</a> : demo && (
+          <a href={demo} target={browserDemo ? undefined : '_blank'} rel="noopener" class="demo-cta">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="demo-cta-icon">
               <path d="M8 5v14l11-7z"/>
             </svg>
             {demoLabel || 'Launch Interactive Demo'}
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="demo-cta-arrow">
+            {!browserDemo && <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="demo-cta-arrow">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-            </svg>
+            </svg>}
           </a>
         )}
         {tags.length > 0 && (
@@ -148,6 +164,7 @@ if (programmingLanguage.length === 1) {
 </Layout>
 
 <style>
+  .game-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
   .project-container {
     max-width: 900px;
     margin: 0 auto;
@@ -345,48 +362,6 @@ if (programmingLanguage.length === 1) {
     border: 1px solid var(--border-color);
   }
 
-  .project-content :global(.demo-embed) {
-    margin: 2rem 0;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-
-  .project-content :global(.demo-embed-wide) {
-    width: min(1180px, calc(100cqw - 2rem));
-    margin-left: 50%;
-    transform: translateX(-50%);
-    border-radius: 12px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.14);
-  }
-
-  .project-content :global(.demo-bar) {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem 1rem;
-    background: var(--bg-primary);
-    font-size: 0.82rem;
-    color: var(--text-secondary);
-    border-bottom: 1px solid var(--border-color);
-    font-family: monospace;
-  }
-
-  .project-content :global(.demo-bar a) {
-    color: var(--color-teal);
-    text-decoration: none;
-  }
-
-  .project-content :global(.demo-bar a:hover) {
-    text-decoration: underline;
-  }
-
-  .project-content :global(.demo-embed iframe) {
-    display: block;
-    width: 100%;
-    border: none;
-  }
-
   @media (max-width: 768px) {
     .project-container {
       padding: 1rem;
@@ -396,10 +371,6 @@ if (programmingLanguage.length === 1) {
     }
     .project-header h1 {
       font-size: 1.9rem;
-    }
-    .project-content :global(.demo-embed-wide) {
-      width: calc(100cqw - 2rem);
-      border-radius: 8px;
     }
   }
 </style>

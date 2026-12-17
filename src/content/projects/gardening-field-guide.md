@@ -9,6 +9,7 @@ imageAlt: "Practical Gardening Guide cover with earth-toned color palette and se
 featured: false
 priority: 15
 demo: "/demo/gardening-field-guide/"
+demoLabel: "Open the gardening guide"
 portfolioGroup: creative
 sourceVisibility: none
 ---
@@ -50,18 +51,6 @@ Print-friendly — styled to render cleanly on paper or PDF.
 
 ---
 
-## Try It
+## Compare two tomato types
 
-<div class="demo-embed">
-  <div class="demo-bar">
-    <span>Practical Gardening Guide</span>
-    <a href="/demo/gardening-field-guide/" target="_blank" rel="noopener">Open full screen ↗</a>
-  </div>
-  <iframe
-    src="/demo/gardening-field-guide/"
-    width="100%"
-    height="700"
-    title="Practical Gardening Guide interactive reference"
-    loading="lazy"
-  ></iframe>
-</div>
+In the guide, open **Glossary** and search for **tomato**. Compare the entries for determinate and indeterminate tomatoes. Which would you choose if you wanted most of the fruit to ripen at once?

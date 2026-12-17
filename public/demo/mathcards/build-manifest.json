@@ -1,0 +1,13 @@
+{
+  "application_version": "0.34.0",
+  "atlas_presentation": "lesson-count topography; overview fits all territories",
+  "boh_documents": 2206,
+  "boh_scope": "Static metadata only. Live ingestion and retrieval unverified.",
+  "canonical_content_sha256": "62885f294ea03461db433fb2ce017e93b2a6915c7e03e3e2e86a25cee8075723",
+  "cards": 367,
+  "examples": 1839,
+  "index_sha256": "96d77a799dfe0a7b5974165f221a42a0dd01238f6a5ff556eb808364ee83a051",
+  "offline": "All app code and content are embedded in index.html.",
+  "review_status": "Draft specimens; historical research and independent review remain incomplete.",
+  "schema_version": "0.1.0"
+}

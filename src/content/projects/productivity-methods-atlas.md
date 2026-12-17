@@ -31,21 +31,4 @@ The Atlas has 21 worked cases linked to 30 methods and 15 failure patterns. The 
 
 ## How it runs
 
-The demo is one HTML file with the data, styles, and JavaScript embedded. The same file can run offline or open directly at a case on the portfolio.
-
-<details>
-  <summary>Try the Atlas on this page</summary>
-  <div class="demo-embed demo-embed-wide">
-    <div class="demo-bar">
-      <span>Productivity Methods Atlas</span>
-      <a href="/demo/productivity-methods-atlas/" target="_blank" rel="noopener">Open full screen -&gt;</a>
-    </div>
-    <iframe
-      src="/demo/productivity-methods-atlas/"
-      width="100%"
-      height="760"
-      title="Productivity Methods Atlas interactive demo"
-      loading="lazy"
-    ></iframe>
-  </div>
-</details>
+The Atlas keeps its data, styles and JavaScript in one HTML file that can run offline. Each case above opens directly in the workstation.

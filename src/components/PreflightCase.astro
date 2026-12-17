@@ -32,7 +32,7 @@ const stages = [
       <h1>{name}<span>{subject}</span></h1>
       <p class="pitch">I built a workflow that lets a nurse reconcile conflicting records and a flight surgeon trace a decision back to the evidence available at the time.</p>
       <div class="actions">
-        <a href={demo} target="_blank" rel="noopener">Open demo <span aria-hidden="true">↗</span></a>
+        <a href={demo}>Open demo <span aria-hidden="true">→</span></a>
         <a href="#architecture">View architecture <span aria-hidden="true">↓</span></a>
       </div>
     </div>
@@ -199,8 +199,6 @@ const stages = [
   }
   .body h3 { font-size: 1.12rem; margin: 0; line-height: 1.32; text-wrap: balance; }
   .body :global(a) { color: var(--ink); text-decoration: underline; text-underline-offset: .18em; }
-  .preflight .body :global(.demo-bar) { flex-wrap: wrap; gap: .5rem; font-family: inherit; font-size: .9rem; }
-  .preflight .body :global(.demo-bar a) { color: var(--ink); text-decoration: underline; }
   .body :global(a:hover) { text-decoration-thickness: 2px; opacity: 1; }
   .body :global(.project-content) { line-height: 1.65; font-size: 1rem; }
   #architecture { scroll-margin-top: 1.25rem; }

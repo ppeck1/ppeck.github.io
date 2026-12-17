@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Dibs! Musical dots and boxes">
+  <defs>
+    <pattern id="dots" x="32" y="36" width="72" height="72" patternUnits="userSpaceOnUse">
+      <circle cx="0" cy="0" r="5" fill="#273c3f" transform="translate(36 36)"/>
+    </pattern>
+  </defs>
+  <path fill="#fbf8ed" d="M0 0h640v360H0z"/>
+  <path fill="#e0ecfb" d="M68 72h72v72H68zM428 216h72v72h-72z"/>
+  <path fill="#f4dfdb" d="M500 144h72v72h-72zM140 216h72v72h-72z"/>
+  <path d="M68 0v144h72V72H68m72 0h72M0 288h212v-72H68m72 0v72m288 72V216h144v-72H428m72-72v216h72" stroke="#273c3f" stroke-width="4" fill="none"/>
+  <path fill="url(#dots)" d="M0 0h640v360H0z"/>
+  <path d="m104 84 18 24-18 24-18-24zm360 144 18 24-18 24-18-24z" fill="#2369ac"/>
+  <path id="heart" d="M176 274c-6-7-22-17-22-30 0-14 17-17 22-5 5-12 22-9 22 5 0 13-16 23-22 30" fill="#be404e"/>
+  <use href="#heart" x="360" y="-72"/>
+  <path d="M177 88h286v118h-39v67H216v-67h-39z" fill="#fbf8ed"/>
+  <g text-anchor="middle" font-family="Georgia,serif" font-weight="bold" fill="#273c3f">
+    <text x="320" y="195" font-family="Arial Black,Arial,sans-serif" font-size="104" letter-spacing="-7">Dibs<tspan fill="#be404e">!</tspan></text>
+    <text x="320" y="238" font-family="Arial,sans-serif" font-size="15" letter-spacing="2">DOTS AND BOXES</text>
+  </g>
+</svg>

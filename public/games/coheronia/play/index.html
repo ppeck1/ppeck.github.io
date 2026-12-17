@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Coheronia · Paul Peck</title>
+  <link rel="icon" href="index.icon.png">
+  <style>
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    body {
+      margin: 0; background: #0b1421; color: #edf2ed; font: 14px/1.4 system-ui, sans-serif;
+      display: grid; height: 100dvh; grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    nav, footer { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; padding: 6px 14px }
+    nav { background: #111c29; border-bottom: 1px solid #31404a }
+    strong { font: bold 19px Georgia, serif; letter-spacing: .04em; margin-right: auto }
+    footer { justify-content: center; color: #c2d2dd; font-size: 13px; text-align: center }
+    #temporary { color: #ffd595 }
+    a, button { color: #f9ce88; text-underline-offset: 4px }
+    button { font: inherit; background: #192a39; border: 1px solid #536171; padding: 5px 10px; border-radius: 4px; cursor: pointer }
+    button:hover, a:hover { color: white; border-color: #eaba70 }
+    :focus-visible { outline: 2px solid #8ad4ce; outline-offset: 2px }
+    #stage { display: grid; place-items: center; position: relative; background: #060d17; container-type: size }
+    canvas {
+      display: block; width: min(100vw, 100%); width: min(100cqw, 177.7778cqh); aspect-ratio: 16/9;
+      height: auto; outline: none; image-rendering: pixelated;
+    }
+    #loading {
+      position: absolute; inset: 0; display: grid; place-items: end center;
+      background: #060d17 url(../poster.webp) center / contain no-repeat;
+    }
+    #loader {
+      width: 100%; padding: 20px 16px 14px; text-align: center;
+      background: linear-gradient(transparent, #050b15e6 28%, #050b15);
+    }
+    #message { margin: 0 0 7px }
+    progress { width: min(280px, 90%); accent-color: #ecbd70 }
+    #start { background: #fed18d; color: #17212b; font-weight: 700; padding: 8px 24px }
+    #note { position: absolute; bottom: 12%; background: #111c29; color: #9be3c7; padding: 6px 14px; pointer-events: none }
+    @media (max-width: 530px) {
+      nav, footer { font-size: 12px; gap: 6px 9px; padding: 6px 9px }
+      strong { display: none }
+      #guide { margin-right: auto }
+      #loading { background-position: center 20% }
+    }
+    @media (max-height: 420px) { footer span:first-child { display: none } footer:has(#temporary[hidden]) { display: none } }
+  </style>
+</head>
+<body>
+  <nav aria-label="Game">
+    <strong>Coheronia</strong>
+    <a id="guide" href="../wiki/index.html">Field guide</a>
+    <button id="save" hidden>Save</button>
+    <button id="backup" hidden>Download save</button>
+    <button id="restore" hidden>Import save</button>
+    <input type="file" id="file" accept=".json" hidden>
+  </nav>
+  <main id="stage">
+    <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Coheronia game. Keyboard and mouse required."></canvas>
+    <div id="loading">
+      <div id="loader">
+        <p id="message" role="status">Play with a keyboard and mouse. Saves stay in this browser.</p>
+        <button id="start">Launch game</button>
+        <progress hidden aria-label="Loading Coheronia"></progress>
+      </div>
+    </div>
+    <output id="note" hidden></output>
+  </main>
+  <footer>
+    <span>Move A / D · Jump Space · Mine left click · Place right click · Craft C · Goals O · Save J · Load L · Pause Esc</span>
+    <span id="temporary" hidden>Storage is temporary. Download your save before leaving.</span>
+  </footer>
+  <script src="config.js"></script>
+  <script src="index.js"></script>
+  <script>
+    'use strict';
+    const byId = id => document.getElementById(id);
+    const canvas = byId('canvas'), stage = byId('stage'), progress = document.querySelector('progress');
+    const start = byId('start'), message = byId('message');
+    const call = (...args) => window.coheroniaAction?.(...args);
+    let clearNote;
+    function notify(msg) {
+      const el = byId('note');
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(clearNote);
+      clearNote = setTimeout(() => el.hidden = true, 4000);
+    }
+
+    // A minimized desktop app is still in a visible browser tab. Pause the
+    // simulation and audio independently, leaving Resume to the player.
+    let appVisible = true, audio;
+    const active = () => appVisible && !document.hidden;
+    function updateVisibility() {
+      if (!active()) {
+        call('pause');
+        audio?.suspend().catch(() => {});
+      } else if (stage.dataset.scene) {
+        audio?.resume().catch(() => {});
+        canvas.focus({ preventScroll: true });
+      }
+    }
+    window.addEventListener('message', event => {
+      if (event.source !== parent || event.origin !== location.origin) return;
+      if (event.data?.type !== 'workstation:visibility' || typeof event.data.visible !== 'boolean') return;
+      appVisible = event.data.visible;
+      updateVisibility();
+    });
+    document.addEventListener('visibilitychange', updateVisibility);
+    byId('guide').onclick = event => {
+      call('pause');
+      if (parent !== window) {
+        event.preventDefault();
+        parent.postMessage({ type: 'workstation:wiki' }, location.origin);
+      }
+    };
+
+    Object.defineProperties(window, {
+      coheroniaAudio: { set: context => {
+        audio = context;
+        if (!active()) audio.suspend().catch(() => {});
+      }},
+      coheroniaNotice: { set: notify },
+      coheroniaTemporary: { set: value => byId('temporary').hidden = !value },
+      coheroniaScene: { set: scene => {
+        byId('loading').hidden = true;
+        stage.dataset.scene = scene;
+        for (const id of ['save', 'backup']) byId(id).hidden = scene !== 'world';
+        byId('restore').hidden = scene !== 'menu';
+        if (active()) canvas.focus({ preventScroll: true });
+        else requestAnimationFrame(updateVisibility);
+      }}
+    });
+    byId('save').onclick = () => { call('save'); canvas.focus() };
+    byId('backup').onclick = () => { call('backup'); canvas.focus() };
+    byId('restore').onclick = () => byId('file').click();
+    byId('file').onchange = async event => {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (file.size > 8388608) return notify('This file exceeds 8 MiB.');
+      try { call('import', await file.text()) } catch { notify('Cannot open this file.') }
+      canvas.focus();
+    };
+    canvas.oncontextmenu = event => event.preventDefault();
+    canvas.addEventListener('wheel', event => event.preventDefault(), { passive: false });
+
+    function retry(reason) {
+      message.textContent = reason;
+      byId('loading').hidden = false;
+      progress.hidden = true;
+      start.textContent = 'Launch again';
+      start.hidden = false;
+      start.onclick = () => location.reload();
+    }
+    async function launch() {
+      start.hidden = true;
+      try {
+        const missing = Engine.getMissingFeatures({ threads: false });
+        if (missing.length) throw new Error(missing.join(', '));
+        message.textContent = 'Loading Coheronia…  Keyboard and mouse required.';
+        progress.hidden = false;
+        const engine = new Engine(gameConfig);
+        await engine.startGame({
+          canvas,
+          onProgress(loaded, total) {
+            if (total) { progress.max = total; progress.value = loaded }
+          },
+          onExit: () => retry('Coheronia has closed.')
+        });
+      } catch (error) {
+        retry('Could not launch Coheronia. ' + error.message);
+      }
+    }
+    start.onclick = launch;
+    if (new URLSearchParams(location.search).get('launch') === '1') launch();
+  </script>
+</body>
+</html>

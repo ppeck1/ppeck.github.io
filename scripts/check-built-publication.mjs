@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, readdir, access } from 'node:fs/promises';
 import path from 'node:path';
+import { demoRoute } from '../src/lib/demo-routes.mjs';
 
 async function htmlFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -15,12 +16,30 @@ const privateSources = ['coheron', 'hearth-media-center', 'photoshop-focus-stack
 const files = await htmlFiles('dist');
 const resume = await readFile('public/assets/resume.pdf');
 const version = createHash('sha256').update(resume).digest('hex').slice(0, 12);
+const linkedDemos = new Set();
 const resumeHref = `/assets/resume.pdf?v=${version}`;
 assert.ok(resume.equals(await readFile('dist/assets/resume.pdf')), 'Built résumé must match the public PDF');
 assert.ok(resume.equals(await readFile('assets/resume.pdf')), 'Legacy résumé must match the public PDF');
 for (const file of files) {
   const html = await readFile(file, 'utf8');
   if (html.includes('id="workstation"')) {
+    assert.ok(html.includes('id="demo-window"'), 'Missing demo window on ' + file);
+    for (const [, src] of html.matchAll(/<iframe\b[^>]*?\bsrc="([^"]+)"/gi)) {
+      assert.ok(!demoRoute(src) && !src.startsWith('/games/'), 'Load apps only when requested on ' + file);
+    }
+    for (const [tag, href] of html.matchAll(/<a\b[^>]*?href="([^"]+)"[^>]*>/g)) {
+      const route = demoRoute(href.replaceAll('&amp;', '&'));
+      if (!route) {
+        assert.ok(!href.startsWith('/demo/'), 'Unregistered demo ' + href);
+        continue;
+      }
+      linkedDemos.add(route.slug);
+      assert.ok(!tag.includes('target='), 'Demo must stay in desktop on ' + file + ' ' + href);
+      if (!route.remote) {
+        const { pathname } = new URL(route.url, 'https://ppeck.me');
+        await access('dist' + pathname + (pathname.endsWith('/') ? 'index.html' : ''));
+      }
+    }
     const links = [...html.matchAll(/href="([^"]*resume\.pdf[^"]*)"/gi)].map(match => match[1]);
     const expected = html.includes('id="resume-pages"')
       ? [resumeHref, resumeHref, resumeHref, resumeHref, resumeHref + '#page=1', resumeHref + '#page=2']
@@ -33,11 +52,19 @@ for (const file of files) {
   assert.ok(!html.includes(':contentReference['), `Unresolved authoring citation in ${file}`);
 }
 await assert.rejects(access('dist/projects/coheron/index.html'), 'Draft Coheron case must not be generated');
+assert.equal(linkedDemos.size, 10, 'Check the published browser demo inventory');
+for (const slug of ['resume-tailor','project-atlas']) {
+  const page = await readFile('dist/projects/' + slug + '/index.html', 'utf8');
+  assert.ok(page.includes('data-example="' + slug + '"') && page.includes('data-project-key="' + slug + '"'));
+}
 const home = await readFile('dist/index.html', 'utf8');
 assert.ok(!home.includes('every public repo'));
 assert.ok(!home.includes('not yet filed on this chart'));
 assert.ok(!home.includes('github.com/ppeck1/hearth-media-center'));
-const selected = home.split('id="pinned-heading"')[1]?.split('</section>')[0] ?? '';
+const directory = home.split('id="project-directory"')[1]?.split('id="group-selected"')[0] ?? '';
+const selected = home.split('id="group-selected"')[1]?.split('</section>')[0] ?? '';
+assert.ok(directory.includes('aria-label="Project folders"') && directory.includes('aria-label="Search projects"'));
+assert.ok(directory.includes('href="#group-archive"'), 'Keep the worklist available as List');
 function caseLinks(section) {
   return [...new Set([...section.matchAll(/href="\/projects\/([^/"]+)\/"/g)].map((match) => match[1]))];
 }
@@ -46,7 +73,41 @@ assert.deepEqual(
   ['preflight-review', 'smartphrase-builder', 'project-atlas', 'resume-tailor', 'mathematical-expression-atlas'],
   'The five interactive examples should match the public résumé in order'
 );
-const archive = home.split('id="group-archive"')[1]?.split('</section>')[0] ?? '';
+const archive = directory.split('id="group-archive"')[1] ?? '';
+assert.equal((directory.match(/data-keywords=/g) ?? []).length, caseLinks(home).length, 'One searchable item per project');
+const releaseIds = ['dibs', 'pigeon-eviction', 'coheronia', 'tilth'];
+assert.deepEqual([...directory.matchAll(/data-open-game="([^"]+)"/g)].map(m => m[1]), releaseIds, 'Check playable folders');
+assert.deepEqual([...home.matchAll(/data-game="([^"]+)"/g)].map(m => m[1]), releaseIds);
+for (const slug of releaseIds) {
+  const prefix = '/games/' + slug + '/';
+  const hasWiki = ['coheronia', 'tilth'].includes(slug);
+  const article = await readFile('dist/projects/' + slug + '/index.html', 'utf8');
+  const game = home.split('id="window-' + slug + '"')[1].split('</section>')[0];
+  assert.ok(!game.includes('target=') && !game.includes('allow-popups') && !game.includes('allow-top-navigation'));
+  assert.ok(game.includes('<template>') && game.includes('playsinline'), 'On-demand, inline media for ' + slug);
+  for (const action of ['play', 'trailer', 'poster', ...(hasWiki ? ['wiki'] : [])]) {
+    assert.ok(article.includes('data-open-file="' + action + '"'));
+    assert.ok(game.includes('data-file="' + action + '"'));
+  }
+  const cover = { dibs: 'poster.svg', 'pigeon-eviction': 'poster.jpg' }[slug] ?? 'poster.webp';
+  for (const asset of ['play/index.html', 'trailer.mp4', 'trailer.en.vtt', cover,
+    ...(hasWiki ? ['wiki/index.html'] : [])]) {
+    assert.ok(game.includes(prefix + asset), 'Missing window asset ' + prefix + asset);
+    await access('dist' + prefix + asset);
+  }
+  assert.equal((home.match(new RegExp('data-open-game="' + slug + '"', 'g')) ?? []).length, 3, 'Desktop, launcher and directory');
+  assert.ok(directory.includes('<span id="project-' + slug + '"'), 'The game fragment must not focus the chart on arrival');
+}
+const guide = 'games/tilth/wiki';
+const wikiFiles = await readdir('public/' + guide, { recursive: true, withFileTypes: true });
+for (const entry of wikiFiles.filter(e => e.isFile())) {
+  const source = path.join(entry.parentPath, entry.name);
+  const built = path.join('dist', path.relative('public', source));
+  assert.ok((await readFile(source)).equals(await readFile(built)), 'Missing or stale Tilth wiki file ' + built);
+}
+const pigeonCase = await readFile('dist/projects/pigeon-eviction/index.html','utf8');
+assert.ok(pigeonCase.includes('/pigeon-eviction/privacy/') && !pigeonCase.includes('project-shots/pigeon-eviction/trailer'));
+assert.ok(!caseLinks(archive).includes('pigeon-eviction'), 'Keep a single Pigeon Eviction project');
 for (const slug of ['hospital-break-coverage', 'bag_of_holding']) {
   assert.ok(caseLinks(archive).includes(slug), `Keep ${slug} in the project archive`);
 }
@@ -69,7 +130,7 @@ const folders = [
   ['learning', 'Learning design', ['mathematical-expression-atlas']],
 ];
 for (const [key, title, slugs] of folders) {
-  const desktop = selected.split(`data-category="${key}"`)[1]?.split('</div>')[0] ?? '';
+  const desktop = directory.split(`data-category="${key}"`)[1]?.split('</div>')[0] ?? '';
   const compact = selected.split(`<optgroup label="${title}"`)[1]?.split('</optgroup>')[0] ?? '';
   assert.ok(desktop.includes(title), `Missing worklist folder for ${title}`);
   assert.deepEqual([...desktop.matchAll(/href="#project-([^"]+)"/g)].map(m => m[1]), slugs, `Desktop · ${title}`);
@@ -114,7 +175,7 @@ for (const html of [home, preflight, story]) {
   assert.ok(html.includes('id="workstation"') && html.includes('id="chart-content"'), 'The chart window should surround all page types');
 }
 assert.ok(preflight.includes(`href="${storyPath}"`) && story.includes(`href="${preflightPath}"`));
-assert.ok(preflight.includes(`src="${demoPath}"`) && story.includes(`href="${demoPath}#leo"`));
+assert.ok(preflight.includes(`href="${demoPath}"`) && story.includes(`href="${demoPath}#leo"`));
 for (const asset of ['nurse-handoff.png', 'nurse-handoff-mobile.png', 'horizon.webp']) {
   const path = `/assets/blog/preflight/${asset}`;
   assert.ok(story.includes(path), `Article must use ${asset}`);

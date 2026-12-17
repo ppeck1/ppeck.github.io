@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d4032">
+<meta name="description" content="How individual plant histories, local saves and a simulated day fit together in this browser game.">
+<title>Inside Tilth · Tilth Wiki</title>
+<link rel="icon" href="assets/sprout.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/wiki.css">
+<script src="assets/config.js" defer></script>
+<script src="assets/index.js" defer></script>
+<script src="assets/wiki.js" defer></script>
+</head>
+<body><a href="#main" class="skip">Skip to content</a>
+<header class="mast"><div class="wrap mast-inner">
+<a class="logo" href="index.html"><img src="assets/sprout.svg" alt="">Tilth <span>Wiki</span></a>
+<nav class="nav" aria-label="Explore"><a href="guides.html" >Guides</a><a href="field-guide.html" >Field guide</a><a href="tools.html" >Tools</a><a href="experiments.html" >Experiments</a></nav>
+<div class="search" role="search" data-enhance hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="Search the wiki" aria-label="Search the wiki" id="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="false"><kbd>/</kbd>
+<div class="results" id="results" role="listbox" aria-label="Wiki results" hidden></div><span id="count" class="sr" role="status"></span></div>
+</div></header><main id="main" class="wrap" tabindex="-1"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html" class="">Home</a><b>›</b><span aria-current="page">Inside Tilth</span></nav><div class="reading">
+ <article class="paper"><div class="heading"><span class="art"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" class="icon gear" fill="none" stroke="#422b2a" stroke-width="1.35" stroke-linejoin="round"><path fill="#a7b4be" d="M9 2h6v3l2 1 2-1 3 5-3 2v1l3 2-3 5-3-2-1 1v3H9v-3l-2-1-2 2-3-5 3-2v-2L2 9l3-5 3 2 1-1z"/><path fill="#fff0c4" d="M10 9h4v1h1v4h-1v1h-4v-1H9v-4h1z"/></svg></span><div><div class="eyebrow">Project notes</div>
+ <h1>Inside Tilth</h1><p>How individual plant histories, local saves and a simulated day fit together in this browser game.</p></div></div>
+ <section class="part" id="part-1"><h2>What you can play</h2>
+ 
+ 
+ <div class="table-wrap" tabindex="0" role="region" aria-label="System, In this alpha"><table><thead><tr><th scope="col">System</th><th scope="col">In this alpha</th></tr></thead><tbody><tr><td>Nursery</td><td>Cherry Belle, Italian Roma Bush and Garden Zinnia. Roma is offered as seed or a start.</td></tr><tr><td>Pollination</td><td>Insect visits, seed parents and a small hand-pollination trial. Squash is a trial, not a full nursery crop.</td></tr><tr><td>Plant health</td><td>Cabbage aphids and lady beetles on radishes. Leaf signs and other guide entries are for comparison.</td></tr><tr><td>Place</td><td>Columbus, Ohio or Orlando, Florida. Choose sand, loam or clay.</td></tr><tr><td>Community</td><td>Preset conversations with Ruth and Sam. Store purchases and farm stand sales use in-game coins.</td></tr></tbody></table></div>
+ 
+ </section><section class="part" id="part-2"><h2>A day in the simulation</h2>
+ <p>A garden advances when you choose End day. Each new day follows the same simulation whether you step through it or schedule a longer visit. Water moves through two soil layers. The game tracks individual positions, shared resources and time spent under stress. A plant can carry the consequences of an earlier shortage into its harvest.</p>
+ 
+ <div class="tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" class="icon sprout" fill="none" stroke="#422b2a" stroke-width="1.35" stroke-linejoin="round"><path fill="#77ac42" d="M11 14v-4H7V9H5V7H4V4h5v1h2v2h1v3h1V7h1V5h2V4h5v4h-1v2h-2v1h-5v4"/><path fill="#ef9251" d="M6 14h12v3h-1v4H8v-4H6z"/><path d="M7 17h10"/><path stroke="#ffe097" d="M9 15h5"/></svg><div>Open <a href="phone.html" class="">Phone → Plots</a> and compare two sowings. The log records what happened. A rule can explain a specific effect in Tilth, while a real garden can have many other causes.</div></div>
+ 
+ </section><section class="part" id="part-3"><h2>How a garden remembers</h2>
+ <p>The TypeScript simulation applies a sequence of actions. A planting can keep its own identity as a seedling, a harvested plant and the parent of a new lot. A saved garden includes its history and checkpoints. Loading verifies that history. A demo runs in memory and never occupies a home slot.</p>
+ <ul><li><strong>Rendering</strong> — A transparent canvas places pixel sprites over a seasonal yard. HTML handles controls, dialogs and the two devices.</li><li><strong>Reference cards</strong> — The Field Guide reads structured plant, pest and disease records. Changing a reference note leaves the growth rules of an old save intact.</li><li><strong>Storage</strong> — Home gardens stay in IndexedDB. Backups and opt-in offline files serve different purposes. Read <a href="saves.html" class="">Saves and backups</a> before clearing browser data.</li></ul>
+ 
+ 
+ </section><section class="part" id="part-4"><h2>What the three-year test found</h2>
+ <p>In the v0.19 simulation comparison, scripts revisited the same 24 gardens for each strategy. In year three, 211 of 384 radish sites produced a root without amendments. When the script responded to pale leaves with compost, all 384 yielded a root.</p>
+ 
+ <div class="tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" class="icon sprout" fill="none" stroke="#422b2a" stroke-width="1.35" stroke-linejoin="round"><path fill="#77ac42" d="M11 14v-4H7V9H5V7H4V4h5v1h2v2h1v3h1V7h1V5h2V4h5v4h-1v2h-2v1h-5v4"/><path fill="#ef9251" d="M6 14h12v3h-1v4H8v-4H6z"/><path d="M7 17h10"/><path stroke="#ffe097" d="M9 15h5"/></svg><div>These were scripted seasonal trials using earlier game rules. They show how that version responded to care. They do not measure real yields or predict an individual playthrough of Cozy.</div></div>
+ 
+ </section><section class="part" id="part-5"><h2>About this wiki</h2>
+ <p>The wiki combines player walkthroughs with the current game’s nursery, hardware shelf, illustrated cards and experiments. The <a href="references.html" class="">reference index</a> links each reading to the pages that use it. Scientific names and packet descriptions come from the game’s editorial library. Unknown traits stay unknown.</p>
+ <ul><li>Game timing, grades, coin values, nutrient points and treatment effects are simplified. Follow local guidance and actual labels in a real garden.</li><li>The wiki can be browsed without a game save. Searching and trying the calendar happen on this page. Opening a reference takes you to another site.</li></ul>
+ 
+ 
+ </section></article>
+ <aside class="sidebar"><nav class="toc" aria-label="On this page"><h2>On this page</h2><a href="#part-1">What you can play</a><a href="#part-2">A day in the simulation</a><a href="#part-3">How a garden remembers</a><a href="#part-4">What the three-year test found</a><a href="#part-5">About this wiki</a></nav>
+ <div class="related"><h2>Read next</h2><a href="modes.html" class="quick"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" class="icon sun" fill="none" stroke="#422b2a" stroke-width="1.35" stroke-linejoin="round"><path stroke="#af6828" stroke-width="2" d="M12 0v3m0 18v3M0 12h3m18 0h3M3 3l3 3m12 12 3 3M3 21l3-3M18 6l3-3"/><path fill="#ffcf35" stroke="#cf7723" d="M9 5h6v2h2v2h2v6h-2v2h-2v2H9v-2H7v-2H5V9h2V7h2z"/><path stroke="#fff8a7" d="M8 12V9h2V8h3"/></svg><span>Cozy or Living Garden?</span><svg aria-hidden="true" viewBox="0 0 20 20" class="arrow"><path d="M3 10h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="growth.html" class="quick"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" class="icon sun" fill="none" stroke="#422b2a" stroke-width="1.35" stroke-linejoin="round"><path stroke="#af6828" stroke-width="2" d="M12 0v3m0 18v3M0 12h3m18 0h3M3 3l3 3m12 12 3 3M3 21l3-3M18 6l3-3"/><path fill="#ffcf35" stroke="#cf7723" d="M9 5h6v2h2v2h2v6h-2v2h-2v2H9v-2H7v-2H5V9h2V7h2z"/><path stroke="#fff8a7" d="M8 12V9h2V8h3"/></svg><span>Growth calendar</span><svg aria-hidden="true" viewBox="0 0 20 20" class="arrow"><path d="M3 10h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="saves.html" class="quick"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" class="icon save" fill="none" stroke="#422b2a" stroke-width="1.35" stroke-linejoin="round"><path fill="#6699ac" d="M3 3h15l3 3v15H3z"/><path fill="#ffefc5" d="M7 3h8v6H7zM6 13h12v8H6z"/><path d="M12 4v4m-3 8h6"/></svg><span>Saves, backups and offline play</span><svg aria-hidden="true" viewBox="0 0 20 20" class="arrow"><path d="M3 10h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="references.html" class="quick"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" class="icon book" fill="none" stroke="#422b2a" stroke-width="1.35" stroke-linejoin="round"><path fill="#a85e35" d="M4 3h16v18H4z"/><path fill="#fff3c1" d="M6 18h14v3H6z"/><path stroke="#58352e" d="M7 4v13"/><path fill="#95c65e" d="M11 13V9h2V7h4v4h-2v2z"/><path stroke="#ffb252" d="M15 18v5"/></svg><span>References</span><svg aria-hidden="true" viewBox="0 0 20 20" class="arrow"><path d="M3 10h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></aside></div></main><footer><div class="wrap foot"><div><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" class="icon sprout" fill="none" stroke="#422b2a" stroke-width="1.35" stroke-linejoin="round"><path fill="#77ac42" d="M11 14v-4H7V9H5V7H4V4h5v1h2v2h1v3h1V7h1V5h2V4h5v4h-1v2h-2v1h-5v4"/><path fill="#ef9251" d="M6 14h12v3h-1v4H8v-4H6z"/><path d="M7 17h10"/><path stroke="#ffe097" d="M9 15h5"/></svg> <strong>Tilth</strong> <span>The Garden We Keep · v0.22.1</span></div>
+<nav aria-label="More"><a href="inside.html" class="">Inside Tilth</a><a href="references.html" class="">References</a><a href="troubleshooting.html" class="">Help</a><a href="#top">Back to top ↑</a></nav></div></footer></body>
+</html>

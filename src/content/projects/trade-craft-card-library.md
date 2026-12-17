@@ -7,6 +7,7 @@ featured: false
 priority: 12
 status: active
 demo: "/demo/trade-craft-card-library/"
+demoLabel: "Open the card library"
 image: /assets/project-shots/trade-craft-card-library/globe-browser.png
 imageAlt: "Trade Craft Card Library interactive globe showing geographic distribution of crafts"
 portfolioGroup: creative
@@ -50,18 +51,6 @@ How to organize human knowledge by function rather than era. Decision geometry a
 
 ---
 
-## Try It
+## Compare two crafts
 
-<div class="demo-embed">
-  <div class="demo-bar">
-    <span>Trade Craft Card Library — 122 cards</span>
-    <a href="/demo/trade-craft-card-library/" target="_blank" rel="noopener">Open full screen ↗</a>
-  </div>
-  <iframe
-    src="/demo/trade-craft-card-library/"
-    width="100%"
-    height="720"
-    title="Trade Craft Card Library interactive demo"
-    loading="lazy"
-  ></iframe>
-</div>
+In the card library, choose **documented** under **All evidence** and open a card. Switch to **speculative** and compare the two cards’ **Accuracy boundary** sections. What evidence supports each description?

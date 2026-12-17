@@ -22,15 +22,7 @@ draft: false
 
 For the design story behind the handoff, read [Can Leo Fly on Saturday?](/blog/can-leo-fly-on-saturday/).
 
-[Review Leo’s chart](/demo/preflight-review/#leo) to see a nurse’s handoff, [compare Alex’s files](/demo/preflight-review/#import) or [load a sample shift](/demo/preflight-review/#queue) as the flight surgeon. Each link opens a fresh session. Use the fictional records supplied with the demo.
-
-<div class="demo-embed demo-embed-wide">
-  <div class="demo-bar">
-    <span>Preflight · Simulation</span>
-    <a href="/demo/preflight-review/" target="_blank" rel="noopener">Open full screen ↗</a>
-  </div>
-  <iframe src="/demo/preflight-review/" width="100%" height="840" title="Interactive Preflight review with fictional passengers" loading="lazy"></iframe>
-</div>
+[Review Leo’s chart](/demo/preflight-review/#leo) to see a nurse’s handoff, [compare Alex’s files](/demo/preflight-review/#import) or [load a sample shift](/demo/preflight-review/#queue) as the flight surgeon. Use the fictional records supplied with the demo.
 
 ## What I tested
 

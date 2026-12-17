@@ -1,14 +1,16 @@
 # E-MyR v3.0 · Paul Peck, RN
 
-A local clinical workstation portfolio built with Astro. Open Paul's professional chart, step through five project examples, search the archive and field notes, or read the résumé. Each project and article has its own URL.
+A clinical workstation portfolio built with Astro. The desktop holds Paul’s chart and playable game folders. Projects opens a searchable directory with a compact List view. Five projects include hands-on examples, and each project and article has its own URL.
 
 ## Reopen the local preview
 
 From this repository, run `npm run dev -- --host 127.0.0.1 --port 4322` and open the local address Astro reports. The default preview for this branch is [127.0.0.1:4322](http://127.0.0.1:4322/). If another process is using the port, Astro prints the next available address. Starting or building locally does not publish anything.
 
-Drag the chart by its title bar, double-click to maximize or restore, or click its taskbar button to minimize. The E-MyR menu includes window centering, the résumé download and the optional startup sequence. The moon or sun changes the theme. On narrow screens, pick a project from the dropdown.
+Drag a window by its title bar, double-click to maximize or restore, or use the taskbar to switch windows. The E-MyR menu includes the games, window centering, the résumé download and the optional startup sequence. The moon or sun changes the theme. On phones, open Projects or use the E-MyR menu to find games.
 
-The five quick examples use bundled sample data. Preflight and SmartPhrase Builder also include full local demos. The full Math Atlas, GitHub repositories, releases and verification sites are external. GitHub comments stay off on localhost.
+Game folders load their players on demand. Use the back arrow inside a game window to return to its files without unloading the game. Minimize to keep the window on the taskbar. Close releases the game and its media. See [game integration and review](docs/game-folders.md) for the four browser editions and their checks.
+
+The five quick examples use bundled sample data. Project demos open in their own workstation windows from the directory, case studies and field notes. Use the title bar to minimize or maximize and the taskbar to switch back. Math Atlas ships locally. Big Peckture Studio needs a connection. GitHub repositories, native releases and verification sites remain external. GitHub comments stay off on localhost.
 
 ## 🏗️ Built With
 

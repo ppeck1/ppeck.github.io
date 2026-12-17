@@ -39,4 +39,4 @@ Trace a museum label request from intake to delivery. Both workflows show 40 min
 
 The 21 cases share a format for the setting, decision, steps, result, sources, and limits. A case can add a sample record, a visual, or a playground. I kept the demo in one HTML file with the data, styles, and JavaScript embedded. A reader can open it offline or follow a link straight to an exercise on the portfolio.
 
-[Read the project overview](/projects/productivity-methods-atlas/) or [open the standalone Productivity Methods Atlas](/demo/productivity-methods-atlas/).
+[Read the project overview](/projects/productivity-methods-atlas/) or [open the Productivity Methods Atlas](/demo/productivity-methods-atlas/).

@@ -1,0 +1,22 @@
+---
+interface Props { name: string; icon: string }
+const { name, icon } = Astro.props;
+---
+<div class="ws-bar">
+  <button class="game-back ws-bevel" type="button" aria-label={`Back to ${name} folder`} title="Back to folder" hidden>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8 8 1v5h7v4H8v5z"/></svg>
+  </button>
+  <svg aria-hidden="true"><use href={'#' + icon} /></svg>
+  <b>{name}</b>
+  <span class="game-title" aria-live="polite">Game folder</span>
+  <button class="game-min ws-bevel" type="button" aria-label={`Minimize ${name}`} title="Minimize">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12h12v2H2z" /></svg>
+  </button>
+  <button class="game-max ws-bevel" type="button" aria-label="Maximize window" title="Maximize window">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1 2h14v12H1zm2 3v7h10V5z" /></svg>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M4 1h11v10h-3v4H1V5h3zm2 3v1h6v4h1V4zm-3 4v5h7V8z" /></svg>
+  </button>
+  <button class="game-close ws-bevel" type="button" aria-label={`Close ${name}`} title="Close window">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 4 2-2 4 4 4-4 2 2-4 4 4 4-2 2-4-4-4 4-2-2 4-4z"/></svg>
+  </button>
+</div>

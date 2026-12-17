@@ -5,8 +5,6 @@ date: 2026-07-17
 tags: ["godot", "gdscript", "game-dev", "survival", "sandbox", "simulation", "worldbuilding", "interactive", "documentation"]
 github: "https://github.com/ppeck1/coheronia"
 repo: "ppeck1/coheronia"
-demo: "https://youtu.be/uR5a-ZjHHEc"
-demoLabel: "Watch Coheronia gameplay"
 image: "/assets/project-shots/coheronia/settlement-day.png"
 imageAlt: "Daytime settlement in Coheronia with a Town Hall, torch line, trees, and the gameplay HUD."
 status: active
@@ -16,10 +14,6 @@ priority: 9
 links:
   - label: "v0.7-alpha prerelease"
     url: "https://github.com/ppeck1/coheronia/releases/tag/v0.7-alpha"
-  - label: "July 2026 wiki snapshot"
-    url: "/demo/coheronia-wiki/docs/wiki/index.html"
-  - label: "Watch the prologue"
-    url: "https://youtu.be/QQ2BuoXqErk"
 ---
 
 A roof changes what happens during a storm. A torch changes what you can see in a mine. Food in the Town Hall can sustain a growing settlement. I built Coheronia in Godot 4 to explore what happens when digging, building, and feeding people all change the same world.
@@ -42,20 +36,8 @@ The release checks recorded **609/609 source smoke checks** and **603/603 export
 
 The October 4 `main` snapshot adds fuller pixel trees, a revised backdrop, render-only terrain shaping, and four enemies with distinct behaviors. The handoff records **648/648 source smoke checks** on the later branch. The screenshots show the October terrain and backdrop updates. [Repository handoff](https://github.com/ppeck1/coheronia/blob/3f4dbdd7a268f232a49407db5160111a090ea964/docs/HANDOFF.md)
 
-## July 2026 wiki snapshot
+## Playing the web version
 
-The bundled wiki preserves the project as documented in July 2026. It shows how the inventory, crafting routes, HUD, and game data were organized at the time. The repository handoff above documents the current branch, including newer enemies and verification results.
+The browser build runs inside the workstation. Choose **Quick Play** for a small world. Use **A** and **D** to walk, **Space** to jump, left click to mine and right click to place. Press **C** to craft or **O** for goals.
 
-<div class="demo-embed">
-  <div class="demo-bar">
-    <span>Coheronia Wiki · July 2026 snapshot</span>
-    <a href="/demo/coheronia-wiki/docs/wiki/index.html" target="_blank" rel="noopener">Open full screen -&gt;</a>
-  </div>
-  <iframe
-    src="/demo/coheronia-wiki/docs/wiki/index.html"
-    width="100%"
-    height="760"
-    title="Coheronia project wiki snapshot from July 2026"
-    loading="lazy"
-  ></iframe>
-</div>
+Open the **Field guide** to look up equipment, recipes and enemies. Your world stays open while you read. Press **J** to save in this browser, or use **Download save** to keep a copy.

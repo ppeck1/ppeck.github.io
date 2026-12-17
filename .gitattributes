@@ -1,1 +1,11 @@
 public/assets/resume.pdf binary
+public/games/**/*.wasm binary
+public/games/**/*.pck binary
+public/games/**/*.mp4 binary
+public/games/**/*.mp3 binary
+public/games/**/*.jpg binary
+public/games/**/*.wav binary
+public/games/**/*.bin binary
+# Preserve the exact bytes checked by the Atlas build manifest.
+public/demo/mathcards/index.html binary
+public/demo/mathcards/build-manifest.json text eol=lf

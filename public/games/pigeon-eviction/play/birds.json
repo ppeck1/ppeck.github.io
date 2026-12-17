@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "birds": [
+    {"id":"pavement-paul","name":"Pavement Paul","caption":"Has strong opinions about this exact bit of pavement.","body":"pear","mark":"bib","accessory":"none","idle":"look","starter":true},
+    {"id":"dot","name":"Dot","caption":"Counts every crumb twice. Eats them once.","body":"round","mark":"speckles","accessory":"none","idle":"preen","starter":true},
+    {"id":"sir-lean","name":"Sir Lean","caption":"The wire is wonky. He is absolutely certain.","body":"upright","mark":"patch","accessory":"none","idle":"foot","starter":true},
+    {"id":"lady-breadcrumb","name":"Lady Breadcrumb","caption":"Insists the crumbs are a family heirloom.","body":"pear","mark":"bib","accessory":"crown","idle":"settle","starter":false},
+    {"id":"professor-peck","name":"Professor Peck","caption":"Wrote the book on looking busy.","body":"boxy","mark":"stripe","accessory":"glasses","idle":"look","starter":false},
+    {"id":"little-brisk","name":"Little Brisk","caption":"Dressed for a breeze nobody else can feel.","body":"upright","mark":"none","accessory":"scarf","idle":"wing","starter":false},
+    {"id":"captain-crumb","name":"Captain Crumb","caption":"Commands a fleet of two shopping trolleys.","body":"boxy","mark":"patch","accessory":"cap","idle":"look","starter":false},
+    {"id":"bow-peep","name":"Bow Peep","caption":"Arrived overdressed. Has no regrets.","body":"round","mark":"bib","accessory":"bow","idle":"preen","starter":false},
+    {"id":"the-mayor","name":"The Mayor","caption":"Opened this rooftop with a very small speech.","body":"pear","mark":"none","accessory":"tophat","idle":"settle","starter":false},
+    {"id":"salad-days","name":"Salad Days","caption":"Calls the leaf a hat. The leaf has not objected.","body":"round","mark":"speckles","accessory":"leaf","idle":"foot","starter":false},
+    {"id":"medal-pigeon","name":"Medal Pigeon","caption":"First place in standing exactly here.","body":"upright","mark":"stripe","accessory":"medal","idle":"blink","starter":false},
+    {"id":"night-bus","name":"Night Bus","caption":"Missed the last bus. Prefers the wire anyway.","body":"boxy","mark":"speckles","accessory":"scarf","idle":"wing","starter":false}
+  ]
+}

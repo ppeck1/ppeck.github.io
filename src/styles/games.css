@@ -1,0 +1,150 @@
+/* Game folders share the desktop grid and taskbar with the chart. */
+.ws-icons.game-icons { right: 10px; left: auto; }
+.ws-icons { text-align: center; }
+.game-icons button { font-weight: 600; }
+.game-icons button span { text-shadow: -1px -1px 2px #092132, 1px 1px 2px #092132, 0 1px 5px #032437; }
+.ws-window, .ws-restore, .game-window { grid-area: 1 / 1; }
+.game-active .ws-restore, html:not(.ws-ready) :is(.game-icons,[data-open-file]) { display: none; }
+.game-active .ws-window > .ws-bar { background: var(--ws-muted); }
+[data-theme="dark"] .game-active .ws-window > .ws-bar { background: #3c555c; }
+.game-window {
+  position: relative; z-index: 2; display: flex; flex-direction: column; min-height: 0;
+  width: min(772px, 100% - 44px); max-height: calc(100% - 30px); padding: 5px;
+  background: var(--ws-chrome);
+  box-shadow: inset 1px 1px var(--ws-edge), inset -1px -1px var(--ws-rim), 0 0 0 1px #123743, 4px 5px 0 #05212b61, 0 24px 72px #00151ec9;
+  translate: var(--ws-x,0px) var(--ws-y,0px);
+}
+.game-window:focus { outline: none; }
+.game-window:not([data-show="folder"]) { width: min(1120px,100% - 40px); height: min(758px,100% - 30px); }
+.game-window:is([data-show=play],[data-show=practice]) { width: min(1304px,100% - 32px); height: min(874px,100% - 22px); }
+.game-window[data-game=dibs][data-show=play] { width: min(888px,100% - 32px); }
+.game-window[data-game=pigeon-eviction][data-show=play] { width: min(784px,100% - 32px); height: min(854px,100% - 22px); }
+.game-window[data-game=dibs][data-show=trailer] { width: min(460px,100% - 32px); height: min(900px,100% - 22px); }
+#workstation .game-window.expanded { width: 100%; height: 100%; max-height: 100%; translate: none; }
+.game-window .ws-bar b { white-space: nowrap; }
+.game-window .game-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.game-window .ws-bar .ws-bevel { flex: none; }
+.game-window.expanded .game-max svg:first-child, .game-window:not(.expanded) .game-max svg:last-child { display:none; }
+.game-window .game-close:hover { background: #943828; color: white; }
+.game-body { flex: 1 1 auto; min-height: 0; margin-top: 4px; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); background: #070e17; border: 1px solid var(--ws-rim); }
+[data-show=folder] .game-body { display: flex; flex-direction: column; background: var(--ws-paper); overflow: auto; }
+.game-body :is(video, iframe, .game-poster) { width: 100%; height: 100%; border: 0; display: block; object-fit: contain; }
+.game-body iframe:focus { outline: none; }
+.game-body video:focus-visible { outline-offset: -3px; }
+.game-folder { display: grid; margin: auto; width: min(100%,940px); grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); }
+.game-cover { padding: 21px; background: var(--ws-tint); border-right: 1px solid var(--ws-line); }
+.game-cover img { display: block; width: 100%; height: auto; border: 1px solid var(--ws-rim); }
+.game-cover h2 { margin: 15px 0 6px; letter-spacing: -.02em; font-size: 1.25rem; }
+.game-cover p, .game-tip { font-size: .92rem; text-wrap: pretty; }
+.game-tip { grid-column: 1 / -1; padding: 14px 21px; border-top: 1px solid var(--ws-line); }
+.game-tip b { color: var(--ws-accent); margin-right: .55rem; }
+.game-files { padding: 14px; display: grid; align-content: center; gap: 3px; }
+.game-files > * {
+  display: flex; color: var(--ws-ink); align-items: center; gap: 14px; width: 100%;
+  padding: 10px 12px; border: 1px solid transparent; text-align: left; line-height: 1.3;
+}
+.game-files > *:hover { border-color: var(--ws-line); background: var(--ws-hover); }
+.game-files svg { width: 36px; height: 36px; shape-rendering: crispEdges; flex: none; }
+.game-files small { display: block; margin-top: 3px; font-size: .82rem; color: var(--ws-muted); }
+.game-files button[data-file="play"] { background: #08645f; color: white; border: 1px solid #388c86; box-shadow: inset 1px 1px #66bdb299,inset -1px -1px #00423e; }
+.game-files button[data-file="play"]:hover { background: #074b49; }
+.game-files button[data-file="play"] small { color: #cefff4; }
+.game-task[aria-expanded=true] { background:var(--ws-tint); box-shadow: inset 1px 1px var(--ws-rim),inset -1px -1px var(--ws-edge); }
+.game-active #ws-task { background:var(--ws-chrome); box-shadow: inset 1px 1px var(--ws-edge),inset -1px -1px var(--ws-rim); }
+.ws-taskbar { min-width: 0; }
+.ws-tasks { display:flex; gap:inherit; min-width:0; overflow-x:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.ws-tasks:not(:has(.game-task:not([hidden]))) { display:none; }
+.ws-tasks .game-task { min-width:fit-content; flex:none; }
+.ws-tasks .game-task span { max-width: 13rem; }
+.ws-tasks button:focus-visible { outline-offset:-3px; }
+#ws-task, #ws-start { flex:none; }
+.demo-task b { display:none; }
+.demo-task[aria-expanded=true] span { font-weight:700; }
+.demo-window .ws-bar b { max-width: 65%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.demo-window .ws-bar > svg { flex:none; }
+.demo-window .game-body { background: var(--ws-paper); }
+.demo-window .demo-overview { display:block; margin:0; outline:none; text-align:left; }
+.demo-window .demo-overview:focus-visible { outline:2px solid var(--ws-accent); outline-offset:-2px; }
+.demo-window .demo-overview { flex: 1 0 auto; }
+.demo-window .game-body:has(.demo-overview:not([hidden])) { container-type:inline-size; overscroll-behavior: contain; scrollbar-color:var(--ws-rim) var(--ws-tint); }
+.demo-window[data-example][data-show=folder] { width:min(835px, 100% - 38px); }
+.demo-window[data-show=demo] { width:min(1280px,100% - 48px); height:min(865px,100% - 36px); }
+.demo-window .demo-overview > h2 { padding: var(--ws-pad) var(--ws-pad) 0; font-size:1.35rem; margin-bottom:10px; }
+.demo-window .archive-body { padding: 0 var(--ws-pad) var(--ws-pad); }
+.demo-window .archive-body .links { align-items:center; margin-top:16px; }
+.demo-window .archive-body .links .ws-btn { padding-inline: 14px; color:white; }
+.demo-window .case-nav { background:var(--ws-tint); }
+.demo-window .case-nav select { min-width:0; }
+.demo-window .demo-overview article { max-width:900px; margin:auto; }
+.demo-window.expanded .demo-overview { width:100%; }
+.demo-window .game-body iframe { background:white; }
+.demo-window .game-title { white-space:nowrap; }
+@media (pointer:coarse) {
+  .ws-taskbar :is(.game-task, #ws-task) { min-width: 44px; }
+}
+.ws-taskbar :is(.game-task, #ws-task) svg { flex: none; }
+.ws-taskbar :is(.game-task, #ws-task) span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-tray { flex: none; }
+@media (min-width:881px) and (min-height:521px) and (pointer:fine) {
+  #workstation .game-window:not(.expanded) .ws-bar { cursor: grab; touch-action: none; }
+  #workstation .game-window.expanded .ws-bar { cursor: default; }
+}
+@media (min-width:701px) and (max-width:1100px) and (min-height:521px) {
+  .ws-window { width: min(var(--ws-width),100% - 178px); margin: 0; }
+  .ws-icons { left: 0; }
+  .ws-icons.game-icons { right: 0; }
+}
+@media (max-width:900px) {
+  .ws-taskbar:has(.game-task:not([hidden])) :is(.game-task,#ws-task) { width: auto; }
+  .ws-taskbar .game-task { justify-content: center; }
+  .ws-taskbar .game-task[aria-expanded=false] span { display: none; }
+  .ws-tasks .demo-task[aria-expanded=false] svg { display:none; }
+  .ws-tasks .demo-task[aria-expanded=false] b { display:inline; font:700 .85rem var(--ws-mono); color:var(--ws-accent); }
+}
+@media (max-width:700px), (max-height:520px) {
+  .game-window:not([data-show=folder]), .game-window.expanded { width: 100% !important; height: 100% !important; max-height:100%; padding: 2px; }
+  .game-window[data-show=folder]:not(.expanded) { width: min(760px,100% - 12px); max-height: calc(100% - 12px); padding: 4px; }
+  .game-window .ws-bar { padding-inline: 3px; gap: 3px; }
+  .game-window .ws-bar > svg { display: none; }
+  .demo-window .game-title { font-size:0; border:0; padding:0; }
+  .demo-window .ws-bar b { max-width:none; flex:1; }
+  .demo-window .ws-bar .game-title { display:none; }
+  .game-window .game-title { font-size: .78rem; padding-left: 6px; }
+  .game-files, .game-cover { padding: 12px; }
+  .game-files > * { padding: 7px 8px; gap: 10px; }
+  .game-files svg { width: 30px; height: 30px; }
+  .game-tip { padding: 10px 14px; }
+  .game-cover p, .game-tip { font-size: .86rem; }
+  .ws-taskbar:has(.game-task:not([hidden])) #ws-task { justify-content: center; }
+  .ws-taskbar:has(.game-task:not([hidden])) #ws-task svg { display: block; }
+  .ws-taskbar:has(.game-task:not([hidden])) #ws-task span { display: none; }
+}
+@media (max-width:540px) {
+  .game-window .ws-bar b { font-size: .84rem; margin-inline: 3px; }
+  .game-window[data-game=pigeon-eviction] .game-title { font-size: .72rem; }
+  .game-folder { grid-template-columns: 1fr; }
+  .game-cover { border-right: none; border-bottom: 1px solid var(--ws-line); }
+  .game-cover h2 { font-size: 1.1rem; margin-top: 9px; }
+  .game-cover img { max-height: 23dvh; object-fit: contain; background: #0c2025; }
+  .game-files { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 8px; }
+  .game-files button[data-file=play] { grid-column: 1 / -1; }
+  .game-files > * { font-size: .84rem; gap: 7px; padding: 8px 4px; }
+  .game-files small { font-size: .75rem; }
+  .ws-taskbar:has(.game-task:not([hidden])) :is(#ws-clock,.game-task span) { display: none; }
+  .ws-taskbar:has(.game-task:not([hidden])) { gap: 3px; padding-inline: 3px; }
+  .ws-taskbar:has(.game-task:not([hidden])) #ws-start svg { display: none; }
+  .ws-tasks .demo-task svg { display:none; }
+  .ws-tasks .demo-task b { display:inline; font:700 .82rem var(--ws-mono); }
+  .ws-tasks .demo-task { justify-content:center; padding-inline:6px; min-width:34px; }
+  .ws-taskbar:has(.game-task:not([hidden])) .ws-tray { padding: 0; }
+}
+@media (max-width:395px) {
+  .game-window[data-game=pigeon-eviction] .game-title { font-size: 0; border: 0; }
+  .game-window[data-game=pigeon-eviction] .ws-bar b { font-size: .76rem; }
+  .ws-taskbar:has(.game-task:nth-of-type(4):not([hidden])) { gap: 1px; }
+}
+@media(max-height:520px) {
+  .game-cover img { max-height: 34dvh; object-fit: contain; border: 0; }
+  .game-window .ws-bar button.ws-bevel { height: 30px; }
+}
+@media print { .game-window { display: none; } }

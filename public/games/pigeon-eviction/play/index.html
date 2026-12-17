@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Pigeon Eviction · Browser edition</title>
+  <link rel="stylesheet" href="./birds.css">
+  <link rel="stylesheet" href="./game.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div class="sun"></div>
+    <i class="cloud"></i><i class="cloud"></i><i class="cloud"></i><i class="cloud"></i>
+    <svg class="roofs" viewBox="0 0 900 180" preserveAspectRatio="none">
+      <g fill="#b8cecb">
+        <path d="M0 40h48V9h25v7h19v59h22V50h45v16h18V22h42v70h18V61h32v-9h43v17h42V40h38v-9h26v38h55v-7h27v19h29V40h49v23h39v-7h27V25h44v6h22v56h22V59h24V37h27v23h32v17h18V19h50v30h25V34h39v146H0z"/>
+      </g>
+      <g fill="#94afa9">
+        <path d="M0 79h55v17h64V84h31v-7h43v31h29V86h26v31h39V94h75v35h62v-21h63v32h54V92h47v20h50V81h23v-7h21v26h54V79h83V65h70v22h11v93H0z"/>
+        <path d="M104 88l4-49h4l4 49h-3l-3-32-3 32zm-28-64 34-12 34 12v4H76zm5 5h58v24H81z"/>
+      </g>
+      <g fill="#708f8c">
+        <path d="M0 117h82v10h61v-10h41v34h99v-11h36v16h199v-14h56v12h53v-39h20v-8h24v8h43v21h30v-24h50V94h56v34h50v52H0z"/>
+        <path d="M87 77V51h4v26zm41 0V51h4v26zM79 52h62v3H79zM817 97V28h3v69zm-19-59h42v3h-42zm6-7h30v3h-30z"/>
+      </g>
+      <path fill="none" stroke="#d4e3d7" stroke-width="7" stroke-dasharray="5 8" d="M9 132h62m-62 15h62m74-20h30m465 3h65m-65 14h65m95-33h44m-44 15h44"/>
+    </svg>
+  </div>
+  <main id="app" tabindex="-1"><p role="status">Gathering the flock…</p></main>
+  <div id="notice" role="status" hidden></div>
+  <script type="module" src="./game.mjs"></script>
+</body>
+</html>
