@@ -68,8 +68,10 @@ if (id && !/^G-[A-Z0-9]{6,20}$/.test(id)) throw new Error('Expected a GA4 web me
     if (privacy) return;
     menu.hidden = false;
     menu.onclick = () => {
+      // Explicit preferences stay available even over an active app.
+      panel.dataset.requested = 'true';
       panel.hidden = false;
-      panel.querySelector('button')!.focus();
+      requestAnimationFrame(() => panel.querySelector('button')!.focus());
     };
     panel.addEventListener('click', e => {
       const value = (e.target as HTMLElement).closest('button')?.dataset.choice;
@@ -77,6 +79,7 @@ if (id && !/^G-[A-Z0-9]{6,20}$/.test(id)) throw new Error('Expected a GA4 web me
       choice = value;
       try { localStorage.setItem(key, value); } catch {}
       panel.hidden = true;
+      delete panel.dataset.requested;
       if (value === 'yes') start();
       else if (started) {
         tag('consent', 'update', { analytics_storage: 'denied' });
@@ -104,6 +107,7 @@ if (id && !/^G-[A-Z0-9]{6,20}$/.test(id)) throw new Error('Expected a GA4 web me
   #usage-choice p { margin: 0 0 .5rem; }
   #usage-choice div { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
   #usage-choice a { margin-right: auto; text-decoration: underline; color: var(--ws-accent); }
-  :global(body:has(.game-active, #ws-launcher:not([hidden]), #boot-screen[open])) #usage-choice { display: none; }
+  :global(body:has(.game-active, .is-min)) #usage-choice:not([data-requested]),
+  :global(body:has(#ws-launcher:not([hidden]), #boot-screen[open], #ws-backgrounds:not([hidden]))) #usage-choice { display: none; }
   @media print { #usage-choice { display: none; } }
 </style>
