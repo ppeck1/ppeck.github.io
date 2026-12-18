@@ -24,8 +24,8 @@ const publicIndexes = {
   }
 };
 
-// Give Search Console a single-file fallback when it cannot fetch the XML
-// child. Use the exact same filtered URL list as the primary sitemap.
+// Advertise a single text sitemap and keep existing XML URLs working.
+// Both formats share Astro's filtered list of public pages.
 const sitemapUrls = new Set();
 const xmlSitemap = sitemap({
   serialize(item) {

@@ -27,9 +27,9 @@ const titles = new Set();
 const descriptions = new Set();
 const stream = process.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
 const robots = await readFile('dist/robots.txt', 'utf8');
-for (const file of ['sitemap-index.xml', 'sitemap-0.xml']) {
-  assert.ok(robots.includes('Sitemap: https://ppeck.me/' + file), 'Missing robots.txt entry for ' + file);
-}
+assert.deepEqual(robots.split(/\r?\n/).filter(line => /^sitemap:/i.test(line)),
+  ['Sitemap: https://ppeck.me/sitemap.txt'], 'Point crawlers directly to the verified text sitemap');
+assert.ok(listed.has('https://ppeck.me/clinical-informatics/'), 'Clinical profile missing from the sitemaps');
 assert.ok((await readFile('dist/sitemap-index.xml', 'utf8')).includes('https://ppeck.me/sitemap-0.xml'));
 assert.ok(resume.equals(await readFile('dist/assets/resume.pdf')), 'Built résumé must match the public PDF');
 assert.ok(resume.equals(await readFile('assets/resume.pdf')), 'Legacy résumé must match the public PDF');
