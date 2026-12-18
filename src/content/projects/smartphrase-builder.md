@@ -1,13 +1,13 @@
 ---
 title: "SmartPhrase Builder — Visual Epic Drafting Tool"
-description: "An offline visual builder that helps clinicians assemble, check, and copy Epic SmartPhrase drafts one block at a time."
+description: "One reusable note gives two people the same follow-up interval. Can you spot the mistake before the instructions go out?"
 date: 2026-10-01
 tags: ["clinical-informatics", "documentation-workflow", "healthcare", "local-first", "javascript", "accessibility"]
 github: "https://github.com/ppeck1/epic-smartphrase-visual-builder"
 repo: "ppeck1/epic-smartphrase-visual-builder"
 demo: "/demo/smartphrase-builder/"
-demoLabel: "Open the live builder"
-demoLinkLabel: "Live builder"
+demoLabel: "Open the offline editor"
+demoLinkLabel: "Open SmartPhrase Builder"
 image: "/assets/project-shots/smartphrase-builder/desktop-builder.png"
 imageAlt: "SmartPhrase Builder showing a phrase editor, plain-text preview, and copy controls."
 pinned: true
@@ -19,89 +19,39 @@ portfolioGroup: selected
 sourceVisibility: public
 ---
 
-> **TL;DR:** SmartPhrase Builder turns a hard-to-read setup task into three steps: name the phrase, build it one block at a time, and copy plain text into Epic for testing.
+Sam’s follow-up is in four weeks. Lee’s is in two. With “four weeks” typed into a reusable note, Lee gets the wrong instructions even when the greeting has the right name.
 
-## Try the builder
+## Try the two-chart exercise
 
-The builder opens in a workstation window and keeps the draft on this device.
+Look at Lee’s instructions beside the chart interval, then select **Wildcard**. The fixed `4` becomes `***`. Change either interval and watch what happens to the instructions.
 
-Do not enter patient information. This prototype is not connected to Epic and cannot publish or approve clinical content.
+**Use fictional data only. Never enter patient information.** The exercise fills the blank for you. In Epic, the writer supplies the interval. The editor runs offline, has no connection to Epic and hasn’t been clinically validated.
 
-### A fictional follow-up draft
+## From a draft to a test
 
-In this training scenario, a clinician wants reusable instructions without carrying over the previous visit’s follow-up interval. The draft uses a name token for the greeting and leaves the interval for the clinician to enter. My workplace documentation experience informed the design. The public example uses generic wording and tokens.
+I built a visual editor so writers can name a phrase, build it in blocks, preview the exact text and copy it for testing. I kept saved files and reference libraries under **More** so a first-time writer can concentrate on the sentence.
 
-1. In the builder, name the phrase `FOLLOWUP` and put the sample body in a **Text** block. To skip typing, [save the sample draft JSON](https://raw.githubusercontent.com/ppeck1/epic-smartphrase-visual-builder/51b177313a97b7d17d8256c199971022d1ee0db4/examples/follow-up-draft.json) and choose **More → Open file…**.
-2. Choose **Copy for Epic**. The builder copies only the phrase body and leaves both tokens in place.
+1. **Name the phrase.** In the [offline editor](/demo/smartphrase-builder/), enter `FOLLOWUP` in **Phrase name**.
+2. **Build the body.** Enter the sample below in a **Text** block. You can also [save the sample draft JSON](https://raw.githubusercontent.com/ppeck1/epic-smartphrase-visual-builder/51b177313a97b7d17d8256c199971022d1ee0db4/examples/follow-up-draft.json) and load it through **More → Open file…**.
 
    ```text
    Hello @NAME@,
    Please return in *** weeks.
    ```
 
-3. In an approved Epic training or test environment, create `FOLLOWUP` in SmartPhrase Manager using the copied body. Run the phrase with a fictional test chart. Confirm that the name token resolves as expected in that Epic setup, fill the wildcard with a fictional interval, and read back the finished text. Follow the local review process before any clinical use.
+3. **Preview the text.** Look for both the name token and the blank where the interval belongs. A fixed number can look perfectly finished in a preview. That’s why I included the two-chart exercise.
+4. **Copy for testing.** Choose **Copy for Epic** to copy the body. In an approved Epic training or test environment, create `FOLLOWUP` in SmartPhrase Manager and try it on a fictional chart. Check the name, enter the interval and read back the result. Follow local review requirements before clinical use.
 
-## The problem
+## What the editor flags before you copy
 
-SmartPhrases can save time, but building them can be harder than it should be.
-
-Writers have to think about normal sentences, blank spaces, SmartLinks, SmartLists, naming rules, and what still needs to be checked in Epic. When all of that appears at once, a useful tool can start to feel like another form to complete.
-
-The original specialty workbook held valuable knowledge, but it also carried too much of that complexity into the screen.
-
-## What I changed
-
-I used what I learned from the workbook to design a public prototype with generic content and one clear path.
-
-1. Name the phrase.
-2. Build the body from text, wildcards, SmartLinks, and SmartList plans.
-3. Review exactly what will copy.
-4. Copy plain text and test it in an approved Epic training or test area.
-
-The interface keeps advanced work—saved files and reference libraries—inside a secondary menu. The normal path stays focused on the document.
-
-## What the tool does
-
-- Builds a phrase one block at a time
-- Lets a writer type `@` inside a sentence to find a SmartLink
-- Shows the exact plain text that will copy
-- Keeps drafts in the browser
-- Calls out unfinished blanks and items that still need work in Epic
-- Saves and opens portable draft files
-- Works as one offline HTML file
-
-## Why the design is safer
-
-The tool does not pretend it can verify an Epic setup.
-
-Blue marks the main action. Amber means “check this in Epic.” Red means something is unfinished. Green confirms an action that finished.
-
-The language stays direct: the builder is not connected to Epic, it has not been clinically validated, and patient information does not belong in it.
+An unfinished item changes the button to **Copy draft**. A SmartList plan leaves a placeholder for the writer to replace in Epic. **Ready to copy** means the editor’s checks are complete. The writer still needs to verify that each SmartLink or SmartList works in the local Epic setup.
 
 ![SmartPhrase Builder at phone width](/assets/project-shots/smartphrase-builder/mobile-builder.png)
 
-## What this demonstrates
-
-- Turning firsthand documentation work into a clearer product model
-- Reducing a dense workflow without removing its safety checks
-- Writing for clinicians, product reviewers, and technical readers at the same time
-- Designing one interaction for pointer, keyboard, and touch
-- Keeping a portable one-file release while maintaining modular source code
-- Testing the interactions most likely to break as the interface changes
+[Read the design story behind the blocks →](/blog/the-smartphrase-lesson-many-nurses-never-get/)
 
 ## Technical notes
 
-The public release is a single generated `index.html` file. The editable source is split into small HTML, CSS, and JavaScript modules.
+I packaged the HTML, CSS and JavaScript modules into a single offline file. Drafts stay in the browser and can be saved to a file. The browser and automated checks use the same rules for validating imported drafts and generating the text. The tests also cover the inline picker, undo and clipboard copy.
 
-The browser and the automated checks share the same output and import rules. The test suite covers draft validation, safe imports, generated output, the inline picker, undo, and clipboard copy. GitHub Actions runs the full check on the documented Node 18 minimum.
-
-There is no server, account, analytics script, or runtime network request. The source, examples, screenshots, variable matrix, and architecture notes are all available in the public repository.
-
-## Boundaries
-
-- Epic configuration differs by organization.
-- This tool cannot prove that a SmartLink or SmartList exists locally.
-- It does not create, publish, approve, or clinically validate a SmartPhrase.
-- Every phrase still needs review and testing in an approved Epic environment.
-
-Epic, SmartPhrase, SmartLink, SmartList, and SmartObject are names used only to describe compatibility with Epic software. This independent project is not made, approved, or supported by Epic Systems Corporation.
+Epic, SmartPhrase, SmartLink, SmartList and SmartObject are names used only to describe compatibility with Epic software. This independent project is not made, approved or supported by Epic Systems Corporation.

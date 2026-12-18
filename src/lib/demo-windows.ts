@@ -43,7 +43,7 @@ export function createDemoWindow(root: HTMLElement, slug: string) {
     }
     folder.append(article);
     frame.dataset.example = '';
-  } else if (row instanceof HTMLDetailsElement) {
+  } else if (row?.querySelector('.archive-body')) {
     const info = row.querySelector<HTMLElement>('.archive-body')!.cloneNode(true) as HTMLElement;
     info.querySelectorAll('[id]').forEach(item => item.removeAttribute('id'));
     const heading = document.createElement('h2');
@@ -53,6 +53,23 @@ export function createDemoWindow(root: HTMLElement, slug: string) {
     info.querySelector('.links')!.prepend(launch);
     folder.append(heading, info);
   }
+  if (folder.childElementCount) {
+    // The demo can be the first view, so label the other view explicitly.
+    const actions = frame.querySelector<HTMLElement>('.demo-actions')!;
+    const details = frame.querySelector<HTMLButtonElement>('.game-back')!;
+    details.classList.remove('ws-bevel');
+    details.textContent = article ? 'Quick example' : 'Project info';
+    details.removeAttribute('aria-label');
+    details.removeAttribute('title');
+    actions.append(details);
+    const fullCase = folder.querySelector<HTMLAnchorElement>('[data-project-case]');
+    if (fullCase) {
+      const link = document.createElement('a');
+      link.href = fullCase.getAttribute('href')!;
+      link.textContent = 'Full case';
+      actions.append(link);
+    }
+  }
   root.querySelector('.ws-desktop')!.append(frame);
   root.querySelector('.ws-tasks')!.append(task);
   return frame;
@@ -60,10 +77,11 @@ export function createDemoWindow(root: HTMLElement, slug: string) {
 
 // Catch authored Markdown links too, including lessons linked from field notes.
 export function demoTarget(source: HTMLElement) {
+  const launch = demoRoute(source.dataset.demoLink);
+  if (launch) return launch;
   const example = source.dataset.example;
   if (example && demoName(example)) return { slug: example, url: 'folder' };
-  const href = source.dataset.demoLink ?? source.getAttribute('href');
-  return demoRoute(href);
+  return demoRoute(source.getAttribute('href'));
 }
 
 // A few published guides contain their own "open full screen" or new-tab links.

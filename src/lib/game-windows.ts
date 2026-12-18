@@ -1,5 +1,5 @@
 import { bindDemoLinks, createDemoWindow, demoTarget } from './demo-windows';
-import { demoName } from './demo-routes.mjs';
+import { demoName, demoRoute } from './demo-routes.mjs';
 import { positionable } from './window-position';
 
 type Media = HTMLIFrameElement | HTMLVideoElement | HTMLImageElement;
@@ -21,9 +21,11 @@ export function mountDesktopWindows(root: HTMLElement) {
     const body = get('.game-body');
     const title = get('.game-title');
     const back = get('.game-back');
+    const actions = frame.querySelector<HTMLElement>('.demo-actions');
+    const loading = frame.querySelector<HTMLElement>('.demo-loading');
     const size = get('.game-max');
     const template = get<HTMLTemplateElement>('template');
-    const files = Array.from(folder.querySelectorAll<HTMLButtonElement>('[data-file]'));
+    const files = Array.from(folder.querySelectorAll<HTMLButtonElement>('.game-files button[data-file][data-url]'));
     const loaded = new Map<string, Media>();
     let opener: HTMLElement | undefined;
 
@@ -55,7 +57,12 @@ export function mountDesktopWindows(root: HTMLElement) {
             media.allow = 'clipboard-write';
           }
           media.title = demoName(demo) + ' demo';
-          media.addEventListener('load', () => bindDemoLinks(media, (slug, url) => openDemo(slug, url)));
+          media.dataset.loading = '';
+          media.addEventListener('load', () => {
+            delete media.dataset.loading;
+            if (loading && currentKey === key) loading.hidden = true;
+            bindDemoLinks(media, (slug, url) => openDemo(slug, url));
+          });
         } else media.title = frame.getAttribute('aria-label') + (key === 'wiki' ? ' wiki' : practice ? ' practice garden' : ' game');
         media.addEventListener('load', () => {
           if (frame.hidden || media.hidden) signal(media, false);
@@ -70,7 +77,7 @@ export function mountDesktopWindows(root: HTMLElement) {
 
     function show(key = 'folder', practice?: PracticeMode) {
       const previous = currentKey;
-      const isDemo = demo && key !== 'folder';
+      const isDemo = demo && key && key !== 'folder';
       const file = files.find(f => f.dataset.file === key);
       // Give each wiki exercise a temporary frame. Keep both the garden and
       // the reader's current article intact, including filters and scroll.
@@ -84,9 +91,13 @@ export function mountDesktopWindows(root: HTMLElement) {
       frame.dataset.show = isDemo ? 'demo' : key;
       folder.hidden = key !== 'folder';
       back.hidden = !folder.hidden || !folder.childElementCount;
-      const destination = practice ? 'wiki' : 'folder';
-      back.title = 'Back to ' + destination;
-      back.setAttribute('aria-label', 'Back to ' + frame.getAttribute('aria-label') + ' ' + destination);
+      if (actions) actions.hidden = back.hidden;
+      if (loading) loading.hidden = true;
+      if (!demo) {
+        const destination = practice ? 'wiki' : 'folder';
+        back.title = 'Back to ' + destination;
+        back.setAttribute('aria-label', 'Back to ' + frame.getAttribute('aria-label') + ' ' + destination);
+      }
       title.textContent = practice ? (practice === 'cozy' ? 'Cozy demo' : 'Living Garden demo') :
         key === 'play' ? 'Game' : file?.querySelector('strong')?.textContent ?? 'Game folder';
       if (demo) title.textContent = isDemo ? 'Demo' : frame.hasAttribute('data-example') ? 'Interactive example' : 'Project folder';
@@ -96,6 +107,10 @@ export function mountDesktopWindows(root: HTMLElement) {
       }
       if (file || isDemo) {
         const media = loaded.get(key) ?? load(file?.dataset.url ?? key, key, practice);
+        if (loading && demo && media.hasAttribute('data-loading')) {
+          loading.textContent = 'Opening ' + demoName(demo) + '…';
+          loading.hidden = false;
+        }
         signal(media, true);
         if (media instanceof HTMLVideoElement) void media.play().catch(() => { /* Native controls remain available. */ });
         (media instanceof HTMLImageElement ? back : media).focus({ preventScroll: true });
@@ -156,7 +171,7 @@ export function mountDesktopWindows(root: HTMLElement) {
     }
 
     const goBack = () => back.hidden ? minimize() : show(frame.dataset.show === 'practice' ? 'wiki' : 'folder');
-    const api = { open, minimize, center, expand, show, goBack, loaded, frame };
+    const api = { open, minimize, center, expand, show, goBack, loaded, frame, current: () => currentKey };
     task.addEventListener('click', () => frame.hidden ? open() : minimize());
     get('.game-min').addEventListener('click', () => minimize());
     get('.game-close').addEventListener('click', close);
@@ -176,7 +191,7 @@ export function mountDesktopWindows(root: HTMLElement) {
 
   root.addEventListener('click', event => {
     if (event.defaultPrevented || event.button) return;
-    const source = (event.target as Element).closest<HTMLElement>('[data-open-game],a[href],summary[data-demo-link]');
+    const source = (event.target as Element).closest<HTMLElement>('[data-open-game],a[href]');
     if (!source || source.hasAttribute('download')) return;
     const demo = demoTarget(source);
     if (demo) {
@@ -224,14 +239,18 @@ export function mountDesktopWindows(root: HTMLElement) {
       if (active.frame.dataset.show !== 'folder') active.goBack();
       else active.minimize();
     },
-    currentDemo: () => active?.frame.dataset.demo,
-    fromHash(hash: string) {
+    currentDemo: () => active?.frame.dataset.demo ? { slug: active.frame.dataset.demo, key: active.current() } : undefined,
+    fromHash(hash: string, savedKey?: string) {
       if (!hash.startsWith('project-')) return;
       const target = document.getElementById(hash);
       const source = target?.matches('[data-project-key]') ? root.querySelector<HTMLElement>('.directory [data-example="' + hash.slice(8) + '"]')
-        : target?.querySelector<HTMLElement>('summary[data-demo-link]');
+        : target?.querySelector<HTMLElement>('a[data-demo-link]');
       const demo = source && demoTarget(source);
-      if (demo) return openDemo(demo.slug, demo.url, source!);
+      if (demo) {
+        const saved = demoRoute(savedKey);
+        const url = savedKey === 'folder' ? 'folder' : saved?.slug === demo.slug ? saved.url : demo.url;
+        return openDemo(demo.slug, url, source!);
+      }
       const shortcut = target?.closest<HTMLElement>('[data-open-game]');
       games.get(hash.slice(8))?.open(shortcut ?? undefined, 'folder');
     },

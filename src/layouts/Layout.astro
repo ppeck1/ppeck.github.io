@@ -43,6 +43,12 @@ const keywordContent = keywords.length > 0 ? keywords.join(', ') : undefined;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <script is:inline>
+      // Prevent a flash of the chart on desktop entry. Fall back to the full
+      // document on load if the workstation module fails to initialize.
+      if (location.pathname === '/' && ['', '#desktop', '#startup'].includes(location.hash)) {
+        document.documentElement.classList.add('ws-loading');
+        window.addEventListener('load', () => document.documentElement.classList.remove('ws-loading'), { once: true });
+      }
       try {
         const pref = localStorage.getItem('emr-theme');
         document.documentElement.dataset.theme = pref === 'dark' || pref === 'light'

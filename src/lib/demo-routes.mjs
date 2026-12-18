@@ -19,6 +19,22 @@ export function demoName(slug) {
   return names.get(slug);
 }
 
+// Only directory launches jump to a particular activity. Notes and cases
+// can still link to any other lesson, or to the app's own home page.
+export function directoryDemo(href) {
+  const route = demoRoute(href);
+  if (!route) return;
+  const url = new URL(route.url, 'https://ppeck.me');
+  if (url.hash || route.remote) return route.url;
+  switch (route.slug) {
+    case 'smartphrase-builder': url.searchParams.set('example', 'follow-up'); break;
+    case 'preflight-review': url.hash = 'emr'; break;
+    case 'mathematical-expression-atlas': url.hash = 'card/population-sample'; break;
+    case 'productivity-methods-atlas': url.hash = 'playground-value-stream-lean'; break;
+  }
+  return url.pathname + url.search + url.hash;
+}
+
 export function demoRoute(href) {
   if (!href || !/^(?:\/(?!\/)|https:\/\/)/.test(href)) return null;
   const url = new URL(href, 'https://ppeck.me');

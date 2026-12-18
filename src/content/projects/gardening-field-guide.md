@@ -1,6 +1,6 @@
 ---
 title: "Practical Gardening Guide"
-description: "A self-contained, fully offline HTML reference for practical gardening — 200+ glossary terms, 25 crop guides, integrated pest management framework, and 7 garden laws."
+description: "Look up a crop, check how to care for it and read unfamiliar terms in place. The guide includes 25 crops and more than 200 gardening terms."
 date: 2026-06-16
 tags: ["gardening", "plants", "reference", "guide", "responsive-design", "typography", "offline-capable"]
 status: active
@@ -14,11 +14,9 @@ portfolioGroup: creative
 sourceVisibility: none
 ---
 
-## What it is
+I worked on a farm and helped install food forests. When I’m looking up a crop, I want to be able to check a term and get straight back to the plant.
 
-A structured, self-contained HTML reference guide for practical gardeners. Works fully offline — no server, no API calls, no framework runtime. Open it once in any browser and it's ready to use.
-
-The guide covers 25 crop species, integrated pest management (IPM), soil principles, watering strategies, and a searchable glossary of 200+ gardening terms with hover-activated definitions.
+Open a crop guide and hover over a highlighted term to read its definition without leaving the page. You can also search the glossary directly. The guide works offline once loaded.
 
 ## Sections
 

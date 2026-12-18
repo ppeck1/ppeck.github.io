@@ -1,21 +1,6 @@
 // Public, fictional workspaces. No Atlas connection or live project records.
 export const workspaces = [
   {
-    name: 'Windows release',
-    goal: 'Give the pilot team a Windows build that preserves their settings.',
-    check: 'Test the installer upgrade',
-    question: 'Did the upgrade preserve the pilot team’s settings?',
-    failure: 'The upgrade erased saved settings.',
-    repair: 'Fix settings migration',
-    source: 'Pilot feedback',
-    evidence: 'Two testers asked how to get back to the previous version if the upgrade fails.',
-    proposal: 'Require a rollback test?',
-    scope: 'Verify that testers can return to the old version.',
-    extra: 'Test rollback to the old build',
-    deliver: 'Package the pilot build',
-    outcome: 'Build packaged for the pilot team.',
-  },
-  {
     name: 'Nurse onboarding',
     goal: 'Prepare a charting workshop that every new hire can attend.',
     check: 'Check training logins',
@@ -29,6 +14,21 @@ export const workspaces = [
     extra: 'Book a night instructor',
     deliver: 'Finalize the workshop schedule',
     outcome: 'Schedule ready for new hires.',
+  },
+  {
+    name: 'Windows release',
+    goal: 'Give the pilot team a Windows build that preserves their settings.',
+    check: 'Test the installer upgrade',
+    question: 'Did the upgrade preserve the pilot team’s settings?',
+    failure: 'The upgrade erased saved settings.',
+    repair: 'Fix settings migration',
+    source: 'Pilot feedback',
+    evidence: 'Two testers asked how to get back to the previous version if the upgrade fails.',
+    proposal: 'Require a rollback test?',
+    scope: 'Verify that testers can return to the old version.',
+    extra: 'Test rollback to the old build',
+    deliver: 'Package the pilot build',
+    outcome: 'Build packaged for the pilot team.',
   },
 ];
 

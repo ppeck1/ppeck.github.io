@@ -11,7 +11,9 @@ sourceVisibility: public
 
 `src/components/worklist/examples.ts` assigns each interactive example to Clinical informatics, Workflow tools or Learning design. The directory and in-example project picker share these groups and include only published projects. Older links with `?audience=learning#projects` still open Math Atlas. An explicit project link takes precedence.
 
-The [game registry](game-folders.md) adds individually playable games. Remaining published records use the research, tools and creative groups from `portfolioGroup`, with additional cases from the previous `selected` group filed under More case studies. Folders and List show the same searchable records once each, including games. The previous `#group-archive` link opens List.
+Projects features three browser demos, two interactive examples of Windows software and the hospital break coverage case. Search includes every published project. The All projects view at `#group-archive` also includes the bed flow research proposal under Hospital operations and the four [games](game-folders.md) at the end. Each game keeps its own desktop shortcut. Update `src/lib/project-directory.ts` for short labels, archive groups and case formats. New published cases without a group appear under Other projects.
+
+The directory opens a working example or app in one click. The nearby Full case link bypasses the app. Set the initial activity in `directoryDemo` in `src/lib/demo-routes.mjs`. Preserve lesson-specific links in notes and case studies. The two clinical shortcuts on My chart start with their guided examples.
 
 `sourceVisibility` is `public`, `private`, or `none`; omission defaults to `none`. Only an explicit `public` declaration produces a source link or GitHub social image. Private-source case studies can use reviewed portfolio images without linking the repository. This setting also controls source links in the individual case header and its `SoftwareSourceCode` metadata.
 
@@ -36,8 +38,8 @@ npm ci
 npm run check
 ```
 
-The check runs publication and optional-intro regression tests, builds the site, and scans generated HTML for private source URLs and unresolved citations. It checks all five example links, archive destinations, résumé assets, shared desktop and the private-source Focal Loom case. Set `PORTFOLIO_OFFLINE=1` to skip optional GitHub metadata.
+The check runs publication and startup regression tests, builds the site, and scans generated HTML for private source URLs and unresolved citations. It checks all five example links, archive destinations, résumé assets, shared desktop and the private-source Focal Loom case. Set `PORTFOLIO_OFFLINE=1` to skip optional GitHub metadata.
 
 Pull requests run the same check with read-only repository permissions. Pages artifacts and deployment are limited to main-branch runs. The existing weekly rebuild refreshes optional repository metadata.
 
-The homepage opens directly to the portfolio. The E-MyR menu's Play startup sequence action starts the optional animation.
+Check the first visit at /#startup and the desktop at /#desktop. Turning on the PC or skipping the intro saves a browser preference. Returning visitors go straight to the desktop. Verify that /#documents, /#projects, case studies and notes bypass startup, and that both day and night colors work for each background.

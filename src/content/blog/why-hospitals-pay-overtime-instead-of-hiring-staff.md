@@ -1,150 +1,35 @@
 ---
-title: "Why Hospitals Pay Overtime Instead of Hiring Staff"
-description: "A systems-level look at why overtime persists—and what it reveals about capacity, measurement, and hidden structural failure."
+title: "When overtime masks a staffing gap"
+description: "Two shifts can both finish fully staffed. What would the schedule have looked like before anyone agreed to stay late?"
 date: 2026-04-17
 tags: ["healthcare", "systems", "informatics", "constraints", "CANON", "operations"]
 draft: false
 ---
 
-Hospitals don’t rely on overtime because they’re inefficient.  
-They rely on it because the system makes it the easiest option.
+I’d like to see two versions of a staffing report. One would show who covered the shift. The other would show the schedule just before the first person agreed to stay late.
 
-The pattern is familiar to anyone who has worked inside a health system through a few budget cycles.
+Both answer useful questions. Did we fill the shift? How much extra work did that take?
 
-Funding increases. Leadership announces investments in staffing and capacity. Six months later, the nurses are still exhausted, the gaps are still covered by overtime, and the dashboards still show acceptable numbers.
+## Two Friday nights
 
-Nobody is lying. That’s the strange part.
+**A fictional example.** A unit schedules six nurses for Friday night. One calls out, and a nurse from the previous shift agrees to stay for four hours until a replacement arrives. The final report shows six nurses throughout the night.
 
-## The Standard Explanation Isn’t Wrong — It’s Incomplete
+The following Friday the unit has only five nurses on the schedule for the first four hours. Someone stays late again. The final report looks the same. Even the overtime totals match.
 
-The usual account goes: hiring is slow, benefits add cost, contracts are complex, and overtime is a flexible lever.
+On the first Friday, the gap opened after the schedule went out. On the second, it was there when the schedule was posted. I’d want to know which of those Fridays I was seeing before I decided what to investigate.
 
-All true.
+## What I’d check
 
-But this explanation treats the symptom as the whole system. It doesn’t explain why the pattern persists even when administrators know better, even when staff push back, even when the cost math eventually becomes undeniable.
+I’d compare the posted schedule, changes made after posting and hours actually worked for several weeks of similar shifts. I’d look for three details.
 
-Something deeper is operating.
+- **Timing.** Was the shift short when the schedule went out, or did the need change later?
+- **Recurrence.** Do the same hours keep coming up on the same days?
+- **Coverage.** Who filled those hours, and how often did the same people agree to stay?
 
-A useful way to see it is to treat the organization as a constrained system — one with capacity limits, flow, and mismatch under load.
+If the gap keeps appearing on the original schedule, I’d ask whether the roster fits the hours the unit needs. If it opens after posting, I’d look at callouts and changes in demand. If the records don’t distinguish those situations, that’s the first thing I’d want to change in the report.
 
-## What the System Is Actually Doing
+One week of overtime can’t settle a hiring decision. The question I keep coming back to is which hours would still be uncovered next Friday if everyone went home on time.
 
-If you strip it down, the pattern becomes predictable.
-
-At a minimum, you can read the system through three variables:
-
-- **Ω_V (capacity)** — structural headroom, sustainable load  
-- **T (throughput)** — work moving through the system  
-- **Γ (mismatch)** — misalignment between load and capacity  
-
-When funding increases, something specific happens:
-
-Throughput goes up.
-
-More patients. More cases. More expectations. More flow.
-
-But capacity doesn’t move at the same speed. Hiring lags. Onboarding takes time. The structure remains largely fixed in the short term.
-
-That creates mismatch.
-
-And mismatch produces dissipation:
-
-Φ = T · Γ
-
-When more work is pushed through the same structure, the system has to absorb that strain somewhere.
-
-As that strain becomes visible, regulatory pressure rises:
-- more documentation  
-- more compliance  
-- more oversight  
-
-Not as punishment, but as stabilization.
-
-From the staff perspective:
-more work, more paperwork, no more people.
-
-Overtime becomes the release valve.
-
-## What Overtime Is Doing Underneath
-
-Short term, it works.
-
-Coverage gaps close. Targets are met. The dashboards hold.
-
-But underneath, three structural changes are accumulating:
-
-### 01 — Capacity Degrades (Ω_V ↓)
-
-Sustained overload erodes the system itself.
-
-Burnout, attrition, and reduced cognitive reserve narrow the range the system can safely operate within. The structure becomes smaller, even if headcount hasn’t changed yet.
-
-### 02 — Flexibility Shrinks
-
-The system loses optionality.
-
-Fewer experienced staff. Fewer viable configurations. Fewer ways to respond when conditions shift.
-
-What was once adaptable becomes brittle.
-
-### 03 — History Hardens
-
-Patterns like defaulting to overtime become embedded—and harder to reverse.
-
-The path narrows.
-
-Over time, the system doesn’t just get smaller—it loses options and becomes harder to change.
-
-This is not about intent. It’s about dynamics.
-
-Overtime improves the visible metric while degrading the underlying state.
-
-A locally rational decision producing a globally unstable trajectory.
-
-## Why Nobody Sees It Coming
-
-Even well-instrumented systems miss this.
-
-You can track:
-- staffing ratios  
-- length of stay  
-- satisfaction scores  
-- throughput dashboards  
-
-…and still not see the system.
-
-Because you are not measuring the system.
-You are measuring a projection of the underlying system state:  
-Y = P_K(X̃)
-
-That projection compresses reality. It introduces loss.
-
-Structure that exists in the real system does not survive into the measurement layer.
-
-What falls out is exactly what matters most:
-
-- Capacity degradation doesn’t appear until failure  
-- Burnout doesn’t register until attrition  
-- Rigidity doesn’t show up until flexibility is required  
-
-By the time the metrics move, the system has already changed.
-
-The dashboard looked fine. That’s not a defense. It’s the mechanism.
-
-## What the Signal Is Actually Saying
-
-Overtime isn’t a staffing strategy.  
-It’s a signal that the system is operating beyond its true capacity—  
-using measurements that cannot see the cost.
-
-The dashboard is a projection.  
-The organization is the system.  
-
-If decisions are built on the projection, optimization will happen there—  
-and the underlying system will drift in ways the metrics cannot predict.
----
-
-CANON is a constraint-based system model for analyzing capacity, flow, and failure dynamics in complex systems.
-Technical reference: https://github.com/ppeck1/canon-system
+I explore a related measurement question in [the hospital bed flow model](/projects/canon-hospital-los-application-project/). It’s a proposal for testing how well the numbers describe the work on a unit.
 
 *Paul Tobin Peck*

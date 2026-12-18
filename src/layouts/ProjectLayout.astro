@@ -4,6 +4,7 @@ import Layout from './Layout.astro';
 import PreflightCase from '../components/PreflightCase.astro';
 import { demoRoute } from '../lib/demo-routes.mjs';
 import { publishedGames } from '../lib/games';
+import { caseFormats } from '../lib/project-directory';
 
 interface Props {
   title: string;
@@ -25,12 +26,17 @@ interface Props {
 const { title, description, date, projectSlug, tags = [], github, demo, demoLabel, trial, image, imageAlt, links = [], status = 'active' } = Astro.props;
 const browserDemo = demoRoute(demo);
 const game = (await publishedGames()).find(item => item.slug === projectSlug);
+const format = caseFormats[projectSlug] ?? (game ? 'Playable game' : browserDemo ? 'Browser demo' : status === 'archived' ? 'Archived' : 'Case study');
+const exerciseLabel: Record<string, string> = {
+  'smartphrase-builder': 'Try the two-chart exercise',
+  'mathematical-expression-atlas': 'Compare two averages',
+};
 
 function formatDate(d: Date) {
   return new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
     month: 'long',
-    day: 'numeric',
+    day: projectSlug === 'pyportal-titano-weather-clock_project' ? undefined : 'numeric',
     timeZone: 'UTC',
   }).format(d);
 }
@@ -89,11 +95,11 @@ if (programmingLanguage.length === 1) {
 
   <div class="project-container">
     <nav class="back-nav" aria-label="Project navigation">
-      <a href={`/#project-${projectSlug}`} class="back-link">
+      <a href="/#projects" class="back-link">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
-        <span>Back to Chart</span>
+        <span>Back to projects</span>
       </a>
     </nav>
 
@@ -106,9 +112,10 @@ if (programmingLanguage.length === 1) {
       <header class="project-header">
         <h1>{title}</h1>
         <div class="project-meta">
-          <time datetime={date.toISOString()}>{formatDate(date)}</time>
-          <span class={`status status-${status}`}>{status}</span>
+          <time datetime={date.toISOString()}>Case date · {formatDate(date)}</time>
+          <span class={`status status-${status}`}>{format}</span>
         </div>
+        {projectSlug === 'smartphrase-builder' && <p class="case-lead">{description}</p>}
         {game && (
           <div class="game-actions">
             <button class="ws-btn primary" data-open-game={game.slug} data-open-file="play">Play {game.name}</button>
@@ -119,14 +126,14 @@ if (programmingLanguage.length === 1) {
         )}
         {(github || links.length > 0) && (
           <p class="project-links">
-            {github && <a href={github} target="_blank" rel="noopener">GitHub -&gt;</a>}
+            {github && <a href={github} target="_blank" rel="noopener">GitHub ↗</a>}
             {links.map((link) => (
               <a href={link.url} target={demoRoute(link.url) ? undefined : '_blank'} rel="noopener">{link.label} →</a>
             ))}
           </p>
         )}
         {Astro.props.hasExample && (
-          <a class="demo-cta" href={`/#project-${projectSlug}`} data-example={projectSlug}>Try the interactive example</a>
+          <a class="demo-cta" href={`/#project-${projectSlug}`} data-example={projectSlug}>{exerciseLabel[projectSlug] ?? 'Try the interactive example'}</a>
         )}
         {trial && <a href={trial.url} class="demo-cta" data-project-trial>{trial.label}</a>}
         {projectSlug === 'ppeck-me-v2' ? <a href="/#summary" class="demo-cta">View chart</a> : demo && (
@@ -139,13 +146,6 @@ if (programmingLanguage.length === 1) {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
             </svg>}
           </a>
-        )}
-        {tags.length > 0 && (
-          <div class="tags">
-            {tags.map((tag) => (
-              <span class="tag">{tag}</span>
-            ))}
-          </div>
         )}
       </header>
 
@@ -228,6 +228,9 @@ if (programmingLanguage.length === 1) {
     color: var(--text-secondary);
     font-size: 0.95rem;
   }
+  .case-lead { font-size: 1.06rem; line-height: 1.55; margin: 0 0 .9rem; }
+  .demo-cta + .demo-cta { margin-top: .65rem; background: transparent; color: var(--color-teal); border-color: var(--border-color); }
+  .demo-cta + .demo-cta:hover { background: var(--ws-hover); }
 
   .status {
     padding: 0.2rem 0.6rem;
@@ -300,21 +303,6 @@ if (programmingLanguage.length === 1) {
     height: 1.1rem;
     flex-shrink: 0;
     margin-left: auto;
-  }
-
-  .tags {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .tag {
-    padding: 0.25rem 0.75rem;
-    background: var(--bg-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
   }
 
   .project-hero {

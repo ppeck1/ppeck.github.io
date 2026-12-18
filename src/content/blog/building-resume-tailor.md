@@ -1,23 +1,23 @@
 ---
 title: "I Built Resume Tailor to Help With My Own Job Search"
-description: "Job searching can feel like a numbers game. Here’s how I tailor a résumé using my real experience, with the job listing and résumé example side by side."
+description: "A clinical documentation posting gave me a reason to lead with my Epic work. One certification question still needed an answer."
 date: 2026-12-14
-tags: ["job-search", "resume", "ats", "local-first"]
+tags: ["job-search", "resume", "local-first"]
 image: "/assets/project-shots/resume-tailor/keyword-bank.png"
 imageAlt: "A fictional Excel requirement appears beside the career bullet linked to it in Resume Tailor."
 ---
 
 I’d read a job posting and think, *I qualify for this.* Then I’d sit down to apply and wonder which parts of my experience to highlight and which of my GitHub projects were actually worth including.
 
-I was tired of getting auto-rejected for jobs I qualified for. I was also tired of doing the same work by hand for every application or burning through AI tokens explaining my experience all over again.
+I wanted to use the same work history each time without explaining my experience all over again. I also wanted to keep track of the questions I couldn’t answer yet.
 
-So I built **Resume Tailor** to help me connect the dots between what a job asks for and work I’ve already done, and get some of that time back.
+That’s why I built **Resume Tailor**. I can put a line from the posting next to a bullet from my own résumé and decide whether I’d be comfortable explaining that match in an interview.
 
 ## How it works
 
 1. **Add your work history once.** Type it in or download the [career history template](https://github.com/ppeck1/resume-tailor-community/blob/main/src/resume_tailor/web/history-template.json) in the app. Fill it in with your own jobs, accomplishments, education, licenses, and projects, then import the file.
 2. **Paste a job listing.** The app pulls out keywords and requirements. Pick the parts of your experience that actually match, and see where you still have gaps.
-3. **Make your résumé.** Review the preview, then download a clean PDF or Word file. Start your next application with the same work history.
+3. **Make your résumé.** Approve the exact draft, then download a PDF with an optional Word copy. Start your next application with the same work history.
 
 ## What’s saved
 
@@ -33,4 +33,6 @@ Here’s the working résumé I put together for that listing, with my phone num
 
 ## Try it
 
-The [Windows .exe](https://github.com/ppeck1/resume-tailor-community/releases/latest/download/ResumeTailor.exe) is on GitHub. Open it and choose **Try the practice application** if you want to see how it works before entering your own information. [See the project and release details](/projects/resume-tailor/).
+The [portfolio exercise](/#project-resume-tailor) uses a fictional posting and exports the selected bullets as a text file. The [latest Windows release](https://github.com/ppeck1/resume-tailor-community/releases/latest) produces PDF and Word résumés. Choose **Try the practice application** in the Windows app to explore it with fictional details.
+
+[See the project and the version I tested](/projects/resume-tailor/).

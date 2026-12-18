@@ -3,10 +3,10 @@ import { profile } from '../../lib/profile';
 import { getEntry } from 'astro:content';
 
 const workflows = [
-  { slug: 'preflight-review', title: 'Review Leo’s handoff', subtitle: 'Preflight · Fictional spaceflight review',
-    icon: 'M2 14l7-4V5q0-3 2-3t2 3v5l8 4v2l-8-1v4l3 2v1l-5-1-5 1v-1l3-2v-4l-7 1z' },
-  { slug: 'smartphrase-builder', title: 'Check a reusable note', subtitle: 'SmartPhrase Builder · Offline draft',
+  { slug: 'smartphrase-builder', title: 'Catch the wrong follow-up interval', subtitle: 'SmartPhrase Builder · Two fictional charts',
     icon: 'M6 4H4v18h16v-7M8 4V2h8v4H8zM8 17l1-4L19 3l3 3-10 10z' },
+  { slug: 'preflight-review', title: 'See why Leo’s review reopened', subtitle: 'Preflight · A fictional flight handoff',
+    icon: 'M2 14l7-4V5q0-3 2-3t2 3v5l8 4v2l-8-1v4l3 2v1l-5-1-5 1v-1l3-2v-4l-7 1z' },
 ];
 const shortcuts = await Promise.all(workflows.map(async item => {
   const entry = await getEntry('projects', item.slug);
@@ -23,9 +23,9 @@ const shortcuts = await Promise.all(workflows.map(async item => {
       <p class="place">{profile.city}</p>
     </div>
   </header>
-  <p class="lead">I’m a telephone triage nurse. I built Epic templates and setup guides for a team of 30+ clinicians. I also build tools that show the next person what changed and what still needs a decision.</p>
+  <p class="lead">As a telephone triage nurse, I write for the clinician who will open the chart after me. I created Epic templates and setup guides for a team of 30+ clinicians. My goal is to make it easy to see what changed, what’s still open and who follows up.</p>
   <div class="shortcuts">
-    <a class="ws-btn primary" href="#projects">Projects <span aria-hidden="true">→</span></a>
+    <a class="ws-btn primary" href="#projects">Selected projects <span aria-hidden="true">→</span></a>
     <a class="ws-btn" href="#documents">View résumé</a>
     <a class="ws-btn" href="#contact">Contact</a>
   </div>

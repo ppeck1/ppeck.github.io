@@ -4,9 +4,11 @@ import { examples } from '../worklist/examples';
 
 const published = new Set((await getCollection('projects', ({ data }) => !data.draft)).map(({ slug }) => slug));
 const related = examples.filter(example => published.has(example.slug));
+const pinned = ['the-smartphrase-lesson-many-nurses-never-get', 'can-leo-fly-on-saturday'];
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .map(({ data, slug }) => ({ data, slug, project: related.find(example => example.note === slug) }));
+  .map(({ data, slug }) => ({ data, slug, pin: pinned.indexOf(slug), project: related.find(example => example.note === slug) }))
+  .sort((a, b) => (a.pin < 0 ? pinned.length : a.pin) - (b.pin < 0 ? pinned.length : b.pin)
+    || b.data.date.valueOf() - a.data.date.valueOf());
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
 });
@@ -30,16 +32,16 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
     <button type="button" class="ws-btn" hidden>Clear</button>
   </div>
   <div id="field-notes">
-    {posts.map(({ data, slug, project }, index) => (
+    {posts.map(({ data, slug, project, pin }, index) => (
       <details name="field-note" open={index === 0} data-topics={[project?.name, ...(data.tags ?? [])].join(' ')}>
         <summary>
-          <time datetime={data.date.toISOString()}>{dateFormat.format(data.date)}</time>
+          <time datetime={data.date.toISOString()}>{pin >= 0 && <b>Pinned</b>}{dateFormat.format(data.date)}</time>
           <span>{data.title}</span>
         </summary>
         <p>{data.description}</p>
         <div class="links">
           <a href={'/blog/' + slug} aria-label={'Read note — ' + data.title}>Read note →</a>
-          {project && <a href={'#project-' + project.slug}>Try {project.name} →</a>}
+          {project && <a href={'#project-' + project.slug} data-example={project.slug}>Try {project.name} →</a>}
         </div>
       </details>
     ))}
@@ -102,6 +104,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
     font: 0.8rem/1.5 var(--ws-mono);
   }
   .rss { margin-left: auto; }
+  time b { display: block; font-size: .76rem; color: var(--ws-accent); }
   .search { margin-bottom: 0.55rem; }
   input {
     min-width: 0;
@@ -156,6 +159,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
   [data-empty-notes] { padding: 1rem 0; color: var(--ws-muted); }
 
   @container (max-width: 580px) {
+    time b { display: inline; margin-right: 1em; }
     summary { grid-template-columns: 0.5rem 1fr; row-gap: 0.15rem; }
     summary span { grid-column: 2; }
     input { font-size: 1rem; }

@@ -53,7 +53,7 @@ for (const file of files) {
 }
 await assert.rejects(access('dist/projects/coheron/index.html'), 'Draft Coheron case must not be generated');
 assert.equal(linkedDemos.size, 10, 'Check the published browser demo inventory');
-for (const slug of ['resume-tailor','project-atlas']) {
+for (const slug of ['resume-tailor','project-atlas','smartphrase-builder','mathematical-expression-atlas']) {
   const page = await readFile('dist/projects/' + slug + '/index.html', 'utf8');
   assert.ok(page.includes('data-example="' + slug + '"') && page.includes('data-project-key="' + slug + '"'));
 }
@@ -64,13 +64,22 @@ assert.ok(!home.includes('github.com/ppeck1/hearth-media-center'));
 const directory = home.split('id="project-directory"')[1]?.split('id="group-selected"')[0] ?? '';
 const selected = home.split('id="group-selected"')[1]?.split('</section>')[0] ?? '';
 assert.ok(directory.includes('aria-label="Project folders"') && directory.includes('aria-label="Search projects"'));
-assert.ok(directory.includes('href="#group-archive"'), 'Keep the worklist available as List');
+assert.ok(directory.includes('href="#group-archive"') && directory.includes('All ' + caseLinks(home).length + ' projects'), 'Keep all projects available');
+assert.ok(home.includes('data-record-decision') && !selected.includes('data-file'), 'Recording a decision must never open a media file');
+for (const [button] of home.matchAll(/<button\b[^>]*\bdata-file\b[^>]*>/g)) {
+  assert.ok(/\bdata-url="\/games\/[^"]+"/.test(button), 'A media button needs a game asset');
+}
+const notes = home.split('id="field-notes"')[1] ?? '';
+assert.deepEqual([...notes.matchAll(/href="\/blog\/([^/"]+)"/g)].slice(0, 2).map(match => match[1]),
+  ['the-smartphrase-lesson-many-nurses-never-get', 'can-leo-fly-on-saturday'], 'Lead with the clinical notes');
+assert.ok(home.includes('Lead Clinical Architect for a healthcare reconciliation prototype'));
+assert.ok(home.indexOf('Telephone Triage RN') < home.indexOf('Lead Clinical Architect'), 'Lead with the active nursing role');
 function caseLinks(section) {
   return [...new Set([...section.matchAll(/href="\/projects\/([^/"]+)\/"/g)].map((match) => match[1]))];
 }
 assert.deepEqual(
   caseLinks(selected),
-  ['preflight-review', 'smartphrase-builder', 'project-atlas', 'resume-tailor', 'mathematical-expression-atlas'],
+  ['smartphrase-builder', 'preflight-review', 'project-atlas', 'resume-tailor', 'mathematical-expression-atlas'],
   'The five interactive examples should match the public résumé in order'
 );
 const archive = directory.split('id="group-archive"')[1] ?? '';
@@ -107,10 +116,12 @@ for (const entry of wikiFiles.filter(e => e.isFile())) {
 }
 const pigeonCase = await readFile('dist/projects/pigeon-eviction/index.html','utf8');
 assert.ok(pigeonCase.includes('/pigeon-eviction/privacy/') && !pigeonCase.includes('project-shots/pigeon-eviction/trailer'));
-assert.ok(!caseLinks(archive).includes('pigeon-eviction'), 'Keep a single Pigeon Eviction project');
-for (const slug of ['hospital-break-coverage', 'bag_of_holding']) {
-  assert.ok(caseLinks(archive).includes(slug), `Keep ${slug} in the project archive`);
-}
+assert.ok(caseLinks(archive).includes('bag_of_holding'), 'Keep the evidence workbench in the archive');
+const featured = [...directory.matchAll(/<a\b[^>]*\bdata-featured\b[^>]*>/g)].map(([a]) => a.match(/href="([^"]+)"/)[1]);
+assert.deepEqual(featured, ['#project-smartphrase-builder', '#project-preflight-review',
+  '/projects/hospital-break-coverage/', '#project-project-atlas', '#project-resume-tailor', '#project-mathematical-expression-atlas']);
+assert.ok(directory.includes('/projects/canon-hospital-los-application-project/'), 'Keep the hospital proposal available');
+assert.ok(archive.indexOf('id="group-games"') > archive.indexOf('id="group-tools"'));
 for (const link of caseLinks(home)) {
   await access(`dist/projects/${link}/index.html`);
   assert.equal(home.split(`id="project-${link}"`).length - 1, 1, `One destination for ${link}`);
@@ -125,18 +136,33 @@ for (const page of [1, 2]) {
 assert.equal(home.split('id="project-preflight-review"').length - 1, 1, 'Preflight should appear in just one project group');
 assert.ok(selected.includes('href="/demo/preflight-review/#leo"'), 'Selected Work should open the bundled handoff directly');
 const folders = [
-  ['clinical', 'Clinical informatics', ['preflight-review', 'smartphrase-builder']],
+  ['clinical', 'Clinical informatics', ['smartphrase-builder', 'preflight-review']],
   ['workflow', 'Workflow tools', ['project-atlas', 'resume-tailor']],
   ['learning', 'Learning design', ['mathematical-expression-atlas']],
 ];
 for (const [key, title, slugs] of folders) {
-  const desktop = directory.split(`data-category="${key}"`)[1]?.split('</div>')[0] ?? '';
+  const desktop = directory.split(`data-category="${key}"`)[1]?.split(/data-category=|id="group-archive"/)[0] ?? '';
   const compact = selected.split(`<optgroup label="${title}"`)[1]?.split('</optgroup>')[0] ?? '';
   assert.ok(desktop.includes(title), `Missing worklist folder for ${title}`);
   assert.deepEqual([...desktop.matchAll(/href="#project-([^"]+)"/g)].map(m => m[1]), slugs, `Desktop · ${title}`);
   assert.deepEqual([...compact.matchAll(/value="project-([^"]+)"/g)].map(m => m[1]), slugs, `Mobile · ${title}`);
 }
 assert.ok(!selected.includes('data-project-audience'), 'The old ordering buttons must stay retired');
+const primaryLinks = [...directory.matchAll(/<a\b[^>]*\bdata-example="([^"]+)"[^>]*>/g)];
+assert.equal(primaryLinks.length, 5);
+const archivedDemos = [...archive.matchAll(/<a\b[^>]*\bdata-demo-link="([^"]+)"[^>]*>/g)];
+assert.equal(archivedDemos.length, 6, 'Keep all archive browser apps directly accessible');
+for (const [tag, url] of archivedDemos) {
+  const route = demoRoute(url.replaceAll('&amp;', '&'));
+  assert.ok(route && tag.includes('href="' + url + '"'), 'Check the archive demo link for ' + url);
+  assert.ok(archive.includes('href="/projects/' + route.slug + '/"'), 'Keep a separate case link for ' + route.slug);
+}
+for (const [tag, slug] of primaryLinks) {
+  const route = demoRoute(tag.match(/data-demo-link="([^"]+)"/)?.[1].replaceAll('&amp;', '&'));
+  if (['project-atlas', 'resume-tailor'].includes(slug)) assert.equal(route, null);
+  else assert.equal(route?.slug, slug, 'Launch the browser app directly for ' + slug);
+  assert.ok(directory.includes('href="/projects/' + slug + '/"'), 'Keep a separate case link for ' + slug);
+}
 assert.ok(selected.includes('href="https://ppeck.me/mathcards/#card/ratio-scale"'), 'Math Atlas trial must open the actual first lesson');
 assert.ok(selected.includes('Try a 30-second lesson.'));
 const math = await readFile('dist/projects/mathematical-expression-atlas/index.html', 'utf8');

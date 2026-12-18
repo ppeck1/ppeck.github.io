@@ -1,12 +1,14 @@
 # E-MyR v3.0 · Paul Peck, RN
 
-A clinical workstation portfolio built with Astro. The desktop holds Paul’s chart and playable game folders. Projects opens a searchable directory with a compact List view. Five projects include hands-on examples, and each project and article has its own URL.
+A clinical workstation portfolio built with Astro. The desktop holds Paul’s chart and four individual game folders. Projects opens with six selections. Search or choose All projects to see the full catalog. Five projects include hands-on examples, and each project and article has its own URL.
 
 ## Reopen the local preview
 
 From this repository, run `npm run dev -- --host 127.0.0.1 --port 4322` and open the local address Astro reports. The default preview for this branch is [127.0.0.1:4322](http://127.0.0.1:4322/). If another process is using the port, Astro prints the next available address. Starting or building locally does not publish anything.
 
-Drag a window by its title bar, double-click to maximize or restore, or use the taskbar to switch windows. The E-MyR menu includes the games, window centering, the résumé download and the optional startup sequence. The moon or sun changes the theme. On phones, open Projects or use the E-MyR menu to find games.
+The first time you open the homepage, select **Turn on PC** on the computer case. The E-MyR logo and a single EKG beat appear as the monitor fills the screen. **Skip to desktop** or Escape bypasses the animation and sound. Reduced motion takes you straight to the desktop on power-up. Later visits open the desktop with Hospital campus as the default background. Direct links still open their destinations. Append `#startup` to replay the opening or `#desktop` to bypass it.
+
+Drag a window by its title bar, double-click to maximize or restore, or use the taskbar to switch windows. The E-MyR menu includes the games, window centering, the résumé download and **Replay startup**. The taskbar picture button selects Hospital campus, Care pathways or Mountain lake. The moon or sun changes the theme.
 
 Game folders load their players on demand. Use the back arrow inside a game window to return to its files without unloading the game. Minimize to keep the window on the taskbar. Close releases the game and its media. See [game integration and review](docs/game-folders.md) for the four browser editions and their checks.
 

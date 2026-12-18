@@ -1,124 +1,57 @@
 ---
-title: "Hospital LOS / Bed Flow as a CANON Application"
-description: "A research application proposing how hospital flow signals could map into a constrained state model for retrospective evaluation."
+title: "Hospital Bed Flow — A Proposal to Study Delays"
+description: "Could a shift’s unfinished work reveal pressure on hospital beds before length of stay rises? An unvalidated research proposal."
 date: 2026-04-13
 tags: ["healthcare", "hospital-operations", "LOS", "bed-flow", "systems", "diagnostics", "clinical-informatics"]
 status: active
 github: "https://github.com/ppeck1/canon-system"
-image: "/assets/Images/projects/delta_c_chart.svg"
-imageAlt: "CANON chart showing latent deterioration before visible KPI failure."
 priority: 11
 portfolioGroup: research
 sourceVisibility: public
 ---
 
-> **Research prototype:** CANON has not been empirically validated as an early-warning or predictive model. The diagrams and numerical examples here are constructed illustrations. Hospital applications require calibrated mappings and independent retrospective evaluation before performance claims.
+Imagine two hospital units with the same patient count and average length of stay. One has beds ready for the next admissions. The other starts the shift with several discharges still blocked and patients waiting for beds. How early could a reviewer spot the difference?
 
+**Unvalidated research proposal.** I designed a way to test that question against historical hospital records. The examples and charts are illustrations. This model has no established predictive performance and is unsuitable for staffing or patient placement decisions.
 
-> **TL;DR:** This project applies the broader CANON framework to hospital length-of-stay and bed-flow dynamics. The point is not to build another dashboard. The point is to model whether the unit is still structurally viable before visible throughput failure fully shows up in reported metrics.
+## What I would look for at handoff
 
-## Problem
-Hospital operations are full of situations where the numbers can look tolerable while the floor reality is already degrading.
+In this example, the second unit is carrying work from the previous shift. A discharge recorded at noon might have appeared on a plan hours earlier. Counting completed discharges alone would lose the time spent waiting and the effort it took to resolve the delay.
 
-Examples:
-- census looks manageable, but the unit has no real maneuvering room
-- LOS remains near baseline, but hidden boarding and carryover load are accumulating
-- throughput appears stable, but the system is spending increasing effort just to remain stable
-- one more admission, delay, or blocked discharge pushes the shift into collapse
+I’d start with four questions.
 
-In plain terms: hospitals often discover strain late.
+| Question | Evidence to look for |
+| --- | --- |
+| How much room does the unit have? | Available beds and the number of people waiting for them. |
+| What is it taking to keep patients moving? | Repeated coordination or escalation around blocked discharges, where documented. |
+| What did the last shift leave open? | Boarding time and unresolved delays carried into handoff. |
+| How current is the picture? | The time between an event and its appearance in a report. |
 
-## Diagnosis
-Traditional operational views tend to collapse the system into visible outputs:
-- occupancy
-- LOS
-- boarding
-- discharge counts
-- throughput indicators
+## How I would test the idea
 
-Those matter, but they are projections.
+I’d reconstruct each shift using only information available at the time. If a discharge happened at noon, its final timestamp couldn’t appear in the 8 a.m. picture. I’d then compare the proposed signal with simpler measures such as occupancy, boarding time and average length of stay (LOS).
 
-They do not directly preserve:
-- accumulated prior-shift burden
-- shrinking slack relative to real demand
-- effort being spent to hold the line
-- observation lag and compression across handoffs, dashboards, and summaries
+I’d set aside a separate group of shifts for the final test. At the same rate of false alarms, would the model give a reviewer more warning before a delay? If tracking boarding time alone worked as well, the extra complexity would be hard to justify.
 
-That means two units can look similar on paper and still be in very different structural states.
+![Illustrative chart in which the proposed signal changes before the reported measure. The curves are constructed examples.](/assets/Images/projects/delta_c_chart.svg)
 
-## Treatment
-This project maps hospital signals into a latent-state representation rather than treating visible metrics as the state itself.
+## Where CANON fits
 
-In the repo’s hospital application layer, the most important practical variables are:
-- **ΩV** — viability margin / slack remaining before the unit loses maneuverability
-- **Π** — regulatory pressure / effort required to maintain feasibility
-- **H** — accumulated load carried in from earlier unresolved states
-- **L_P** — projection loss introduced by lag, batching, summarization, and handoff compression
+[CANON](/projects/canon-constraint-first-modeling-project/) supplies the general model. I proposed how a hospital’s bed availability, coordination effort, unfinished work and reporting delays might correspond to its variables. Those choices are assumptions. Historical data would be needed to test them, and some kinds of work may leave no usable record.
 
-A reduced retrospective execution form is then used to compute a latent stability signal:
+The [repository](https://github.com/ppeck1/canon-system) includes a minimal data schema, example cases and a plan for evaluating public hospital event logs.
+
+<details>
+<summary>Technical details and proposed calculation</summary>
+
+![Proposed mapping from hospital records to model variables and a combined signal](/assets/Images/projects/data_pipeline.svg)
+
+The proposed calculation starts with available capacity (ΩV) and subtracts weighted estimates of coordination effort (Π), accumulated work (H) and information lost or delayed in reporting (L_P).
 
 ```text
 Δc*(t) = 1.0·ΩV(t) − w2·Π(t) − w3·H(t) − w4·L_P(t)
 ```
 
-## Data-to-state mapping
-![Hospital data pipeline](/assets/Images/projects/data_pipeline.svg)
+The weights would need calibration on historical data before an independent evaluation.
 
-It shows the practical logic:
-- start with real operational data sources
-- map them into structured latent variables
-- compute a latent state signal
-- render diagnostic output from the latent state, not directly from raw KPI collapse
-
-That middle translation step is the point. The project is arguing that hospital data becomes more useful when interpreted as evolving state instead of read only as output.
-
-## Why LOS is a useful use case
-LOS and bed flow are good application targets because they expose a common systems problem:
-
-visible performance is often lagging the real condition of the unit.
-
-A unit can still be technically moving patients while already experiencing:
-- rising coordination overhead
-- blocked discharge pathways
-- depleted flex capacity
-- carryover burden from earlier shifts
-- growing informational compression between what happened and what leadership can see
-
-Whether the proposed state representation adds useful information beyond existing indicators is a question for evaluation.
-
-## Latent deterioration vs KPI-visible deterioration
-![Constructed illustration of latent divergence versus visible metrics](/assets/Images/projects/delta_c_chart.svg)
-
-**Hypothesis to test:** the proposed signal may identify operational deterioration earlier than selected KPI baselines. This illustration is not evidence that it does so in real hospital data.
-
-## What the repository currently includes for the hospital application
-The hospital-specific layer already includes:
-- input mapping from hospital signals to CANON variables
-- a minimal data schema
-- LOS constraint notes
-- example cases
-- a retrospective evaluation design using public hospital event logs
-- execution guidance for a no-leakage evaluation pipeline
-
-## What this project is not
-It is not:
-- a finished production bed management platform
-- a validated predictive model
-- a claim that one number can fully represent hospital reality
-
-It is a structured attempt to model hospital operations as a constrained system with latent state, rather than as a set of disconnected metrics.
-
-## Why this matters in healthcare specifically
-Healthcare is unusually vulnerable to projection problems because:
-- handoffs compress context
-- dashboards summarize what is easiest to count
-- throughput metrics are often managerial abstractions rather than direct substrate measurements
-- coordination burden is real but unevenly visible
-- failure often emerges as a systems property rather than an individual mistake
-
-## Relationship to the broader framework
-This post should stay explicit about inheritance:
-
-This is **one application** of CANON, not the totality of CANON.
-
-The broader framework is domain-general. Hospital LOS and bed flow are simply one place where the abstract model becomes concrete enough to inspect.
+</details>

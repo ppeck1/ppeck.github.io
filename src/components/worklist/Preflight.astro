@@ -25,7 +25,7 @@ const sources = [
     {['Cleared', 'Deferred', 'Not cleared'].map(choice => (
       <button type="button" class="ws-btn" data-choice>{choice}</button>
     ))}
-    <button type="button" class="ws-btn primary" data-file>Record decision</button>
+    <button type="button" class="ws-btn primary" data-record-decision>Record decision</button>
   </div>
   <p class="demo-hint" role="status" data-feedback></p>
   <div class="demo-controls tools">
@@ -62,7 +62,7 @@ const sources = [
     const choices = root.querySelectorAll<HTMLButtonElement>('[data-choice]');
     const result = root.querySelector<HTMLElement>('[data-result]')!;
     const feedback = root.querySelector<HTMLElement>('[data-feedback]')!;
-    const file = button('[data-file]');
+    const record = button('[data-record-decision]');
     const add = button('[data-add]');
     const toggle = button('[data-log]');
     const log = root.querySelector<HTMLOListElement>('#leo-history')!;
@@ -70,7 +70,7 @@ const sources = [
 
     sources.forEach((el, source) => el.addEventListener('click', () => update({ ...getState(), source })));
     choices.forEach(el => el.addEventListener('click', () => update({ ...getState(), draft: el.textContent! })));
-    file.addEventListener('click', () => {
+    record.addEventListener('click', () => {
       const s = getState();
       if (!s.draft || s.filed[s.stage] || conflict(s)) return;
       const decision = { outcome: s.draft, source: s.source };
@@ -103,8 +103,8 @@ const sources = [
         el.disabled = !!saved;
         el.setAttribute('aria-pressed', String(el.textContent === (saved?.outcome ?? s.draft)));
       });
-      file.textContent = saved ? 'Recorded' : 'Record decision';
-      file.disabled = !!saved || !s.draft || conflict(s);
+      record.textContent = saved ? 'Recorded' : 'Record decision';
+      record.disabled = !!saved || !s.draft || conflict(s);
       if (saved) {
         feedback.textContent = `Cited “${sources[saved.source].textContent}”. ${worked[s.stage]}`;
       } else if (conflict(s)) {
@@ -156,7 +156,7 @@ const sources = [
   li { padding-block: 4px; }
   li::marker { color: var(--ws-accent); font-family: var(--ws-mono); }
   @container demo (max-width: 450px) {
-    .decisions [data-file] { flex-basis: 100%; }
+    .decisions [data-record-decision] { flex-basis: 100%; }
     .decisions button { padding-inline: 6px; font-size: .85rem; }
     .sources button { flex: 1 1 42%; padding-inline: 4px; }
     dl { gap: 6px; }

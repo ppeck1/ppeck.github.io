@@ -15,10 +15,10 @@ export function positionable(frame: HTMLElement, isMax: () => boolean, toggleSiz
     frame.style.setProperty('--ws-y', y + 'px');
   }
   bar.addEventListener('dblclick', event => {
-    if (!(event.target as Element).closest('button')) toggleSize();
+    if (!(event.target as Element).closest('button,a')) toggleSize();
   });
   bar.addEventListener('pointerdown', event => {
-    if (event.button || !draggable.matches || isMax() || (event.target as Element).closest('button')) return;
+    if (event.button || !draggable.matches || isMax() || (event.target as Element).closest('button,a')) return;
     bar.setPointerCapture(event.pointerId);
     const dx = event.clientX - x, dy = event.clientY - y;
     const drag = (e: PointerEvent) => move(e.clientX - dx, e.clientY - dy);

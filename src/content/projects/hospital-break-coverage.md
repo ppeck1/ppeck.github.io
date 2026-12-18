@@ -1,6 +1,6 @@
 ---
-title: "Washington Hospital Labor Agreements — Document Review"
-description: "How I turned a mixed archive into a reading roadmap, clause index, and study guide, with a worked example and a retrospective on the evidence."
+title: "Hospital Break Coverage — Tracing a Staffing Question to a Contract Clause"
+description: "I used Washington hospital labor agreements to trace break coverage from a contract clause to the records a reviewer would need on a shift."
 date: 2026-12-01
 tags: ["clinical-informatics", "hospital-operations", "staffing", "workflow-analysis", "document-review"]
 status: completed
@@ -12,17 +12,19 @@ links:
     url: "/assets/project-docs/washington-hospital-labor-contracts-case-study.pdf"
 ---
 
-I started this January 2026 project with a practical question. If a nurse or reviewer wanted to trace a staffing or scheduling problem back to a labor agreement, which document would they open, which clause would they read, and what would they need to check on the unit?
+A nurse appears on the assignment sheet as break relief. Did anyone actually get a break?
+
+The assignment sheet tells me who was scheduled. I’d need the handoff and break records to find out who took over and whether a break was missed or interrupted. I built a clause index and checklist to help a reviewer connect a staffing question like this to the wording of a Washington hospital labor agreement and the evidence to check next.
 
 ## What I built
 
-I turned an initial nine-file packet into a print-friendly analysis, a reading roadmap, and a ten-area checklist. The checklist told a reader where to look for covered roles, staffing and scheduling rules, exceptions, and dispute procedures. The broader review produced a navigable HTML report with a clause index, a 64-page printable v2.1 report, and a separate study guide.
+I started in January 2026 with nine files and built a checklist covering ten areas, including covered roles, staffing, scheduling, exceptions and dispute procedures. The broader review produced an HTML report with a clause index, a 64-page printable report and a study guide.
 
-The archive contained **1,402 Markdown files**, including **105 metadata-only entries**. Those numbers describe the inventory. The saved records leave the number of distinct agreements reviewed unknown.
+The compiled report drew on an inventory of 1,402 Markdown files, including 105 entries with metadata alone. The number of distinct agreements reviewed remains unknown.
 
-## How the review helped
+## Three questions for each clause
 
-I grouped the Markdown extracts by hospital system and facility and compared agreement language alongside side agreements, guidance, and state law. The roadmap gave a reader a place to start. The clause index gave them a way to go back from a claim to the wording. Reading the provisions together brought out three questions for each issue.
+I grouped the extracts by hospital system and facility and compared the contract wording with side agreements, guidance and state law.
 
 1. **Who does the provision cover?** Start with the employer, bargaining unit, and agreement dates.
 2. **What does it ask someone to do?** Find the responsible party, the trigger, and any exceptions or escalation path.

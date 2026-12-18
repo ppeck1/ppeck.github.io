@@ -19,6 +19,15 @@ export interface Example {
 
 export const examples: Example[] = [
   {
+    slug: 'smartphrase-builder',
+    category: 'clinical',
+    name: 'SmartPhrase Builder',
+    note: 'the-smartphrase-lesson-many-nurses-never-get',
+    context: 'Sample draft',
+    heading: 'One draft, two follow-up intervals',
+    demo: SmartPhrase,
+  },
+  {
     slug: 'preflight-review',
     category: 'clinical',
     name: 'Preflight',
@@ -26,15 +35,6 @@ export const examples: Example[] = [
     context: 'Fictional case',
     heading: 'Can Leo fly on Saturday?',
     demo: Preflight,
-  },
-  {
-    slug: 'smartphrase-builder',
-    category: 'clinical',
-    name: 'SmartPhrase Builder',
-    note: 'the-smartphrase-lesson-many-nurses-never-get',
-    context: 'Sample draft',
-    heading: 'Build a reusable follow-up note',
-    demo: SmartPhrase,
   },
   {
     slug: 'project-atlas',
@@ -57,7 +57,7 @@ export const examples: Example[] = [
   {
     slug: 'mathematical-expression-atlas',
     category: 'learning',
-    name: 'Mathematical Expression Atlas',
+    name: 'Math Atlas',
     note: 'math-as-description',
     context: 'Visual lesson',
     heading: 'One crate, two averages',

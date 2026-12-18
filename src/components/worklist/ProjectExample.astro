@@ -1,7 +1,7 @@
 ---
 import { exampleCategories, type ProjectRow } from '../../lib/project-publication.mjs';
 import type { Example } from './examples';
-import { demoRoute } from '../../lib/demo-routes.mjs';
+import { directoryDemo } from '../../lib/demo-routes.mjs';
 
 interface Props {
   example: Example;
@@ -13,7 +13,7 @@ interface Props {
 const { example, project, noteTitle } = Astro.props;
 const { name, slug, context, heading, demo: Demo } = example;
 const trial = project.trialUrl?.replace(/^https:\/\/ppeck\.me\/demo\//, '/demo/');
-const browserDemo = demoRoute(project.demoUrl);
+const browserDemo = directoryDemo(project.demoUrl);
 ---
 
 <article id={`project-${slug}`} data-project-anchor data-project-key={slug} aria-labelledby={`title-${slug}`}>
@@ -31,7 +31,7 @@ const browserDemo = demoRoute(project.demoUrl);
   </header>
   <p data-description>{project.description}</p>
   {(trial || browserDemo) && <div class="demo-launches">
-    {browserDemo && <a class="ws-btn primary" href={project.demoUrl!}>{project.demoLinkLabel} <span aria-hidden="true">→</span></a>}
+    {browserDemo && <a class="ws-btn primary" href={browserDemo}>{project.demoLinkLabel} <span aria-hidden="true">→</span></a>}
     {trial && <a class="ws-btn" href={trial} data-project-trial>{project.trialLabel}</a>}
   </div>}
   <div class="demo"><Demo /></div>

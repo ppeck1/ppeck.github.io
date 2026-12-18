@@ -3,8 +3,8 @@
 .ws-icons { text-align: center; }
 .game-icons button { font-weight: 600; }
 .game-icons button span { text-shadow: -1px -1px 2px #092132, 1px 1px 2px #092132, 0 1px 5px #032437; }
-.ws-window, .ws-restore, .game-window { grid-area: 1 / 1; }
-.game-active .ws-restore, html:not(.ws-ready) :is(.game-icons,[data-open-file]) { display: none; }
+.ws-window, .game-window { grid-area: 1 / 1; }
+html:not(.ws-ready) :is(.game-icons,[data-open-file]) { display: none; }
 .game-active .ws-window > .ws-bar { background: var(--ws-muted); }
 [data-theme="dark"] .game-active .ws-window > .ws-bar { background: #3c555c; }
 .game-window {
@@ -62,7 +62,24 @@
 .demo-task[aria-expanded=true] span { font-weight:700; }
 .demo-window .ws-bar b { max-width: 65%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .demo-window .ws-bar > svg { flex:none; }
-.demo-window .game-body { background: var(--ws-paper); }
+.demo-window .game-body { position: relative; background: var(--ws-paper); }
+.demo-loading {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; pointer-events: none;
+  background: var(--ws-paper); color: var(--ws-accent); font: 600 .94rem var(--ws-mono);
+}
+.demo-actions { display:flex; flex: none; align-items:center; gap: 4px; margin-right: 7px; }
+.demo-actions > * {
+  color: white; display: flex; align-items: center; justify-content: center; min-height: 28px;
+  font-size: .86rem; font-weight: 600; padding: 3px 11px; background: #002c3461; border: 1px solid #b2f9f354;
+}
+.demo-actions > :hover { background: #033b41; }
+.demo-actions > :focus-visible { outline: 2px solid white; outline-offset: -2px; }
+@media(pointer:coarse) { .demo-actions > * { min-height: 44px; } }
+@media(max-width: 560px) {
+  .demo-window .ws-bar { flex-wrap: wrap; }
+  .demo-actions { order: 1; flex-basis: 100%; margin: 0; }
+  .demo-actions > * { flex: 1; min-height: 35px; }
+}
 .demo-window .demo-overview { display:block; margin:0; outline:none; text-align:left; }
 .demo-window .demo-overview:focus-visible { outline:2px solid var(--ws-accent); outline-offset:-2px; }
 .demo-window .demo-overview { flex: 1 0 auto; }

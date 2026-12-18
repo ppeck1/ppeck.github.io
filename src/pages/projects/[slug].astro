@@ -5,7 +5,6 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro';
 import { publicSourceUrl, publicProjectLinks, projectRows } from '../../lib/project-publication.mjs';
 import ProjectExample from '../../components/worklist/ProjectExample.astro';
 import { examples } from '../../components/worklist/examples';
-import { demoRoute } from '../../lib/demo-routes.mjs';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => data.draft !== true);
@@ -18,8 +17,8 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await project.render();
-// Desktop-only apps still have a hands-on browser example in the portfolio.
-const example = !demoRoute(project.data.demo) && examples.find(entry => entry.slug === project.slug);
+// The chart exercises work independently of each full demo or native release.
+const example = project.slug !== 'preflight-review' && examples.find(entry => entry.slug === project.slug);
 ---
 
 <ProjectLayout

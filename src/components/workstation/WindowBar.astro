@@ -9,6 +9,7 @@ const { name, icon } = Astro.props;
   <svg aria-hidden="true"><use href={'#' + icon} /></svg>
   <b>{name}</b>
   <span class="game-title" aria-live="polite">Game folder</span>
+  <slot />
   <button class="game-min ws-bevel" type="button" aria-label={`Minimize ${name}`} title="Minimize">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12h12v2H2z" /></svg>
   </button>

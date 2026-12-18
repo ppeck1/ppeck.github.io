@@ -17,6 +17,8 @@ portfolioGroup: tools
 sourceVisibility: none
 ---
 
+[Try the review queue](/demo/productivity-methods-atlas/#playground-value-stream-lean). Shorten the wait for a reviewer. The total time falls even though the person doing the work spends exactly as long on it.
+
 ## What I built
 
 The Atlas starts with a work symptom. If review keeps backing up or a decision loses its context, the diagnostic map and Decision Guide help name the problem and suggest a first step. Search and linked references let visitors follow a method into a worked case and return to the item they were exploring.

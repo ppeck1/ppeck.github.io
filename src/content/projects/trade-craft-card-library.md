@@ -1,8 +1,8 @@
 ---
-title: "Trade Craft Card Library - 122 Historical and Speculative Crafts"
-description: "An offline card browser for 122 human trades and crafts spanning prehistoric to speculative futures, with animated geographic and temporal filters."
+title: "Trade Craft Card Library"
+description: "Compare how people solved the same problem in different eras across 122 historical and speculative trades."
 date: 2026-06-16
-tags: ["trade-craft", "decision-geometry", "interactive", "offline", "history"]
+tags: ["trade-craft", "interactive", "offline", "history"]
 featured: false
 priority: 12
 status: active
@@ -14,43 +14,16 @@ portfolioGroup: creative
 sourceVisibility: none
 ---
 
-## What it is
+What did a cave-lamp maker and a street lamplighter have in common? Each made it possible to move through darkness. One shaped a vessel for fat and a wick. The other walked a route, lighting and maintaining lamps along city streets.
 
-122 cards spanning Stone Age flint knapper to speculative algorithmic exorcist. Each card covers a specific trade with:
+I put these cards together on the **night** shelf. Browsing by the problem each craft solved lets a reader compare trades that sit thousands of years apart on a timeline.
 
-- Historical accuracy rating (documented / borderland / speculative)
-- Era tags
-- Geographic notes
-- Function and root mapping
+## Find the pair
 
-The browser is a static HTML page with two animated filters:
+1. Choose **night** under **All shelves**.
+2. Open **Cave-lamp maker**, then **Lamplighter**. What did each worker have to keep in working order?
+3. Return to **All shelves** and switch **All evidence** from **documented** to **speculative**. Read the **Accuracy boundary** on a card to see where the evidence ends and the author’s interpretation begins.
 
-- **Rotating globe**: geographic distribution lens
-- **Animated hourglass**: era selection
+## Inside the library
 
-## Scope
-
-Fully offline. No network calls. All 122 cards + manifest embedded in a single index.html.
-
-## Card spectrum
-
-- Prehistoric: shell-bead driller, birch-pitch maker, cave-lamp maker
-- Classical: scribe, garum fermenter, rope-maker, aqueduct engineer
-- Medieval: illuminator, cooper, bell founder, relic custodian
-- Industrial: radium dial painter, typesetter, match dipper, lamplighter
-- Modern: UX designer, robotics technician, dental ceramist
-- Speculative near-future: synthetic dream editor, orbital salvage worker, carbon removal operator
-
-## Why this matters
-
-Unlike linear histories, the card library asks: "What trades emerged in response to similar problems across different eras?" Shows patterns of craft recurrence. Maps trades to root functions (provision/protection/meaning) instead of timeline.
-
-## What This Demonstrates
-
-How to organize human knowledge by function rather than era. Decision geometry applied to labor history. That understanding craft patterns across time reveals invariant problems that keep reoccurring, even as tools and contexts change.
-
----
-
-## Compare two crafts
-
-In the card library, choose **documented** under **All evidence** and open a card. Switch to **speculative** and compare the two cards’ **Accuracy boundary** sections. What evidence supports each description?
+The globe filters by region and the hourglass filters by era. I bundled all 122 cards and their index into a single HTML file so readers can browse offline after it loads.

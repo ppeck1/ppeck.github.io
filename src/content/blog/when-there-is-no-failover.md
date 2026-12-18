@@ -124,7 +124,7 @@ It is spending a resource it refuses to measure.
 
 ---
 
-**Related:** [Why Hospitals Pay Overtime Instead of Hiring Staff](/blog/why-hospitals-pay-overtime-instead-of-hiring-staff/) · [Technology Doesn't Replace the Work. It Moves the Bottleneck.](/blog/technology-doesnt-replace-the-work/)
+**Related** · [When overtime masks a staffing gap](/blog/why-hospitals-pay-overtime-instead-of-hiring-staff/) · [Technology Doesn't Replace the Work. It Moves the Bottleneck.](/blog/technology-doesnt-replace-the-work/)
 
 ### Sources
 

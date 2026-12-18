@@ -15,6 +15,7 @@ const url = (anchor: string) => (home ? '#' : '/#') + anchor;
 const shortcuts = [
   ['summary', 'My chart', 'epc'],
   ['documents', 'Résumé', 'efile'],
+  ['history', 'Work history', 'eclock'],
   ['projects', 'Projects', 'efolder'],
   ['notes', 'Notes', 'enote'],
 ];
@@ -86,13 +87,15 @@ const tabs = [
       </footer>
     </div>
 
-    <button class="ws-restore" type="button" hidden>Restore E-MyR <span aria-hidden="true">↗</span></button>
     {games.map(game => <GameWindow game={game} />)}
     <template id="demo-window">
       <section class="game-window demo-window" tabindex="-1" hidden>
-        <WindowBar name="Demo" icon="epc" />
+        <WindowBar name="Demo" icon="epc">
+          <nav class="demo-actions" aria-label="Project resources" hidden></nav>
+        </WindowBar>
         <div class="game-body">
           <div class="game-folder demo-overview" tabindex="-1"></div>
+          <span class="demo-loading" role="status" hidden></span>
         </div>
         <template>
           <iframe sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-modals" title="Project demo"></iframe>
@@ -115,7 +118,6 @@ const tabs = [
           <svg aria-hidden="true"><use href={`#${icon}`} /></svg>{label}
         </a>
       ))}
-      <a href={url('history')}>Work history</a>
       <a href={url('contact')}>Contact Paul</a>
       <hr />
       {games.map(game => (
@@ -126,7 +128,7 @@ const tabs = [
       <hr />
       <a href={profile.resume} download="Paul-Peck-RN.pdf">Download résumé (PDF)</a>
       <button id="ws-center" type="button">Center window</button>
-      <button id="dock-restart" type="button">Play startup sequence</button>
+      <button id="dock-restart" type="button">Replay startup</button>
     </nav>
     <button type="button" class="ws-bevel" id="ws-task" aria-label={profile.name} aria-controls="chart-window" aria-expanded="true">
       <svg aria-hidden="true"><use href="#efile" /></svg><span>{profile.name}</span>
@@ -140,6 +142,20 @@ const tabs = [
     ))}
     </div>
     <div class="ws-tray">
+      <button id="ws-wallpaper" type="button" aria-label="Desktop background" title="Desktop background" aria-expanded="false" aria-controls="ws-backgrounds">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="18" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m3 19 5-5 3 3 6-7 5 6"/>
+        </svg>
+      </button>
+      <section id="ws-backgrounds" aria-label="Desktop background" hidden>
+        <header>Desktop background <button type="button" aria-label="Close backgrounds">×</button></header>
+        {Object.entries({ hospital: 'Hospital campus', pathways: 'Care pathways', lake: 'Mountain lake' }).map(([id, label]) => (
+          <button type="button" data-wallpaper={id} aria-pressed="false">
+            <span aria-hidden="true"><canvas></canvas></span>{label}
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="m1 8 5 5 9-10"/></svg>
+          </button>
+        ))}
+      </section>
       <button id="ws-theme" type="button" aria-label="Toggle theme" title="Toggle theme">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>

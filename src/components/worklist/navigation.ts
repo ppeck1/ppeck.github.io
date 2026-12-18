@@ -11,19 +11,26 @@ export function mountWorklist(root: HTMLElement) {
   const normalize = (text: string) =>
     text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, '').replace(/[-–]/g, ' ');
   const index = Array.from(directory.querySelectorAll<HTMLElement>('[data-keywords]'), row => ({
-    row, text: normalize([row.dataset.keywords, row.querySelector('.item span')?.textContent ?? row.textContent,
+    row, featured: !!row.querySelector('[data-featured]'),
+    text: normalize([row.dataset.keywords, row.querySelector('.item span')?.textContent ?? row.textContent,
       row.closest('.group')?.querySelector('h3')?.textContent].join(' ')),
   }));
-  let matches = index.length;
+  let allProjects = false;
   function filter() {
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
-    matches = 0;
-    for (const { row, text } of index) {
-      row.hidden = !terms.every(term => text.includes(term));
+    const full = terms.length > 0 || allProjects;
+    root.dataset.mode = full ? 'list' : 'folders';
+    for (const view of views) {
+      if (view.hash === (full ? '#group-archive' : '#projects')) view.setAttribute('aria-current', 'page');
+      else view.removeAttribute('aria-current');
+    }
+    let matches = 0;
+    for (const { row, text, featured } of index) {
+      row.hidden = (!full && !featured) || !terms.every(term => text.includes(term));
       if (!row.hidden) matches++;
     }
     for (const group of groups) group.hidden = !group.querySelector('[data-keywords]:not([hidden])');
-    const result = matches + (matches === 1 ? ' project' : ' projects');
+    const result = matches + (terms.length ? (matches === 1 ? ' result' : ' results') : full ? ' projects' : ' selected');
     get('[data-match-count]').textContent = result;
     get('[data-no-matches]').hidden = matches > 0;
     clear.hidden = !search.value;
@@ -39,23 +46,20 @@ export function mountWorklist(root: HTMLElement) {
     const group = Array.from(directory.querySelectorAll<HTMLElement>('[data-category]'))
       .find(item => item.dataset.category === category);
     scroller.scrollTop = 0;
-    if (group) {
+    if (group && group.dataset.category !== 'operations') {
       const link = group.querySelector<HTMLAnchorElement>('a[data-example]');
       if (link) requestAnimationFrame(() => link.click());
     }
-    const inArchive = hash === 'group-archive' || !!target?.closest('#group-archive');
-    root.dataset.mode = inArchive ? 'list' : 'folders';
-    for (const view of views) {
-      if (view.hash === (inArchive ? '#group-archive' : '#projects')) view.setAttribute('aria-current', 'page');
-      else view.removeAttribute('aria-current');
-    }
-    if (target && directory.contains(target) && hash !== 'group-archive') search.value = '';
+    const item = target?.closest('[data-keywords]');
+    allProjects = !!target?.closest('#group-archive') ||
+      (hash.startsWith('project-') && !!item && !item.querySelector('[data-featured]'));
+    search.value = '';
     filter();
     if (target && directory.contains(target) && hash !== 'group-archive') {
       if (target.querySelector('[data-demo-link]') || target.closest('[data-open-game]')) return;
       const row = target.closest('details');
       if (row) row.open = true;
-      const focus = row?.querySelector('summary') ?? target.querySelector<HTMLElement>('summary,h3');
+      const focus = target.matches('a') ? target : row?.querySelector('summary') ?? target.querySelector<HTMLElement>('summary,h3');
       requestAnimationFrame(() => {
         if (directory.hidden || !focus) return;
         scroller.scrollTop += focus.getBoundingClientRect().top - get('.directory-tools').getBoundingClientRect().bottom - 10;
@@ -63,7 +67,10 @@ export function mountWorklist(root: HTMLElement) {
       });
     }
   }
-  search.addEventListener('input', filter);
+  search.addEventListener('input', () => {
+    scroller.scrollTop = 0;
+    filter();
+  });
   clear.addEventListener('click', () => {
     search.value = '';
     filter();

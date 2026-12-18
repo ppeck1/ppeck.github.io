@@ -28,40 +28,39 @@ const stages = [
   <header class="cover">
     <Image src={horizon} alt="" width={1600} format="webp" loading="eager" fetchpriority="high" />
     <div class="intro">
-      <p class="label">Clinical informatics · Technical case study</p>
+      <p class="label">Clinical informatics · Independent simulation</p>
       <h1>{name}<span>{subject}</span></h1>
-      <p class="pitch">I built a workflow that lets a nurse reconcile conflicting records and a flight surgeon trace a decision back to the evidence available at the time.</p>
+      <p class="pitch">I had to hunt for the nurse’s recommendation on a screen I’d designed. I moved it beside the open questions and left the flight surgeon’s decision blank. When a new record arrives, the review reopens and the earlier decision stays visible.</p>
       <div class="actions">
         <a href={demo}>Open demo <span aria-hidden="true">→</span></a>
-        <a href="#architecture">View architecture <span aria-hidden="true">↓</span></a>
+        <a href="#architecture">How the simulation works <span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </header>
 
   <dl class="facts">
-    <div><dt>My role</dt><dd>Clinical architecture &amp; development</dd></div>
+    <div><dt>Scenarios</dt><dd>8 fictional passengers · 24 scenarios</dd></div>
+    <div><dt>My role</dt><dd>Design and development</dd></div>
     <div><dt>Browser demo</dt><dd>JavaScript · HTML · CSS</dd></div>
-    <div><dt>Test coverage</dt><dd>8 patients · 24 scenarios</dd></div>
   </dl>
 
   <div class="body">
     <section id="architecture" tabindex="-1" aria-labelledby="architecture-heading">
-      <h2 id="architecture-heading">Two implementations</h2>
-      <p>I built the original prototype to preserve a review across sessions. For Preflight, I moved the workflow into one browser tab so visitors can try both roles without an account or server.</p>
+      <h2 id="architecture-heading">How the simulation works</h2>
+      <p>In <a href={`${demo}#leo`}>Leo’s handoff</a>, two records agree on his medication strength. He still hasn’t seen his cardiologist. What should the flight surgeon see before making a decision?</p>
       <div class="compare">
         <div>
-          <span class="label">Original prototype</span>
-          <h3>Persistent case records</h3>
-          <p>React and TypeScript drove the interface. A local Node.js service stored cases, tasks, handoffs and decisions in SQLite.</p>
-          <p>The service processed controlled synthetic PDFs, text and CSV files, plus a limited FHIR R4 test bundle. Reviewers could trace findings to their sources.</p>
+          <span class="label">Nurse</span>
+          <h3>What’s still open?</h3>
+          <p>Compare the intake form with the pharmacy record. Include what Leo told you on the phone, what you still need to verify and what you recommend.</p>
         </div>
         <div>
-          <span class="label">Preflight · Portfolio demo</span>
-          <h3>One offline HTML file</h3>
-          <p>A Node.js build packages the JavaScript modules, styles and fictional records. The browser parses the samples using explicit rules. It runs without an AI model or a live EHR connection.</p>
-          <p>The guided review, EMR dashboard and queue share one in-memory session per passenger. Reloading clears the reviews. The role switch simulates each person’s view.</p>
+          <span class="label">Flight surgeon</span>
+          <h3>What changed?</h3>
+          <p>Read the handoff and record your own decision. Add the cardiology note, then the signed flight restriction. Look back at what you knew each time.</p>
         </div>
       </div>
+      <p class="session">The guided review, dashboard and queue share a browser session for each fictional passenger. Reloading clears your work. Use only the supplied samples. The simulation has no connection to a live health record and cannot determine fitness for flight.</p>
     </section>
 
     <section class="pipeline" aria-labelledby="flow-heading">
@@ -206,6 +205,7 @@ const stages = [
   .compare > div { border-top: 2px solid var(--ink); padding-top: 1rem; }
   .compare h3 { margin-top: .35rem; }
   .compare p { margin-top: .65rem; }
+  .session { margin-top: 1.25rem; font-size: .94rem; }
   .pipeline ol { list-style: none; padding: .5rem 0 0; counter-reset: review; }
   .pipeline li { counter-increment: review; position: relative; padding-left: 3.25rem; }
   .pipeline li + li { margin-top: 1.2rem; }

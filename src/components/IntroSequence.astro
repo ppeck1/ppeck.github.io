@@ -1,208 +1,275 @@
 ---
-// Optional replay. The chart is usable immediately, including without JavaScript.
+import { profile } from '../lib/profile';
 ---
 
 <dialog id="boot-screen" aria-label="E-MyR workstation startup" data-phase="standby">
-  <div class="tube">
-    <div class="standby">
-      <div class="label">E-MyR &nbsp; / &nbsp; Workstation 3.0</div>
-      <button type="button" id="boot-power">
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          <path d="M12 2v10M6.5 5.5a9 9 0 1 0 11 0" />
-        </svg>
-        Power on
-      </button>
-    </div>
-
-    <div class="post" aria-hidden="true">
-      <div>E-MyR BIOS v3.0</div>
-      <div>Mounting professional record <span>OK</span></div>
-      <div>Indexing projects <span>OK</span></div>
-      <div>Opening field notes <span>OK</span></div>
-      <div class="ready">PECK, PAUL &nbsp; / &nbsp; CHART READY ▌</div>
-    </div>
-
-    <div class="welcome">
-      <div class="label">E-MyR &nbsp; / &nbsp; Professional chart</div>
-      <div class="name">Paul Peck, RN</div>
-      <svg viewBox="0 0 300 60" aria-hidden="true">
-        <path pathLength="1" d="M1 30 H80 L90 25 L100 30 H130 L140 35 L150 6 L160 49 L170 30 H200 L215 20 L230 30 H299" />
-      </svg>
-      <div>Clinical Informatics &amp; Workflow Design</div>
+  <div id="boot-camera">
+    <div id="boot-room" aria-hidden="true"></div>
+    <div class="pc">
+      <div class="monitor" aria-hidden="true">
+        <div id="boot-glass">
+          <div class="screen">
+            <div class="phosphor"></div>
+            <div class="splash">
+              <strong>E-MyR</strong>
+              <svg viewBox="0 0 400 84" fill="none">
+                <!-- The middle sample hits the R peak exactly halfway through the sweep. -->
+                <path class="trace" d="M0 49H110C119 49 121 40 130 40S140 49 150 49H183L190 56 200 5 210 78 219 49H239C255 49 258 33 272 33S292 49 306 49H400"
+                  stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+          <div class="reflection"></div>
+        </div>
+        <div class="chin">
+          <div class="badge">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 1h8v7h7v8h-7v7H8v-7H1V8h7z"/></svg>
+            E-MyR
+          </div>
+          <div class="speaker"></div>
+          <div class="dials">
+            <span>☼</span><i></i><span>◐</span><i></i><b></b>
+          </div>
+        </div>
+      </div>
+      <div class="pedestal" aria-hidden="true"></div>
+      <div class="tower">
+        <button type="button" id="boot-power" aria-label="Turn on PC" autofocus>
+          <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 2v9M6.6 5.7a9 9 0 1 0 10.8 0"/>
+          </svg>
+          <span>Turn on PC</span>
+        </button>
+        <div class="nameplate">
+          <strong>{profile.name}</strong>
+          <span>{profile.headline}</span>
+        </div>
+        <div class="drive" aria-hidden="true">
+          <div class="slot"><i></i></div>
+          <div class="vents"></div>
+        </div>
+      </div>
     </div>
   </div>
-  <button type="button" id="boot-skip"><span aria-hidden="true">[Esc]</span> Skip intro</button>
-  <audio id="boot-tone" src="/assets/audio/ekg-beep.mp3" preload="none"></audio>
+  <button type="button" id="boot-skip">Skip to desktop <kbd aria-hidden="true">Esc</kbd></button>
+  <audio id="boot-tone" preload="none" src="/assets/audio/ekg-beep.mp3"></audio>
 </dialog>
 
 <style>
   #boot-screen {
-    --phosphor: #76ffe4;
-    --glow: 0 0 14px rgba(0, 229, 184, 0.45);
-    position: fixed;
-    inset: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    max-width: none;
-    max-height: none;
-    width: 100%;
-    height: 100%;
-    background: #020807;
-    color: var(--phosphor);
-    font: clamp(14px, 2.4vmin, 21px)/1.55 Consolas, "SFMono-Regular", monospace;
-    text-align: center;
-    text-shadow: var(--glow);
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+    overflow: hidden; background: transparent; border: 0; color: #edf9f6; font: inherit;
   }
-  #boot-screen:not([open]) { display: none; }
-  #boot-screen::backdrop { background: #000; }
-  .tube {
-    position: relative;
-    display: grid;
-    min-height: 100%;
-    padding: 4.5rem 1rem;
-    place-items: center;
-    background: radial-gradient(ellipse at center, #06322c 0%, #020807 78%);
+  #boot-screen::backdrop { background: transparent; }
+  #boot-camera, #boot-room { position: absolute; inset: 0; }
+  #boot-camera { display: grid; place-items: center; padding: 0 0 6dvh; }
+  #boot-room {
+    background:
+      radial-gradient(circle, #88eadd17 .8px, transparent 1px) center / 19px 19px,
+      radial-gradient(ellipse at 50% 56%, #206369, #0e3b46 40%, #081f31 68%, #04121f);
   }
-  .tube::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.23) 3px, transparent 4px);
-    pointer-events: none;
+  .pc::after {
+    content: ''; position: absolute; z-index: -1; top: calc(100% - 4cqw); left: 50%;
+    transform: translateX(-50%); width: 100vw; height: 50dvh;
+    border-top: 2px solid #49848b4d;
+    background: linear-gradient(#1234428a, #091f2e 7dvh, #05121e 21dvh),
+      repeating-linear-gradient(0deg,#11263866 0 1px,transparent 1px 4px);
   }
-  .label, button {
-    text-transform: uppercase;
-    font: inherit;
-    letter-spacing: .08em;
-    color: inherit;
+  .pc {
+    width: min(91vw, 96dvh, 980px); position: relative; container-type: inline-size; isolation: isolate;
+    color: #35484a; user-select: none;
+    --ivory: #e4e2ce;
+    --edge: #fdfae7;
+    --plastic: linear-gradient(120deg, #e3e0c9, #eeecd9 43%, #dedcc8);
+    --case-shadow: inset .36cqw .38cqw .11cqw #fffde5, inset -.42cqw -.48cqw .1cqw #999c94,
+      0 .5cqw #667479, 0 .8cqw #142c38, 0 1.5cqw 4cqw #01131c88;
   }
-  .label {
-    font-size: .84em;
-    margin-bottom: 1rem;
+  .pc::before {
+    content: ''; position: absolute; bottom: -5cqw; left: -16%; width: 132%; height: 10cqw;
+    background: radial-gradient(ellipse, #020e19 37%, transparent 70%);
   }
-  button {
-    cursor: pointer;
-    background: #031a17;
-    border: 1px solid #16ad92;
-    border-radius: 3px;
-    min-height: 44px;
+  .monitor {
+    position: relative; width: 86cqw; margin: auto; z-index: 2;
+    border: 5.25cqw solid var(--ivory); border-bottom-width: 9cqw;
+    border-radius: 2.6cqw; box-shadow: 0 .7cqw #969f9d, 0 1cqw #596873, 0 1.6cqw 3cqw #0315268c;
   }
-  button:hover { background: #07423b; }
-  button:focus-visible { outline: 2px solid #ffcb69; outline-offset: 4px; }
+  .monitor::before {
+    content: ''; position: absolute; inset: -5.25cqw -5.25cqw -9cqw;
+    border-radius: 2.6cqw; box-shadow: inset .38cqw .38cqw .1cqw #ffffef, inset -.5cqw -.6cqw .12cqw #afb2a6,
+      inset -.8cqw -.95cqw .26cqw #d1d2c2, inset .6cqw .65cqw .2cqw #f8f4df;
+  }
+  #boot-glass {
+    height: 46cqw; position: relative; overflow: hidden; border-radius: 7% / 11%;
+    box-shadow: 0 0 0 .65cqw #14212b, -.4cqw -.5cqw 0 1.05cqw #647073,
+      .35cqw .5cqw .12cqw 1.05cqw #fffeea, 0 0 0 1.6cqw #a1a495, 0 0 0 2.7cqw var(--ivory);
+  }
+  .screen, .reflection, .phosphor { position: absolute; inset: 0; }
+  .screen {
+    background: radial-gradient(ellipse at 49% 38%, #1b313c, #101f2a 60%, #07131e 90%);
+    display: grid; place-items: center;
+  }
+  .reflection {
+    background: linear-gradient(132deg, #d9fcff0d 2%, #c2f7ff0b 24%, transparent 24.2% 27%, #dcffff06 27.2% 31%, transparent 31.2%),
+      radial-gradient(ellipse 98% 35% at 28% -11%, #d9ffff18, transparent);
+    box-shadow: inset 0 .4cqw 1.3cqw .5cqw #020a12cc, inset 0 0 4cqw #020d18a1;
+  }
+  .reflection::before {
+    content: ''; position: absolute; inset: 1.35cqw; border-radius: 5% / 8%;
+    background: linear-gradient(130deg,#b3d6de30,transparent 21%) border-box;
+    border: .32cqw solid transparent;
+    mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  }
+  .chin {
+    position: absolute; bottom: -8.25cqw; width: 100%; height: 6cqw;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center;
+  }
+  .badge { display: flex; align-items: center; gap: .9cqw; font: bold 2.65cqw var(--ws-mono); letter-spacing: -.1cqw; text-shadow: 0 .15cqw var(--edge); }
+  .badge svg { width: 2.7cqw; color: #167473; }
+  .speaker, .vents {
+    height: 2.3cqw;
+    background: repeating-linear-gradient(to right, #545f5c 0 .3cqw, #858b7e .3cqw .48cqw, #fffbe6 .48cqw .67cqw, transparent .67cqw 1.1cqw);
+  }
+  .speaker { width: 15.4cqw; margin: auto; }
+  .dials { display: flex; align-items: center; justify-content: flex-end; gap: .65cqw; font: 2cqw/1 system-ui; }
+  .dials i {
+    width: 3.2cqw; height: 1.1cqw; margin-right: .95cqw;
+    background: repeating-linear-gradient(to right, #495250 0 .26cqw,#8b9189 .26cqw .52cqw);
+    box-shadow: 0 -.2cqw .1cqw #1d292a, 0 .22cqw #fffdec;
+  }
+  .dials b {
+    width: 2cqw; height: .94cqw; margin-left: .8cqw; border-radius: .22cqw; background: #ffb84b;
+    box-shadow: inset 0 .18cqw .18cqw #9b5f26, 0 0 0 .25cqw #777c70, 0 .38cqw #fffce8, 0 0 1cqw #fcaf47;
+  }
+  .pedestal {
+    position: relative; width: 50%; height: 4.2cqw; margin: auto;
+    background: linear-gradient(90deg,#b1b4a7,#f7f4dd 10%,#d9d8c4 76%,#888f8b);
+    box-shadow: inset 0 1.65cqw 1cqw #4c5a62;
+  }
+  .pedestal::after {
+    content: ''; position: absolute; bottom: 0; left: -10%; width: 120%; height: 1.45cqw;
+    background: linear-gradient(#f5f1db, #b7b8ab); border-radius: 1cqw 1cqw 0 0;
+  }
+  .tower {
+    position: relative; height: 15cqw; padding: 2cqw 3.5cqw;
+    display: grid; grid-template-columns: 24% 1fr 24%; gap: 3cqw; align-items: center;
+    background: var(--plastic); border-radius: 1cqw; box-shadow: var(--case-shadow);
+  }
+  .tower::after {
+    content: ''; position: absolute; width: 11%; left: 6%; height: 1.5cqw; bottom: -1.8cqw;
+    border-radius: 0 0 .5cqw .5cqw; background: #182634; box-shadow: 77cqw 0 #182634;
+  }
   #boot-power {
-    display: inline-flex;
-    align-items: center;
-    gap: .75rem;
-    padding: .8rem 1.4rem;
-    font-size: 1.25em;
-    box-shadow: var(--glow);
+    display: flex; align-items: center; justify-content: center; gap: 1.2cqw; min-height: 44px; height: 8cqw;
+    color: #062d32; background: linear-gradient(#9ff6da, #6ed4bd);
+    border-radius: 1cqw; font: 700 2.16cqw/1.1 "Segoe UI", system-ui, sans-serif;
+    box-shadow: inset .3cqw .35cqw #d0ffeb, inset -.35cqw -.42cqw #45a999,
+      0 .46cqw #255d5c, 0 .18cqw 0 .8cqw #293d43, 0 -.14cqw 0 1cqw #9a9e96, 0 .48cqw 0 1cqw #fffde5;
+    animation: standby 2.6s ease-in-out infinite;
   }
+  #boot-power svg { width: 3.1cqw; flex: none; }
+  #boot-power:hover { background: #afffe2; }
+  #boot-power:active, [data-phase=starting] #boot-power {
+    transform: translateY(.38cqw); background: #58ceb8; animation: none;
+    box-shadow: inset .2cqw .3cqw .35cqw #247063, 0 0 0 .85cqw #263e42, 0 .25cqw 0 .95cqw #fffde5;
+  }
+  #boot-power:focus-visible { outline: .4cqw solid #105953; outline-offset: 1.2cqw; }
+  .nameplate {
+    height: 9.4cqw; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .55cqw;
+    padding: 0 1.85cqw; color: #18373d; line-height: 1.1;
+    background: #f6f4df; border-left: .85cqw solid #157672; box-shadow: 0 -.14cqw .2cqw #8b948e, 0 .2cqw #fffdf1;
+  }
+  .nameplate strong { font-size: 3.25cqw; letter-spacing: -.11cqw; }
+  .nameplate span { font-size: 1.83cqw; font-weight: 550; }
+  .drive { display: grid; gap: 1.65cqw; }
+  .slot {
+    height: 5.8cqw; position: relative; background: #444f50;
+    box-shadow: inset 0 .5cqw .5cqw #121e1e, 0 -.4cqw #adad9e, 0 .36cqw #fffde6;
+  }
+  .slot::after { content: ''; position: absolute; height: 1cqw; top: 1.4cqw; inset-inline: 1.2cqw; background: #0d191c; box-shadow: 0 .22cqw #687375; }
+  .slot::before { content: ''; position: absolute; bottom: .6cqw; right: 1.2cqw; width: 4cqw; height: 1.3cqw; background: #c8cbb9; box-shadow: 0 .24cqw #17252d; }
+  .slot i { position: absolute; width: 1cqw; height: .55cqw; bottom: .9cqw; left: 1.5cqw; background: #728578; }
+  .vents { height: 2cqw; }
   #boot-skip {
-    position: fixed;
-    bottom: max(1rem, env(safe-area-inset-bottom));
-    right: max(1rem, env(safe-area-inset-right));
-    padding: .4rem .8rem;
-    font-size: .875rem;
+    position: absolute; bottom: max(1.25dvh, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    min-height: 44px; padding: 0 .85rem; white-space: nowrap; color: #c1dbde; font-size: .9rem; text-shadow: 0 1px 4px #02151f;
   }
-  [data-phase="standby"] :is(.post, .welcome),
-  [data-phase="post"] :is(.standby, .welcome),
-  [data-phase="welcome"] :is(.standby, .post) { display: none; }
-  .post {
-    width: min(42ch, 100%);
-    text-align: left;
-    font-size: clamp(12px, 3.4vw, 1em);
-  }
-  .post div { display: flex; align-items: baseline; gap: .5ch; }
-  .post div:first-child { margin-bottom: 1em; }
-  .post span { flex: 1; display: flex; align-items: baseline; gap: .5ch; }
-  .post span::before { content: ""; flex: 1; border-bottom: 1px dotted; }
-  .post .ready { margin-top: 1em; color: #ffcb69; }
-  .name { font-weight: 700; font-size: clamp(28px, 7vmin, 72px); }
-  .welcome svg { display: block; width: min(300px, 78vw); margin: .75rem auto 1rem; }
-  path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 2; }
-  .welcome path { filter: drop-shadow(0 0 3px #16ad92); }
+  #boot-skip:hover { text-decoration: underline; text-underline-offset: 4px; color: white; }
+  #boot-skip:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+  kbd { margin-left: 5px; padding: 1px 5px; font: .74rem var(--ws-mono); border: 1px solid #73929d; border-radius: 3px; }
 
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes power-on {
-      0% { transform: scale(.05, .005); }
-      45% { transform: scale(1, .01); }
-      100% { transform: scale(1); }
-    }
-    @keyframes print-line { from { visibility: hidden; } to { visibility: visible; } }
-    @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-    [data-phase="post"] .tube { animation: power-on .45s ease-out; }
-    .post div { animation: print-line .01s step-end .45s backwards; }
-    .post div:nth-child(2) { animation-delay: .65s; }
-    .post div:nth-child(3) { animation-delay: .85s; }
-    .post div:nth-child(4) { animation-delay: 1.05s; }
-    .post div:nth-child(5) { animation-delay: 1.25s; }
-    .welcome path { stroke-dasharray: 1; animation: trace 1.45s ease-out; }
+  /* The sweep crosses x=200 at 1.54s, at the beat in ekg-beep.mp3. */
+  .phosphor {
+    opacity: 0; background: radial-gradient(ellipse, #095155, #022a32 68%, #061522);
   }
+  .phosphor::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent 0 2px, #00182342 2px 3px);
+  }
+  .splash {
+    position: relative; opacity: 0; text-align: center; color: #adffe6;
+    width: min(55cqw, 92vw / var(--zoom, 1));
+  }
+  .splash strong {
+    display: block; font: bold min(10.5cqw, 19vw / var(--zoom, 1))/1.1 var(--ws-mono);
+    text-shadow: 0 0 .12em #60ffce66; letter-spacing: -.05em;
+  }
+  .splash svg { display: block; width: 100%; margin: 4% auto 0; }
+  .trace { filter: drop-shadow(0 0 2px #4affc4); }
+  [data-phase=starting] .dials b { background: #50ff9d; box-shadow: 0 0 0 .25cqw #388779, 0 0 1.5cqw .35cqw #50f9b7; }
+  [data-phase=starting] .slot i { animation: read .31s steps(2) 4; }
+  [data-phase=starting] .phosphor { animation: ignite .41s ease-out forwards; }
+  [data-phase=starting] .splash { animation: logo .32s .4s ease-out forwards; }
+  [data-phase=starting] .splash svg { animation: sweep 1s 1.04s linear both; }
+  [data-phase=starting] .screen { animation: reveal .54s 1.94s ease-in-out forwards; }
+  [data-phase=starting] .reflection { animation: reveal .52s 1.87s ease-in-out forwards; }
+  [data-phase=starting] #boot-camera { animation: approach 2.15s .46s cubic-bezier(.54,.02,.36,1) both; }
+  [data-phase=starting] #boot-skip {
+    animation: reveal .2s 2s forwards; color: white; background: #031823e6; border-radius: 5px;
+  }
+  [data-phase=starting] #boot-skip:focus-visible { outline: 1px solid #9ec5c6; }
+  @keyframes standby { 50% { filter: brightness(1.09); } }
+  @keyframes read { 50% { background: #c1ffc2; } }
+  @keyframes ignite {
+    0% { transform: scale(.08,.008); opacity: 0; }
+    24% { transform: scale(.95,.014); opacity: 1; filter: brightness(5); }
+    72% { transform: scale(1,1); opacity: 1; filter: brightness(1.55); }
+    100% { opacity: 1; }
+  }
+  @keyframes logo { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+  @keyframes sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes approach {
+    from { transform: translate(0,0) scale(1); }
+    to { transform: translate(var(--pan-x), var(--pan-y)) scale(var(--zoom)); }
+  }
+  @keyframes reveal { to { opacity: 0; } }
+
+  @media (max-aspect-ratio: 4/5) {
+    .pc { width: min(94vw, 76dvh, 860px); }
+    .monitor { width: 91cqw; border-bottom-width: 11cqw; }
+    .monitor::before { bottom: -11cqw; }
+    #boot-glass { height: 65cqw; }
+    .chin { bottom: -9.2cqw; }
+    .badge { font-size: 3.7cqw; }
+    .badge svg { width: 3.7cqw; }
+    .tower { height: 22cqw; grid-template-columns: 33% 1fr; gap: 4cqw; padding: 2cqw 4cqw; }
+    .drive { display: none; }
+    .nameplate { height: 15cqw; gap: 1cqw; }
+    .nameplate strong { font-size: 4.7cqw; }
+    .nameplate span { font-size: 2.95cqw; }
+    #boot-power { height: 12cqw; font-size: 3.33cqw; }
+    #boot-power svg { width: 4.8cqw; }
+  }
+  @media (max-height: 560px) and (orientation: landscape) {
+    #boot-camera { padding-bottom: 10dvh; }
+    .pc { width: 94dvh; }
+    .tower { height: 17cqw; grid-template-columns: 29% 1fr 21%; gap: 2.4cqw; padding: 1cqw 3cqw; }
+    #boot-power { min-height: 0; height: 11.5cqw; font-size: 2.9cqw; }
+    #boot-power svg { width: 4.4cqw; }
+    .nameplate { height: 12.4cqw; }
+    .nameplate strong { font-size: 3.7cqw; }
+    .nameplate span { font-size: 2.28cqw; text-wrap: balance; }
+    #boot-skip { bottom: 0; font-size: .8rem; }
+  }
+  @media (pointer:coarse) { kbd { display: none; } }
+  @media print { #boot-screen[open], #boot-screen::backdrop { display: none; } }
 </style>
-
-<script>
-  const boot = document.getElementById('boot-screen') as HTMLDialogElement;
-  const power = document.getElementById('boot-power') as HTMLButtonElement;
-  const skip = document.getElementById('boot-skip') as HTMLButtonElement;
-  const tone = document.getElementById('boot-tone') as HTMLAudioElement;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let timer: ReturnType<typeof setTimeout>;
-
-  function closeIntro() {
-    if (!boot.open) return;
-    clearTimeout(timer);
-    tone.pause();
-    boot.close();
-    // The launch menu has closed. Return to its always-visible trigger.
-    document.getElementById('ws-start')?.focus({ preventScroll: true });
-  }
-
-  function showTitle() {
-    clearTimeout(timer);
-    boot.dataset.phase = 'welcome';
-    if (!reduced.matches) {
-      tone.volume = 0.35;
-      tone.currentTime = 0;
-      tone.play().catch(() => {}); // Missing or blocked sound never holds up the chart.
-    }
-    timer = setTimeout(closeIntro, reduced.matches ? 1100 : 1850);
-  }
-
-  power.addEventListener('click', () => {
-    if (!boot.open || boot.dataset.phase !== 'standby') return;
-    skip.focus();
-    if (reduced.matches) {
-      showTitle();
-    } else {
-      boot.dataset.phase = 'post';
-      timer = setTimeout(showTitle, 1850);
-    }
-  });
-  reduced.addEventListener('change', () => {
-    if (boot.open && reduced.matches && boot.dataset.phase === 'post') showTitle();
-  });
-  skip.addEventListener('click', closeIntro);
-  boot.addEventListener('cancel', (event) => {
-    event.preventDefault();
-    closeIntro();
-  });
-  boot.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeIntro();
-    } else if (event.key === 'Tab') {
-      // Only Skip remains after power-on. Keep both tab directions in the dialog.
-      event.preventDefault();
-      if (boot.dataset.phase === 'standby' && document.activeElement === skip) power.focus();
-      else skip.focus();
-    }
-  });
-  function restartIntro() {
-    if (boot.open) return;
-    boot.dataset.phase = 'standby';
-    boot.showModal(); // Native modal makes the rest of the workstation inert.
-    power.focus();
-  }
-  Object.assign(window, { restartIntro });
-</script>

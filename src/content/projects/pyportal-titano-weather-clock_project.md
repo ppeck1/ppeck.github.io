@@ -12,7 +12,7 @@ portfolioGroup: creative
 sourceVisibility: public
 ---
 
-> An Adafruit PyPortal Titano shows a large 24-hour clock, weather, and today's calendar. A Windows tray companion handles internet access and Google sign-in. Three timers run on the board.
+Windows still showed a USB connection, but the agenda on my desk display had disappeared. The board had restarted and lost its data while the PC kept the port open. I changed the board to announce each boot so the Windows app knows when to send the weather and agenda again.
 
 ## What changed
 
@@ -53,7 +53,7 @@ These five screens were captured directly from the board using sample data. Sele
 
 ## What the hardware taught me
 
-Windows could hold the USB port open through a soft reset, even though the board had lost the weather and agenda from memory. The board now announces each boot. When the tray companion sees a new boot, it resends its latest data over the open connection. The Calendar browser also uses one shared bitmap for the month grid, which saves memory on the board.
+An open port alone couldn’t tell me whether the board still had the last agenda. The boot message gives the companion app a reason to resend it. I also reduced memory use by sharing one bitmap across the calendar’s month grid.
 
 ## Build it
 

@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actOnTask, startProject, workboard, workspaces } from '../src/components/worklist/atlas.mjs';
 
-const [release, workshop] = workspaces;
+const [workshop, release] = workspaces;
+
+test('the first workspace is clinical and the Windows release remains available', () => {
+  assert.deepEqual(workspaces.map(({ name }) => name), ['Nurse onboarding', 'Windows release']);
+});
 
 function completeTask(project, state, id) {
   const active = actOnTask(project, state, id, 'start');

@@ -19,19 +19,9 @@ And I’d built the screen.
 
 I’d also used the word *denied*. The decision on the screen was *deferred*. Those two words would make for very different conversations with Leo.
 
-## How I got into spaceflight
-
-In May, a conversation about [NurseHack4Health’s 2026 Pitch-A-Thon](https://nursehack4health.org/) got me thinking about what a nurse would need to hand a flight surgeon before a commercial spaceflight.
-
-My role was **Lead Clinical Architect for a healthcare reconciliation prototype**. I mapped out how the nurse would compare records, ask for clarification and document what was still open. Then I built a working version of that workflow using synthetic records.
-
-That fall, the startup was [one of 16 startups selected from 100+ applicants](https://hu.linkedin.com/company/benestudio) for the [MedTech Ahead Startup Program](https://medtechahead.org/programs/startup-program-fall-2026/). I put together a browser version of the prototype and a technical brief for the team ahead of the October showcase in Boston.
-
-I later built **Preflight** as a separate, interactive portfolio exercise. That’s where I ran into the problem with Leo.
-
 ## What did we actually verify?
 
-Leo is a fictional passenger. In the revised case, his intake form says 5 mg. The pharmacy record says 5 mg.
+Leo is a fictional passenger in Preflight, my browser simulation of a nurse handing a case to a flight surgeon. In the revised case, his intake form says 5 mg. The pharmacy record says 5 mg.
 
 As a nurse, I’m comfortable saying those two records agree on the strength. I’d still like to know what happened after his ER visit.
 

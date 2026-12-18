@@ -3,7 +3,7 @@ const crates = [9, 12, 16, 14, 8, 11, 7, 13, 10, 12, 8, 9];
 ---
 
 <div id="math-demo" hidden>
-  <p>Pick a crate, then drag the weight slider. Only the first four belong to the sample.</p>
+  <p>Only the first four crates belong to the sample. Change the weight of crate 5, then try a crate in the sample.</p>
   <div class="means">
     {[4,12].map(n => (
       <div data-group={n}>
@@ -38,7 +38,7 @@ const crates = [9, 12, 16, 14, 8, 11, 7, 13, 10, 12, 8, 9];
   const sum = (values: number[], n: number) => values.slice(0, n).reduce((a, b) => a + b, 0);
   const delta = (d: number) => (d > 0 ? '+' : '') + d.toFixed(2);
 
-  mountDemo('math-demo', { index: 3, values: weights, baseline: weights, pinned: false }, (root, getState, update) => {
+  mountDemo('math-demo', { index: 4, values: weights, baseline: weights, pinned: false }, (root, getState, update) => {
     const range = root.querySelector('input')!;
     const pin = root.querySelector('button[data-pin]')!;
     const groups = root.querySelectorAll<HTMLElement>('[data-group]');
@@ -84,7 +84,7 @@ const crates = [9, 12, 16, 14, 8, 11, 7, 13, 10, 12, 8, 9];
         ? `Crate ${index + 1} · ${change} ÷ 4 gives ${delta(diff / 4)} kg for the sample. Divide by 12 for ${delta(diff / 12)} kg overall.`
         : `Crate ${index + 1} is outside the sample. Only the overall mean changes by ${change} ÷ 12, or ${delta(diff / 12)} kg.`;
       root.querySelector('[role=status]')!.textContent = diff ? result :
-        !pinned && index === 3 ? 'Try 26 kg. Which average moves farther?' : hint;
+        !pinned && index === 4 ? 'Move crate 5 from 8 to 20 kg. Which average stays the same?' : hint;
     };
   });
 </script>

@@ -1,6 +1,7 @@
 import { positionable } from './window-position';
 import { mountDesktopWindows } from './game-windows';
-import { paintLandscape } from './landscape';
+import { mountWallpapers } from './wallpapers';
+import { mountStartup } from './startup';
 import { restoreDemos, snapshotDemos } from '../components/worklist/demo';
 
 function setupWorkstation() {
@@ -12,7 +13,9 @@ function setupWorkstation() {
   const scroller = get('.ws-scroll');
   const launcher = get('#ws-launcher');
   const start = get('#ws-start');
-  const restore = get('.ws-restore');
+  const shortcut = get('.ws-icons a');
+  const startup = mountStartup(shortcut);
+  const backgrounds = mountWallpapers(root);
   const maximize = get('#ws-max');
   const task = get('#ws-task');
   const theme = get('#ws-theme');
@@ -42,7 +45,7 @@ function setupWorkstation() {
     const dark = document.documentElement.dataset.theme === 'dark';
     theme.title = dark ? 'Use light theme' : 'Use dark theme';
     theme.setAttribute('aria-label', theme.title);
-    paintLandscape(get<HTMLCanvasElement>('.ws-landscape'), dark);
+    backgrounds.paint(dark);
   }
   theme.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -67,7 +70,8 @@ function setupWorkstation() {
   });
   launcher.addEventListener('keydown', (event) => {
     if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
-    const items = Array.from(launcher.querySelectorAll<HTMLElement>('button,a'));
+    const items = Array.from(launcher.querySelectorAll<HTMLElement>('button,a'))
+      .filter(item => item.getClientRects().length);
     const i = items.indexOf(document.activeElement as HTMLElement);
     const next =
       event.key === 'Home'
@@ -87,26 +91,32 @@ function setupWorkstation() {
   launcher.addEventListener('click', () => showMenu(false));
   get('#dock-restart').addEventListener('click', () => {
     showMenu(false);
+    if (home && location.hash && location.hash !== '#desktop') {
+      location.hash = 'startup';
+      return;
+    }
     windows.toChart();
-    (window as Window & { restartIntro?: () => void }).restartIntro?.();
+    minimize(true, false);
+    startup.open();
   });
 
-  function minimize(hidden: boolean) {
+  function minimize(hidden: boolean, focus = true) {
     root.classList.toggle('is-min', hidden);
     frame.hidden = hidden;
-    restore.hidden = !hidden;
     task.setAttribute('aria-expanded', String(!hidden));
     task.title = hidden ? 'Restore chart' : 'Minimize chart';
-    if (hidden) restore.focus();
-    else scroller.focus({ preventScroll: true });
+    if (focus) (hidden ? task : scroller).focus({ preventScroll: true });
   }
   get('#ws-min').addEventListener('click', () => minimize(true));
   task.addEventListener('click', () => {
+    if (home && frame.hidden && (!location.hash || location.hash === '#desktop')) {
+      shortcut.click();
+      return;
+    }
     const hide = !windows.visible() && !frame.hidden;
     windows.toChart();
     minimize(hide);
   });
-  restore.addEventListener('click', () => { windows.toChart(); minimize(false); });
 
   function expand(full: boolean) {
     root.classList.toggle('is-max', full);
@@ -121,6 +131,7 @@ function setupWorkstation() {
   const centerChart = positionable(frame, () => root.classList.contains('is-max'), toggleSize);
   get('#ws-center').addEventListener('click', () => {
     if (windows.visible()) return windows.center();
+    if (frame.hidden) return;
     expand(false);
     minimize(false);
     centerChart();
@@ -152,11 +163,15 @@ function setupWorkstation() {
     status();
   });
 
-  function navigate(focus = false) {
+  function navigate(initial = false) {
     windows.toChart();
-    if (frame.hidden) minimize(false);
     if (!home) return;
+    const focus = !initial;
     const hash = location.hash.slice(1);
+    const landing = !hash || hash === 'desktop' || hash === 'startup';
+    const opening = !landing && frame.hidden;
+    minimize(landing, false);
+    startup.enter(hash, initial);
     if (hash === 'chart-content' && focus) {
       scroller.focus();
       return;
@@ -180,9 +195,13 @@ function setupWorkstation() {
     scroller.scrollTop = 0;
     status();
     window.dispatchEvent(new CustomEvent('chart:navigate', { detail: { view, hash } }));
-    if (focus && (changed || !document.activeElement?.getClientRects().length))
+    if (landing) {
+      if (focus && hash !== 'startup') shortcut.focus({ preventScroll: true });
+      return;
+    }
+    if (focus && (opening || changed || !document.activeElement?.getClientRects().length))
       scroller.focus({ preventScroll: true });
-    windows.fromHash(hash);
+    if (!history.state?.chartReturn) windows.fromHash(hash);
   }
 
   // Native links still work as section jumps when scripts are disabled.
@@ -224,7 +243,7 @@ function setupWorkstation() {
     if (!link.hash) return;
     e.preventDefault();
     if (link.hash !== location.hash) history.pushState(null, '', link.hash);
-    navigate(true);
+    navigate();
   });
 
   get('.ws-tabs').addEventListener('keydown', (event) => {
@@ -247,8 +266,7 @@ function setupWorkstation() {
       showMenu(false);
       start.focus();
     } else if (windows.visible()) windows.escape();
-    else if (frame.hidden) minimize(false);
-    else if (root.classList.contains('is-max')) expand(false);
+    else if (!frame.hidden && root.classList.contains('is-max')) expand(false);
   });
 
   function restoreList() {
@@ -268,16 +286,16 @@ function setupWorkstation() {
     // Project notes can be opened from a game over any chart section.
     // Restore its folder instead of moving focus to the matching directory row.
     if (saved.game) windows.fromHash('project-' + saved.game);
-    else if (saved.demo) windows.fromHash('project-' + saved.demo);
+    else if (saved.demo) windows.fromHash('project-' + saved.demo.slug, saved.demo.key);
     else link?.focus({ preventScroll: true });
     const { chartReturn, ...rest } = history.state;
     history.replaceState(rest, '');
   }
 
   document.documentElement.classList.add('ws-ready');
-  navigate();
+  navigate(true);
   if (home) {
-    window.addEventListener('hashchange', () => navigate(true));
+    window.addEventListener('hashchange', () => navigate());
     window.addEventListener('pageshow', () => requestAnimationFrame(restoreList));
   } else {
     const back = root.querySelector<HTMLAnchorElement>('.back-link');

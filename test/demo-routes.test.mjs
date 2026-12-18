@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { stat } from 'node:fs/promises';
-import { demoRoute, demoName } from '../src/lib/demo-routes.mjs';
+import { demoRoute, demoName, directoryDemo } from '../src/lib/demo-routes.mjs';
+
+test('directory entries go straight to their activity without redirecting authored deep links', () => {
+  assert.equal(directoryDemo('/demo/smartphrase-builder/'), '/demo/smartphrase-builder/?example=follow-up');
+  assert.equal(directoryDemo('/demo/preflight-review/'), '/demo/preflight-review/#emr');
+  assert.equal(directoryDemo('/demo/preflight-review/#leo'), '/demo/preflight-review/#leo');
+  assert.equal(directoryDemo('https://ppeck.me/mathcards/?v=0.34.0&build=152f3303'),
+    '/demo/mathcards/index.html?v=0.34.0&build=152f3303#card/population-sample');
+  assert.equal(directoryDemo('/demo/productivity-methods-atlas/'), '/demo/productivity-methods-atlas/#playground-value-stream-lean');
+  assert.equal(directoryDemo('https://github.com/ppeck1/project-atlas/releases'), undefined);
+  assert.equal(directoryDemo('https://bigpeckturestudio.com/'), 'https://bigpeckturestudio.com/');
+});
 
 test('local demos keep their entry point, query and fragment in the desktop', async () => {
   for (const path of [
