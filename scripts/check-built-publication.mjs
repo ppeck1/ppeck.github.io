@@ -18,16 +18,51 @@ const resume = await readFile('public/assets/resume.pdf');
 const version = createHash('sha256').update(resume).digest('hex').slice(0, 12);
 const linkedDemos = new Set();
 const resumeHref = `/assets/resume.pdf?v=${version}`;
+const sitemap = await readFile('dist/sitemap-0.xml', 'utf8');
+const listed = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]));
+const indexed = new Set();
+const titles = new Set();
+const descriptions = new Set();
+const stream = process.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
+assert.ok((await readFile('dist/robots.txt', 'utf8')).includes('Sitemap: https://ppeck.me/sitemap-index.xml'));
+assert.ok((await readFile('dist/sitemap-index.xml', 'utf8')).includes('https://ppeck.me/sitemap-0.xml'));
 assert.ok(resume.equals(await readFile('dist/assets/resume.pdf')), 'Built résumé must match the public PDF');
 assert.ok(resume.equals(await readFile('assets/resume.pdf')), 'Legacy résumé must match the public PDF');
 for (const file of files) {
   const html = await readFile(file, 'utf8');
   if (html.includes('id="workstation"')) {
+    const route = '/' + path.relative('dist', file).split(path.sep).join('/').replace(/index\.html$/, '');
+    const canonical = 'https://ppeck.me' + route;
+    assert.ok(html.includes('rel="canonical" href="' + canonical + '"'), 'Wrong canonical on ' + route);
+    assert.ok(html.includes('property="og:url" content="' + canonical + '"'), 'Wrong sharing URL on ' + route);
+    assert.ok(!html.includes('noindex') && listed.has(canonical), 'Check indexability of ' + route);
+    indexed.add(canonical);
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+    const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    assert.ok(title && !titles.has(title), 'Missing or repeated title on ' + route);
+    assert.ok(description && !descriptions.has(description), 'Missing or repeated description on ' + route);
+    titles.add(title);
+    descriptions.add(description);
+    const [schema] = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(m => JSON.parse(m[1]));
+    assert.equal(schema.url, canonical);
+    if (route === '/') assert.equal(schema['@type'], 'WebSite');
+    if (route === '/clinical-informatics/') assert.equal(schema['@type'], 'ProfilePage');
+    const person = schema.mainEntity ?? schema.publisher ?? schema.author;
+    assert.equal(person['@id'], 'https://ppeck.me/#paul-peck');
+    assert.equal(person.url, 'https://ppeck.me/clinical-informatics/');
+    const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert.ok(image?.startsWith('https://') && html.includes('property="og:image:alt"'), 'Missing preview on ' + route);
+    if (new URL(image).origin === 'https://ppeck.me') await access('dist' + decodeURIComponent(new URL(image).pathname));
+    assert.equal(html.includes('id="usage-choice"'), Boolean(stream), 'Analytics preferences on ' + route);
+    if (stream) assert.ok(html.includes('data-stream="' + stream + '"'));
+    assert.ok(!html.includes('src="https://www.googletagmanager.com/'), 'Never preload Analytics before consent');
     assert.ok(html.includes('id="demo-window"'), 'Missing demo window on ' + file);
     for (const [, src] of html.matchAll(/<iframe\b[^>]*?\bsrc="([^"]+)"/gi)) {
       assert.ok(!demoRoute(src) && !src.startsWith('/games/'), 'Load apps only when requested on ' + file);
     }
     for (const [tag, href] of html.matchAll(/<a\b[^>]*?href="([^"]+)"[^>]*>/g)) {
+      assert.doesNotMatch(href, /^(?:https?:\/\/ppeck\.me)?\/(?:blog|projects)\/[\w-]+(?:[?#]|$)/i,
+        `Use a trailing slash for article and project links in ${file}: ${href}`);
       const route = demoRoute(href.replaceAll('&amp;', '&'));
       if (!route) {
         assert.ok(!href.startsWith('/demo/'), 'Unregistered demo ' + href);
@@ -52,6 +87,7 @@ for (const file of files) {
   assert.ok(!html.includes(':contentReference['), `Unresolved authoring citation in ${file}`);
 }
 await assert.rejects(access('dist/projects/coheron/index.html'), 'Draft Coheron case must not be generated');
+assert.deepEqual(indexed, listed, 'Every sitemap URL must have a matching public page');
 assert.equal(linkedDemos.size, 10, 'Check the published browser demo inventory');
 for (const slug of ['resume-tailor','project-atlas','mathematical-expression-atlas']) {
   const page = await readFile('dist/projects/' + slug + '/index.html', 'utf8');
@@ -83,7 +119,7 @@ for (const [button] of home.matchAll(/<button\b[^>]*\bdata-file\b[^>]*>/g)) {
   assert.ok(/\bdata-url="\/games\/[^"]+"/.test(button), 'A media button needs a game asset');
 }
 const notes = home.split('id="field-notes"')[1] ?? '';
-assert.deepEqual([...notes.matchAll(/href="\/blog\/([^/"]+)"/g)].slice(0, 2).map(match => match[1]),
+assert.deepEqual([...notes.matchAll(/href="\/blog\/([^/"]+)\/"/g)].slice(0, 2).map(match => match[1]),
   ['the-smartphrase-lesson-many-nurses-never-get', 'can-leo-fly-on-saturday'], 'Lead with the clinical notes');
 assert.ok(home.includes('Lead Clinical Architect for a healthcare reconciliation prototype'));
 assert.ok(home.indexOf('Telephone Triage RN') < home.indexOf('Lead Clinical Architect'), 'Lead with the active nursing role');
@@ -209,7 +245,10 @@ const [preflight, story, feed] = await Promise.all([
   readFile(`dist${storyPath}index.html`, 'utf8'),
   readFile('dist/blog/rss.xml', 'utf8'),
 ]);
-assert.ok(home.includes(`href="${preflightPath}"`) && home.includes(`href="${storyPath.slice(0,-1)}"`));
+assert.ok(home.includes(`href="${preflightPath}"`) && home.includes(`href="${storyPath}"`));
+for (const [, link] of feed.matchAll(/<item>.*?<link>([^<]+)<\/link>/gs)) {
+  assert.match(link, /^https:\/\/ppeck\.me\/blog\/[\w-]+\/$/, 'Use canonical article links in the RSS feed');
+}
 assert.ok(feed.includes(storyPath), 'Publish the Preflight article in the notes feed');
 assert.ok(!preflight.includes('codeRepository'), 'Preflight keeps its source private');
 for (const html of [home, preflight, story]) {

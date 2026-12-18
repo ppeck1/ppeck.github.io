@@ -1,0 +1,109 @@
+---
+const id = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
+if (id && !/^G-[A-Z0-9]{6,20}$/.test(id)) throw new Error('Expected a GA4 web measurement ID');
+---
+{id && <aside id="usage-choice" data-stream={id} aria-label="Optional analytics" hidden>
+  <p>Allow Google Analytics cookies to measure visits, demo opens and résumé clicks? You can change this in the E-MyR menu.</p>
+  <div>
+    <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer">How Google uses data</a>
+    <button class="ws-btn" type="button" data-choice="no">Decline</button>
+    <button class="ws-btn" type="button" data-choice="yes">Allow</button>
+  </div>
+</aside>}
+<script>
+  import { analyticsEnabled, portfolioAction, publicPage, sectionName } from '../lib/analytics.mjs';
+
+  function setup(panel: HTMLElement) {
+    const id = panel.dataset.stream!;
+    if (location.origin !== 'https://ppeck.me') return;
+    const key = 'emyr-analytics-v1';
+    const privacy = navigator.doNotTrack === '1' || ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl === true);
+    const menu = document.querySelector<HTMLButtonElement>('#usage-settings')!;
+    const ws = document.querySelector<HTMLElement>('#workstation')!;
+    let choice: string | null = null;
+    try { choice = localStorage.getItem(key); } catch {}
+    const enabled = analyticsEnabled(id, location.origin, choice, privacy);
+    const win = window as Window & {dataLayer?: IArguments[]; gtag?: (...args: unknown[]) => void};
+    function tag(..._args: unknown[]) { (win.dataLayer ??= []).push(arguments); }
+    let started = false;
+    function start() {
+      if (started || !analyticsEnabled(id, location.origin, choice, privacy)) return;
+      started = true;
+      win.gtag = tag;
+      tag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied',
+        ad_user_data: 'denied', ad_personalization: 'denied' });
+      tag('js', new Date());
+      tag('config', id, {
+        page_location: publicPage(location.href),
+        page_referrer: document.referrer ? new URL(document.referrer).origin : '',
+        allow_google_signals: false, allow_ad_personalization_signals: false,
+        cookie_domain: 'ppeck.me', cookie_expires: 60 * 60 * 24 * 90,
+      });
+      const script = document.createElement('script');
+      script.async = true;
+      script.referrerPolicy = 'origin';
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.append(script);
+      const track = (event: string, fields = {}) => {
+        if (choice === 'yes') tag('event', event, fields);
+      };
+      function section() {
+        if (ws.dataset.page !== 'home' || ws.classList.contains('is-min')) return;
+        const name = sectionName(ws.dataset.view!, location.hash.slice(1));
+        if (name) track('portfolio_section', { content_group: name });
+      }
+      section();
+      window.addEventListener('chart:navigate', section);
+      window.addEventListener('portfolio:demo', event => {
+        const name = (event as CustomEvent).detail;
+        if (name === 'smartphrase-builder' || name === 'preflight-review') track('demo_open', { content_id: name });
+      });
+      document.addEventListener('click', e => {
+        const link = (e.target as Element).closest('a');
+        if (!link) return;
+        const event = portfolioAction(link.getAttribute('href'), link.hasAttribute('download'));
+        if (event) track(event);
+      });
+    }
+    if (privacy) return;
+    menu.hidden = false;
+    menu.onclick = () => {
+      panel.hidden = false;
+      panel.querySelector('button')!.focus();
+    };
+    panel.addEventListener('click', e => {
+      const value = (e.target as HTMLElement).closest('button')?.dataset.choice;
+      if (!value) return;
+      choice = value;
+      try { localStorage.setItem(key, value); } catch {}
+      panel.hidden = true;
+      if (value === 'yes') start();
+      else if (started) {
+        tag('consent', 'update', { analytics_storage: 'denied' });
+        for (const name of ['_ga', '_ga_' + id.slice(2)]) {
+          document.cookie = name + '=; Max-Age=0; Path=/; Domain=ppeck.me; Secure';
+        }
+        location.reload();
+      }
+    });
+    if (enabled) start();
+    else if (!choice) {
+      // Keep the power-on sequence and full-screen demos unobstructed.
+      const offer = () => {
+        if (!choice && !ws.classList.contains('game-active') && !ws.classList.contains('is-min')) panel.hidden = false;
+      };
+      window.addEventListener('chart:navigate', () => requestAnimationFrame(offer));
+      requestAnimationFrame(offer);
+    }
+  }
+  const panel = document.getElementById('usage-choice');
+  if (panel) setup(panel);
+</script>
+<style>
+  #usage-choice { position: fixed; z-index: 6; right: .65rem; bottom: 3.7rem; width: min(390px, calc(100% - 1.3rem)); background: var(--ws-paper); color: var(--ws-ink); border: 1px solid var(--ws-rim); box-shadow: 0 3px 16px #001b3044; padding: .85rem; font-size: .9rem; line-height: 1.4; }
+  #usage-choice p { margin: 0 0 .5rem; }
+  #usage-choice div { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+  #usage-choice a { margin-right: auto; text-decoration: underline; color: var(--ws-accent); }
+  :global(body:has(.game-active, #ws-launcher:not([hidden]), #boot-screen[open])) #usage-choice { display: none; }
+  @media print { #usage-choice { display: none; } }
+</style>

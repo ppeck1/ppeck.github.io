@@ -1,12 +1,14 @@
 ---
 import Workstation from '../components/workstation/Workstation.astro';
+import Analytics from '../components/Analytics.astro';
 import { profile } from '../lib/profile';
 
 interface Props {
-  page?: 'home' | 'project' | 'post';
+  page?: 'home' | 'project' | 'post' | 'profile';
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   ogType?: string;
   keywords?: string[];
   published?: Date;
@@ -15,8 +17,9 @@ interface Props {
 const {
   page = 'home',
   title = `${profile.name} — ${profile.headline} | E-MyR`,
-  description = 'Open Paul Peck’s professional chart. Explore clinical informatics, telephone triage, Epic documentation workflows and interactive software projects.',
-  image = '/assets/preview.png',
+  description = 'Paul Peck, RN, is a telephone triage nurse in Worthington, Ohio. Explore his clinical informatics portfolio, Epic documentation tools, case studies and résumé.',
+  image = profile.shareImage,
+  imageAlt,
   ogType = 'website',
   keywords = [],
   published
@@ -24,6 +27,8 @@ const {
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const imageURL = new URL(image, Astro.site);
+const defaultImage = image === profile.shareImage;
+const alt = defaultImage ? profile.shareAlt : imageAlt || title;
 const keywordContent = keywords.length > 0 ? keywords.join(', ') : undefined;
 ---
 
@@ -58,10 +63,14 @@ const keywordContent = keywords.length > 0 ? keywords.join(', ') : undefined;
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={imageURL} />
+    <meta property="og:image:alt" content={alt} />
+    {defaultImage && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></>}
     {published && <meta property="article:published_time" content={published.toISOString()} />}
     {keywords.map((keyword) => <meta property="article:tag" content={keyword} />)}
 
@@ -70,11 +79,14 @@ const keywordContent = keywords.length > 0 ? keywords.join(', ') : undefined;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageURL} />
+    <meta name="twitter:image:alt" content={alt} />
+    <link rel="alternate" type="application/rss+xml" title="Paul Peck, RN — Field notes" href="/blog/rss.xml" />
 
     <slot name="head" />
   </head>
   <body>
     <Workstation page={page}><slot /></Workstation>
+    {import.meta.env.PUBLIC_GA_MEASUREMENT_ID && <Analytics />}
   </body>
 </html>
 

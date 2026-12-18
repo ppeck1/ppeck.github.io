@@ -34,6 +34,8 @@ jobs:
         run: npm ci
 
       - name: Check publication boundaries and build
+        env:
+          PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
         run: npm run check
 
       - name: Upload artifact

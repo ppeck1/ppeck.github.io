@@ -10,6 +10,9 @@ const buildVersion = import.meta.env.PROD ? hashResume() : undefined;
 
 export const profile = {
   name: 'Paul Peck, RN',
+  path: '/clinical-informatics/',
+  shareImage: '/assets/paul-peck-clinical-informatics.png',
+  shareAlt: 'Paul Peck, RN — Clinical Informatics & Workflow Design. E-MyR beside a moonlit hospital campus.',
   headline: 'Clinical Informatics & Workflow Design',
   city: 'Worthington, Ohio',
   email: 'paultpeck@gmail.com',
@@ -24,3 +27,17 @@ export const profile = {
   },
   portrait: '/assets/portrait.webp',
 } as const;
+
+export function author(site: URL | undefined) {
+  return {
+    '@type': 'Person',
+    '@id': new URL('/#paul-peck', site).href,
+    name: 'Paul Peck',
+    honorificSuffix: 'RN',
+    url: new URL(profile.path, site).href,
+    image: new URL(profile.portrait, site).href,
+    jobTitle: 'Registered Nurse',
+    knowsAbout: ['Clinical informatics', 'Telephone triage', 'Epic documentation', 'Clinical workflow design'],
+    sameAs: [profile.linkedin, profile.github],
+  };
+}

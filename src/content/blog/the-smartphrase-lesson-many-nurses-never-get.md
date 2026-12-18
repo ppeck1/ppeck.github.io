@@ -46,7 +46,7 @@ That is not a failure of the nurse. It is a discoverability and education proble
 
 ## A Side Tool That Needed Its Own Spotlight
 
-The [SmartPhrase Builder](/projects/smartphrase-builder) did not begin as a standalone project.
+The [SmartPhrase Builder](/projects/smartphrase-builder/) did not begin as a standalone project.
 
 I was building something larger around clinical documentation and needed a clearer way to assemble SmartPhrase ideas. The builder started as a supporting tool: a small surface for organizing the pieces before moving the result into Epic.
 
@@ -130,4 +130,4 @@ It is that fewer people are excluded by the way technical knowledge is presented
 
 ---
 
-Related: [SmartPhrase Builder project](/projects/smartphrase-builder) | [Open the live builder](/demo/smartphrase-builder/) | [View the source on GitHub](https://github.com/ppeck1/epic-smartphrase-visual-builder)
+Related: [SmartPhrase Builder project](/projects/smartphrase-builder/) | [Open the live builder](/demo/smartphrase-builder/) | [View the source on GitHub](https://github.com/ppeck1/epic-smartphrase-visual-builder)

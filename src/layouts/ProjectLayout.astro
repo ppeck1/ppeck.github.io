@@ -5,6 +5,7 @@ import PreflightCase from '../components/PreflightCase.astro';
 import { demoRoute, directoryDemo } from '../lib/demo-routes.mjs';
 import { publishedGames } from '../lib/games';
 import { caseFormats } from '../lib/project-directory';
+import { author, profile } from '../lib/profile';
 
 interface Props {
   title: string;
@@ -59,19 +60,15 @@ const programmingLanguage = tags
 
 const projectSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareSourceCode',
+  '@type': github || programmingLanguage.length ? 'SoftwareSourceCode' : 'CreativeWork',
   name: title,
   description,
   url: new URL(Astro.url.pathname, Astro.site).href,
   dateCreated: date.toISOString().split('T')[0],
   keywords: tags.join(', '),
-  image: image ? new URL(image, Astro.site).href : undefined,
+  image: new URL(image || profile.shareImage, Astro.site).href,
   mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
-  author: {
-    '@type': 'Person',
-    name: 'Paul Peck',
-    url: 'https://ppeck.me',
-  },
+  author: author(Astro.site),
 };
 if (github) projectSchema.codeRepository = github;
 if (programmingLanguage.length === 1) {
@@ -81,7 +78,7 @@ if (programmingLanguage.length === 1) {
 }
 ---
 
-<Layout page="project" title={`${title} — Paul Peck`} description={description} image={image} ogType="article" keywords={[title, ...tags]} published={date}>
+<Layout page="project" title={`${title} — Paul Peck, RN`} description={description} {image} {imageAlt} ogType="article" keywords={[title, ...tags]} published={date}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(projectSchema)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify({
     '@context': 'https://schema.org',

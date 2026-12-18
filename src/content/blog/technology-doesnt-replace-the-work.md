@@ -64,7 +64,7 @@ I kept encountering that same failure mode in different systems.
 
 ## Completion Is Not Readiness
 
-I have been developing [Project Atlas](/projects/project-atlas) as a state-reconciliation system for complex work. It brings together tasks, planning documents, repositories, decisions, and deliverables to create a more reliable picture of whether a project is actually ready to move forward.
+I have been developing [Project Atlas](/projects/project-atlas/) as a state-reconciliation system for complex work. It brings together tasks, planning documents, repositories, decisions, and deliverables to create a more reliable picture of whether a project is actually ready to move forward.
 
 At first, the problem looked like project management. I had work queues, documents, code, open questions, and deliverables. A sufficiently organized task tracker seemed like the answer.
 
@@ -89,7 +89,7 @@ Readiness depends on the coherence of the surrounding state, not merely the numb
 
 ## Retrieval Is Not Evidence
 
-[Bag of Holding](/projects/bag_of_holding) is a knowledge system I built and govern to separate working context from accepted evidence.
+[Bag of Holding](/projects/bag_of_holding/) is a knowledge system I built and govern to separate working context from accepted evidence.
 
 Most knowledge tools optimize for retrieval. They promise to help people find more information, faster. That is useful, but retrieval is only one part of trustworthy knowledge work.
 
@@ -118,7 +118,7 @@ Trustworthy AI will not come from making models sound increasingly certain. It w
 
 ## Generation Is Not Acceptance
 
-[Coheronia](/projects/coheronia) is a survival-settlement game I use as a test bed for AI-assisted development under real production constraints.
+[Coheronia](/projects/coheronia/) is a survival-settlement game I use as a test bed for AI-assisted development under real production constraints.
 
 AI tools made it possible to produce code, interface assets, documentation, visual elements, and implementation options rapidly. That acceleration was real, but it also changed the scarce resource. More material reached the review stage than could be responsibly accepted without a disciplined process.
 
@@ -229,4 +229,4 @@ It is also where I am most useful.
 
 ---
 
-Related work: [Project Atlas](/projects/project-atlas) | [Bag of Holding](/projects/bag_of_holding) | [Coheronia](/projects/coheronia)
+Related work: [Project Atlas](/projects/project-atlas/) | [Bag of Holding](/projects/bag_of_holding/) | [Coheronia](/projects/coheronia/)

@@ -16,7 +16,7 @@ The public portfolio is a useful example. The live site can be structurally soli
 
 That is not a writing problem. It is a workflow problem.
 
-[Project Atlas](/projects/project-atlas) exists partly because of that class of failure. It asks what is active, what is blocked, what needs action, and what should be handed off. [Dev Launchpad](/projects/dev-launchpad) asks a related operational question: how do I reopen the actual work context without reconstructing it every time?
+[Project Atlas](/projects/project-atlas/) exists partly because of that class of failure. It asks what is active, what is blocked, what needs action, and what should be handed off. [Dev Launchpad](/projects/dev-launchpad/) asks a related operational question: how do I reopen the actual work context without reconstructing it every time?
 
 Currentness needs a loop:
 

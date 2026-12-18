@@ -26,7 +26,7 @@ That means:
 - tool calls are logged and bounded
 - project state is inspectable before it is exported or sent elsewhere
 
-This is why [Bag of Holding](/projects/bag_of_holding) treats knowledge as a governed lifecycle, why [Project Atlas](/projects/project-atlas) keeps the daily work ledger local, and why [Reader](/projects/reader-app) deliberately avoids network permission.
+This is why [Bag of Holding](/projects/bag_of_holding/) treats knowledge as a governed lifecycle, why [Project Atlas](/projects/project-atlas/) keeps the daily work ledger local, and why [Reader](/projects/reader-app/) deliberately avoids network permission.
 
 The pattern is clinical, too. In healthcare workflows, the dangerous failure is often not that no one acted. It is that no one can later tell which statement was authoritative, which handoff was current, or which decision changed the state.
 

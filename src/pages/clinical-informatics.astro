@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { author, profile } from '../lib/profile';
+import { directoryDemo } from '../lib/demo-routes.mjs';
+
+const description = 'Paul Peck, RN, builds clinical documentation and handoff tools in Worthington, Ohio. Try his SmartPhrase editor and explore a simulated medical review.';
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: new URL(profile.path, Astro.site).href,
+  name: 'Paul Peck, RN — Clinical Informatics',
+  description,
+  mainEntity: {
+    ...author(Astro.site),
+    description: profile.headline,
+    address: { '@type': 'PostalAddress', addressLocality: 'Worthington', addressRegion: 'OH', addressCountry: 'US' },
+  },
+};
+---
+<Layout page="profile" title="Paul Peck, RN | Clinical Informatics in Worthington, Ohio" {description}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(schema)} />
+  <article class="clinical">
+    <header>
+      <p class="ws-kicker">{profile.name} · {profile.city}</p>
+      <h1>Clinical informatics in practice</h1>
+      <p>As a telephone triage nurse, I write for the clinician who will open the chart after me. When a patient calls back, that person needs to know what changed, what we promised and who owns the next step.</p>
+      <div class="actions">
+        <a class="ws-btn primary" href="/#documents">View résumé</a>
+        <a class="ws-btn" href="/#history">Work history</a>
+        <a class="ws-btn" href="/#contact">Contact Paul</a>
+      </div>
+    </header>
+    <section>
+      <h2>What belongs in an Epic template?</h2>
+      <p>I created shared SmartPhrases, SmartLists and setup guides for a team of 30+ clinicians. A follow-up note illustrates a decision behind that work. The greeting can be reused, but the interval needs to come from the patient’s plan.</p>
+      <p>In my independent SmartPhrase Builder, you can edit a sample note and preview what a writer would copy into Epic. The demo runs separately from Epic. Use fictional data only.</p>
+      <div class="links">
+        <a href={directoryDemo('/demo/smartphrase-builder/')}>Open SmartPhrase Builder →</a>
+        <a href="/projects/smartphrase-builder/">Read the case study</a>
+      </div>
+    </section>
+    <section>
+      <h2>When should a handoff reopen?</h2>
+      <p>In rehabilitation case management, I kept care plan changes, discharge barriers and next steps together for up to 18 patients at a time. In Preflight, I explored what happens when a new record arrives after a nurse hands off a review to a flight surgeon.</p>
+      <div class="links">
+        <a href={directoryDemo('/demo/preflight-review/')}>Open Leo’s fictional chart →</a>
+        <a href="/projects/preflight-review/">Read the Preflight case study</a>
+      </div>
+    </section>
+    <section>
+      <h2>Who covered the break?</h2>
+      <p>An assignment sheet can tell you who was scheduled for relief. To find out who took over, I traced the language in Washington hospital labor agreements to the handoff and break records a reviewer would need.</p>
+      <div class="links">
+        <a href="/projects/hospital-break-coverage/">Read the staffing analysis →</a>
+        <a href="/#projects">Explore all projects</a>
+      </div>
+    </section>
+  </article>
+</Layout>
+<style>
+  .clinical { max-width: 760px; margin: auto; padding: var(--ws-pad); line-height: 1.55; }
+  h1, h2, p { margin: 0; }
+  h1 { margin-top: .5rem; font-size: clamp(1.6rem, 5cqw, 2.25rem); line-height: 1.15; }
+  p + p, h1 + p, h2 + p, .actions { margin-top: .8rem; }
+  section { margin-top: 1.2rem; border-top: 1px solid var(--ws-line); padding-top: 1rem; }
+  h2 { font-size: 1.18rem; line-height: 1.35; }
+  .actions, .links { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .links { margin-top: .45rem; gap: 0 1.25rem; }
+  .links a { color: var(--ws-accent); padding: .5rem 0; text-decoration: underline; text-underline-offset: .2em; font-weight: 600; }
+</style>

@@ -23,6 +23,18 @@ My chart and Projects open the same full clinical demos. Share `/#project-smartp
 
 ## Verification
 
+The public professional profile is at `/clinical-informatics/`. Keep that route in the sitemap and preserve direct links to the profile, published case studies and posts. Workstation fragments such as `/#summary` select a view of the homepage. Each separately indexed page must have its own canonical URL, title, description and linked author. The postbuild script updates links and matching canonicals in the exported Coheronia guides without modifying the imported game files.
+
+### Search and measurement
+
+Use the verified ppeck.me domain in Search Console. Submit `https://ppeck.me/sitemap-index.xml` after significant changes and inspect the homepage and clinical profile. Check search terms, pages, impressions and clicks separately from opt-in visits in Analytics.
+
+GitHub Pages reads the public GA4 web stream ID from the repository Actions variable `PUBLIC_GA_MEASUREMENT_ID` at build time. The stream must belong to ppeck.me. Leave it blank to disable Analytics and the preferences UI. Changing it requires a rebuild. Do not put credentials or API secrets in this variable.
+
+Use standard page loads and disable enhanced history, click, search, form and file-download measurement for this stream. The site records its own fixed events for `portfolio_section`, `demo_open`, `resume_open`, `resume_download`, `contact_email` and `contact_linkedin`. No demo field contents or addresses are event parameters. Check Realtime after opting in at ppeck.me. To test opt-out, use Analytics preferences in the E-MyR menu. Localhost, opt-out and browser privacy signals should never load the tag.
+
+### Build checks
+
 Browser demos use the same window controls as games. Register each new app in
 `src/lib/demo-routes.mjs` and point its project and article links at the demo.
 Keep the original links for readers with scripts disabled. The workstation

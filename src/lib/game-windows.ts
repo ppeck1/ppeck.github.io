@@ -194,6 +194,7 @@ export function mountDesktopWindows(root: HTMLElement) {
     const app = games.get(slug)!;
     // A launch inside the same window should not replace the restore target.
     app.open(source && !app.frame.contains(source) ? source : undefined, url);
+    if (url !== 'folder') window.dispatchEvent(new CustomEvent('portfolio:demo', { detail: slug }));
   }
 
   root.addEventListener('click', event => {

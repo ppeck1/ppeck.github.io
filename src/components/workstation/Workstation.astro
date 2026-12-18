@@ -7,10 +7,10 @@ import WindowBar from './WindowBar.astro';
 import { publishedGames } from '../../lib/games';
 const games = await publishedGames();
 
-interface Props { page: 'home' | 'project' | 'post' }
+interface Props { page: 'home' | 'project' | 'post' | 'profile' }
 const { page } = Astro.props;
 const home = page === 'home';
-const section = home ? 'summary' : page === 'project' ? 'projects' : 'notes';
+const section = home ? 'summary' : page === 'project' ? 'projects' : page === 'post' ? 'notes' : 'profile';
 const url = (anchor: string) => (home ? '#' : '/#') + anchor;
 const shortcuts = [
   ['summary', 'My chart', 'epc'],
@@ -52,7 +52,7 @@ const tabs = [
       <div class="ws-bar">
         <svg aria-hidden="true"><use href="#epc" /></svg>
         <b>E-MyR</b>
-        <span id="ws-title" aria-live="polite">{home ? 'Chart preview' : page === 'post' ? 'Field note' : 'Project case'}</span>
+        <span id="ws-title" aria-live="polite">{home ? 'Chart preview' : page === 'post' ? 'Field note' : page === 'profile' ? 'Professional profile' : 'Project case'}</span>
         <button type="button" class="ws-bevel" id="ws-min" aria-label="Minimize window" title="Minimize window">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12h12v2H2z" /></svg>
         </button>
@@ -63,7 +63,7 @@ const tabs = [
       </div>
       <div class="ws-paper">
         <header class="ws-profile">
-          <a href={url('summary')} aria-label="Paul Peck, RN — chart summary">
+          <a href={home || page === 'profile' ? url('summary') : profile.path} aria-label={home || page === 'profile' ? 'Paul Peck, RN — chart summary' : 'Paul Peck, RN — professional profile'}>
             <img src={profile.portrait} alt="" width="54" height="54" />
             <div><strong>{profile.name}</strong><span>{profile.headline}</span></div>
           </a>
@@ -128,6 +128,7 @@ const tabs = [
       <hr />
       <a href={profile.resume} download="Paul-Peck-RN.pdf">Download résumé (PDF)</a>
       <button id="ws-center" type="button">Center window</button>
+      {import.meta.env.PUBLIC_GA_MEASUREMENT_ID && <button id="usage-settings" type="button" hidden>Analytics preferences</button>}
       <button id="dock-restart" type="button">Replay startup</button>
     </nav>
     <button type="button" class="ws-bevel" id="ws-task" aria-label={profile.name} aria-controls="chart-window" aria-expanded="true">

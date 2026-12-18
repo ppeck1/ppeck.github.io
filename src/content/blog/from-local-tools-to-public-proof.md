@@ -20,9 +20,9 @@ The answer is not to inflate them into products. The answer is to show:
 - what the repo says is current
 - what is intentionally out of scope
 
-[Codex Reanimator](/projects/codex-reanimator) is a good example. It is not positioned as a universal publishing suite. It is a recovery workstation for messy HTML-to-Markdown conversion with provenance, assets, warnings, and manifests preserved.
+[Codex Reanimator](/projects/codex-reanimator/) is a good example. It is not positioned as a universal publishing suite. It is a recovery workstation for messy HTML-to-Markdown conversion with provenance, assets, warnings, and manifests preserved.
 
-[Reader](/projects/reader-app) is similar. It is not a mobile IDE. It is a local-only text editor that refuses ads, accounts, analytics, cloud sync, and network permission.
+[Reader](/projects/reader-app/) is similar. It is not a mobile IDE. It is a local-only text editor that refuses ads, accounts, analytics, cloud sync, and network permission.
 
 That restraint is part of the signal.
 

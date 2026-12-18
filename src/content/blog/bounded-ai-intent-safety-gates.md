@@ -12,7 +12,7 @@ The important question in an AI system is not "can the model do it?"
 
 It is "what path must the output pass through before it changes the world?"
 
-That is the design question behind [Governed Robot Shell](/projects/governed-robot-shell) and [Metis Head](/projects/metis-head).
+That is the design question behind [Governed Robot Shell](/projects/governed-robot-shell/) and [Metis Head](/projects/metis-head/).
 
 In the robot shell, text is not action. Text becomes intent. Intent maps to one finite action. That action passes a safety check. Only then does a body backend receive anything.
 
