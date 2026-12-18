@@ -94,6 +94,16 @@ for (const file of files) {
 await assert.rejects(access('dist/projects/coheron/index.html'), 'Draft Coheron case must not be generated');
 assert.deepEqual(indexed, listed, 'Every sitemap URL must have a matching public page');
 assert.equal(linkedDemos.size, 10, 'Check the published browser demo inventory');
+// The profile links directly to standalone examples outside the workstation menu.
+for (const [slug, markers] of [
+  ['smartphrase-template', ['id="tryMode"', 'id="practiceText"', 'id="finishedNotes"']],
+  ['atlas-workshop', ['id="work"', 'Add a night session', 'Use the recording']],
+  ['seed-swap', ['id="viewer"', 'See the source', 'Compare the update']],
+]) {
+  const demo = await readFile(`dist/demo/${slug}/index.html`, 'utf8');
+  for (const marker of markers) assert.ok(demo.includes(marker), `Missing ${marker} in ${slug}`);
+  assert.doesNotMatch(demo, /Review\.html|127\.0\.0\.1|localhost:/i, `Local preview reference in ${slug}`);
+}
 for (const slug of ['resume-tailor','project-atlas','mathematical-expression-atlas']) {
   const page = await readFile('dist/projects/' + slug + '/index.html', 'utf8');
   assert.ok(page.includes('data-example="' + slug + '"') && page.includes('data-project-key="' + slug + '"'));

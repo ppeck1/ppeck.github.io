@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Bag of Holding · Follow a seed swap flyer</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f8f8;--text:#122931;--secondary:#496269;--panel:#fff;--subpanel:#eef3f3;--border:#cbd8d9;--green:#066858;--greenbg:#d6f3e9;--gold:#825012;--goldbg:#fff0c8;--action:#096952;--onaction:white;--focus:#3679ca;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--mono:ui-monospace,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0e161e;--text:#f1f6f6;--secondary:#aabcc5;--panel:#15232e;--subpanel:#1b2d39;--border:#344954;--green:#8befd1;--greenbg:#164036;--gold:#ffdb8c;--goldbg:#47361e;--action:#79e4c7;--onaction:#072928;--focus:#95c5ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--sans)}
+a{color:var(--green);text-underline-offset:3px}
+button,a{touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;cursor:pointer;border:0}
+button:hover,a:hover{filter:brightness(1.1);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+[hidden]{display:none!important}
+svg{flex-shrink:0}
+header{background:var(--panel);border-bottom:1px solid var(--border)}
+main,header nav,footer{max-width:1080px;padding-inline:28px;margin:auto}
+header nav,.tools,.byline,.line,.file,.step-row{display:flex;align-items:center;gap:10px}
+header nav{height:64px}
+header a,header button,.download,.file>span{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:14px;font-weight:600}
+header a,header button{color:var(--secondary);padding:8px 0}
+header button{margin-left:auto}
+header strong{display:flex;align-items:center;gap:9px;margin-left:8px;border-left:1px solid var(--border);padding-left:17px;line-height:24px}
+header strong svg{color:var(--green)}
+.intro{padding:32px 0 25px}
+h1,h2,h3,p{margin:0}
+.eyebrow,.step{font:600 12px/1.4 var(--mono);letter-spacing:1.35px;text-transform:uppercase}
+.eyebrow{color:var(--green)}
+h1{font-weight:700;font-size:clamp(29px,3.5vw,44px);letter-spacing:-.035em;line-height:1.16;margin:8px 0 9px;text-wrap:balance}
+.intro p,.note,footer{color:var(--secondary)}
+.intro p{max-width:72ch}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:clamp(24px,4vw,60px);align-items:start}
+.decision{padding-top:6px;min-width:0}
+.step-row{justify-content:space-between;gap:15px;color:var(--secondary);margin-bottom:20px}
+.progress{display:flex;gap:6px;flex:1;max-width:148px}
+.progress i{height:4px;background:var(--border);border-radius:2px;flex:1}
+.progress .filled{background:var(--green)}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.21;letter-spacing:-.03em;margin:7px 0 12px}
+.decision p{margin:0 0 16px;max-width:52ch}
+.answer{min-width:0}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.25;background:var(--greenbg);color:var(--green);border-radius:6px;padding:6px 9px}
+.pending{background:var(--goldbg);color:var(--gold)}
+.action,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:12px;font-weight:600;padding:10px 16px;min-height:44px;font-size:15px;border-radius:8px;text-decoration:none}
+.action{background:var(--action);color:var(--onaction);border:1px solid transparent}
+.secondary{border:1px solid var(--border);background:var(--panel)}
+.action:hover,.secondary:hover{text-decoration:none;box-shadow:0 3px 9px #09293916}
+.secondary:hover{background:var(--subpanel)}
+.tools{flex-wrap:wrap;margin:20px 0}
+.text-button{color:var(--green);display:inline-flex;align-items:center;gap:6px;padding:6px 0;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+blockquote{margin:13px 0;padding:10px 16px;border-left:3px solid var(--green);font:20px/1.4 Georgia,serif;background:var(--subpanel)}
+.diff{margin:15px 0;padding:0;display:grid;gap:9px}
+.diff button{flex-wrap:wrap;justify-content:space-between;text-align:left;background:var(--panel);padding:12px;border-radius:9px;border:1px solid var(--border)}
+.diff button[aria-pressed=true]{box-shadow:0 0 0 1px var(--green);border-color:var(--green)}
+.diff .version{font-size:13px;line-height:1.4;color:var(--secondary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.diff strong{font-size:17px}
+.diff button:hover{background:var(--subpanel)}
+.history{border-top:1px solid var(--border);padding:15px 0 0;margin-top:20px}
+.history summary{font-weight:600;font-size:14px;cursor:pointer}
+.history ol{margin:10px 0 0;padding:0;font-size:14px;list-style:none}
+.history li{display:grid;grid-template-columns:72px 1fr;gap:4px;line-height:1.5;padding:5px 0}
+.history li span{color:var(--secondary)}
+.viewer{min-width:0;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--panel);box-shadow:0 6px 26px #0b22320c}
+.file{justify-content:space-between;padding:12px 18px;min-height:49px}
+.file>span{font:13px var(--mono);color:var(--secondary);letter-spacing:-.18px;overflow-wrap:anywhere}
+.download{font-size:13px}
+.paper{position:relative;margin:0 12px 10px;padding:25px clamp(19px,2.5vw,32px);color:#203e34;background:#fbf5df;border-radius:5px;border:1px solid #e7dbbd}
+.paper h3{font:700 clamp(28px,3vw,37px)/1.03 Georgia,serif;letter-spacing:-.035em;color:#234734}
+.paper h3 span{display:block}
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid #bbbea3}
+.paper .eyebrow{color:#416051;font-size:11px;padding-bottom:8px;letter-spacing:1px}
+.paper .sprout{width:clamp(68px,7vw,90px);height:auto}
+.paper section{margin:10px 0 0;font:17px/1.43 Georgia,serif}
+.paper h4{font:700 14px var(--sans);margin:0 0 3px}
+.paper mark{color:inherit;background:none;border-radius:2px}
+.paper .cited{background:#f9d365;box-shadow:0 0 0 2px #f9d365;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.byline{padding:4px 18px 14px;font-size:13px;justify-content:space-between;flex-wrap:wrap;color:var(--secondary)}
+footer{font-size:13px;display:flex;justify-content:space-between;gap:18px;align-items:start;border-top:1px solid var(--border);padding:16px 0 30px;margin:26px auto 0;max-width:min(1024px,100% - 56px)}
+footer a{white-space:nowrap}
+.return{display:none}
+.guided header a{display:none}
+.guided header strong{border:none;margin:0;padding:0}
+.guided .intro .eyebrow{display:none}
+.guided .intro h1{margin-top:0}
+.step-row{scroll-margin-top:12px}
+.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:811px) and (max-height:720px){
+ header nav{height:48px}
+ .intro{padding:14px 0 16px}
+ .intro p{max-width:88ch;font-size:15px}
+ h1{font-size:32px;margin:6px 0}
+ h2{font-size:27px}
+ .file{min-height:41px;padding-block:8px}
+ .step-row{margin-bottom:10px}
+ .paper{padding-block:15px}
+ .paper .sprout{width:66px}
+ .masthead{padding-bottom:10px;margin-bottom:10px}
+ .paper h3{font-size:29px}
+ .paper section{font-size:16px;margin-top:8px}
+ .decision p{margin-bottom:10px}
+ .tools,.diff{margin:12px 0}
+ .diff button{padding:9px 12px}
+ .history{margin-top:14px;padding-top:10px}
+ footer{margin-top:16px;padding-block:12px}
+}
+@media(max-width:810px){
+ main,header nav{padding-inline:19px}
+ .spread{grid-template-columns:1fr;gap:20px}
+ main{max-width:600px}
+ .intro{padding:24px 0 16px}
+ .decision{display:contents}
+ .decision .step-row{margin:0 -1px -8px}
+ .answer{order:1}
+ .viewer{order:2}
+ .history{order:3;margin:0}
+ .return{display:block;margin:0 auto 10px;font-size:14px;font-weight:600;color:var(--green);padding:8px 12px}
+ .tools{margin:16px 0 0}
+ .file{padding-inline:12px}
+ footer{max-width:calc(100% - 38px);flex-wrap:wrap;gap:10px}
+ .paper{padding:20px}
+ .paper .sprout{width:80px}
+ .intro p{font-size:15px}
+}
+@media(max-width:490px){
+ header nav{height:55px;gap:6px}
+ header strong{font-size:14px;margin-left:3px;padding-left:10px}
+ header strong svg{display:none}
+ header a,header button{font-size:13px;gap:4px}
+ .byline{padding-inline:12px;gap:6px}
+ .action,.secondary{width:100%}
+ .history li{grid-template-columns:62px 1fr}
+ .paper{margin-inline:8px;padding:16px}
+ .paper .sprout{width:65px}
+ .file>span{font-size:12px}
+ .diff button{padding:10px}
+ .diff .version{gap:5px}
+ .diff .status{font-size:12px}
+}
+@media(max-width:365px){header strong{display:none}.file>span svg,.download svg{display:none}.paper .sprout{width:54px}.file>span{font-size:11px}.paper h3{font-size:26px}.paper section{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.cited{animation:highlight .32s ease-out}@keyframes highlight{from{background-color:#ffefb1}to{background-color:#f9d365}}}
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="Demo navigation">
+<a id="back" href="https://github.com/ppeck1"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h12"/></svg>GitHub profile</a>
+<strong><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3h5v18H3zM8 5h5v16H8zM14 5l4-1 4 16-4 1zM3 8h5M8 16h5M17 16l4-1"/></svg>Bag of Holding</strong>
+<button type="button" data-go="reset"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 2v5h5M2 7a6 6 0 1 1 1 5"/></svg>Start over</button>
+</nav>
+</header>
+<main>
+<div class="intro">
+<div class="eyebrow">Bag of Holding · Interactive example</div>
+<h1>Where do we meet if it rains?</h1>
+<p>You’re texting volunteers for Saturday’s seed swap. Two copies of the flyer give different locations. Which one did the organizer approve?</p>
+</div>
+<div class="spread">
+<div class="decision">
+<div class="step-row"><span class="step" id="step"></span><span class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+<div class="answer" id="answer"></div>
+<details class="history" id="history">
+<summary>Document history</summary>
+<ol>
+<li><span>May 10</span><div>Mina, the event organizer, approved version 1 with the Garden Room as the rain location.</div></li>
+<li><span>May 13</span><div>Jules saved version 2 with a new room. The change went to review.</div></li>
+<li id="decision" hidden><span>May 14</span><div id="log"></div></li>
+</ol>
+</details>
+</div>
+<aside class="viewer" id="viewer" aria-label="Original seed swap flyer">
+<div class="file">
+<span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 1h8l4 4v12H2zM10 1v5h4M5 9h6m-6 3h5"/></svg><span id="file"></span></span>
+<a class="download" id="download" download><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/></svg>Download</a>
+</div>
+<article class="paper" aria-labelledby="flyer-title">
+<div class="masthead">
+<div><div class="eyebrow">Clover Hill Garden Club</div><h3 id="flyer-title">Saturday<span>seed swap</span></h3></div>
+<svg class="sprout" viewBox="0 0 52 48" role="img" aria-label="Small seedling in front of the rising sun" shape-rendering="crispEdges">
+<path fill="#edba51" d="M18 2h16v2h5v3h4v4h3v5h2v13h-2v5h-4v4H10v-4H6v-5H4V16h2v-5h3V7h4V4h5z"/>
+<path fill="#ffe5a1" d="M4 23h44v2H4zm5 5h36v1H9zM10 10h12v2H10z"/>
+<path fill="#466c48" d="M24 38V25h-6v-2h-6v-3H9v-4h-2v-5h9v2h4v2h3v3h2v5h2v-9h3v-4h4V8h9v5h-2v5h-3v2h-6v2h-4v16z"/>
+<path fill="#739453" d="M7 11h9v2h4v2h3v3h2v5h-2v-2h-4v-3h-4v-3h-5v-2H7zM27 14h3v-4h4V8h9v2h-7v3h-3v3h-3v3h-3z"/>
+<path fill="#275139" d="M24 37V27h-2v-4h-3v-2h-3v-2h-2v-2h3v2h3v2h3v2h2v-4h2v-3h3v-2h3v-2h3v2h-2v2h-3v3h-2v5h-2v13z"/>
+<path fill="#a25c39" d="M3 40h7v-3h6v-2h7v-2h9v2h7v2h6v3h5v4H3z"/>
+<path fill="#744435" d="M0 43h52v3H0zm7-3h6v-2h4v3H7zm23-5h4v2h-4zm8 5h5v1h-5zM20 39h3v2h-3z"/>
+</svg>
+</div>
+<section><h4>When and where</h4><p>Saturday, May 15, from 10 a.m. to noon in the community center courtyard.</p></section>
+<section id="rain"><h4>Rain plan</h4><p><mark id="quote"></mark></p></section>
+<section><h4>What to bring</h4><p>Bring labeled seeds to share or just come along. We’ll have envelopes and pencils for everyone.</p></section>
+</article>
+<div class="byline"><span id="approval"></span><span id="reviewer"></span></div>
+<button class="return" id="return" data-go="return" type="button">↑ Back to the answer</button>
+</aside>
+</div>
+<div class="sr" role="status" id="notice"></div>
+</main>
+<footer><p>This browser example uses a fictional flyer and simulated review decisions. The full app runs locally on your computer.</p><a href="https://github.com/ppeck1/Bag-of-Holding" target="_blank" rel="noopener noreferrer">View the code ↗</a></footer>
+<script>
+const $ = id => document.getElementById(id);
+document.body.classList.toggle('guided',window.self!==window.top);
+const rooms = ['Garden Room', 'West Hall'];
+const quotes = ['If it rains, meet in the Garden Room.', 'If it rains, meet in West Hall.'];
+const steps = ['Find the answer','Trace the source','Review the change','See the result'];
+const arrow = '<span aria-hidden="true">→</span>';
+const action = (id,text) => '<button type="button" data-go="'+id+'" class="action">'+text+arrow+'</button>';
+const other = (id,text) => '<button type="button" data-go="'+id+'" class="secondary">'+text+'</button>';
+const textBtn = (id,text) => '<button type="button" data-go="'+id+'" class="text-button">'+text+'</button>';
+const badge = (label,pending=false) => '<span class="status'+(pending?' pending':'')+'">'+label+'</span>';
+let step=0, approved=0, viewing=0, download='';
+function versionRows(){
+  return '<div class="diff" role="group" aria-label="Choose a version to read">'+rooms.map((room,i)=>
+    '<button type="button" class="line" data-go="v'+(i+1)+'" aria-pressed="'+(viewing===i)+'"><span class="version">v'+(i+1)+' · May '+(i?'13':'10')+' '+badge(i===approved?'Approved':i?'Draft':'Previous',i!==approved)+'</span><strong>'+room+'</strong></button>'
+  ).join('')+'</div>';
+}
+function showSource(v){
+  viewing=v;
+  const name='seed-swap-v'+(v+1)+'.md';
+  $('file').textContent=name;
+  $('quote').textContent=quotes[v];
+  $('quote').classList.toggle('cited',step>0);
+  $('approval').innerHTML=badge('v'+(v+1)+' · '+(v===approved?'Approved':v?'Awaiting review':'Previous version'),v!==approved);
+  $('reviewer').textContent=v===0?'Mina · May 10':approved?'You · May 14':'Jules · May 13';
+  const raw=['# Saturday seed swap','Clover Hill Garden Club',...Array.from(document.querySelectorAll('.paper section'),s=>'## '+s.querySelector('h4').textContent+'\n\n'+s.querySelector('p').textContent)].join('\n\n')+'\n';
+  if(download) URL.revokeObjectURL(download);
+  download=URL.createObjectURL(new Blob([raw],{type:'text/markdown;charset=utf-8'}));
+  $('download').href=download;
+  $('download').download=name;
+  $('download').setAttribute('aria-label','Download '+name);
+  document.querySelectorAll('.diff button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===v)));
+}
+function render(){
+  $('step').textContent=(step+1)+' / 4   '+steps[step];
+  $('return').textContent=step===2?'↑ Back to the decision':'↑ Back to the answer';
+  document.querySelectorAll('.progress i').forEach((e,i)=>e.classList.toggle('filled',i<=step));
+  let html='';
+  if(step===0){
+    html=badge('Approved answer')+'<h2>Garden Room</h2><p>The newest flyer says West Hall. Bag of Holding points to the version Mina, the organizer, reviewed.</p><div class="tools">'+action('source','See the source')+'</div>';
+  }else if(step===1){
+    html='<h2>It’s in the rain plan.</h2><p>Mina approved version 1 on May 10. Here’s the exact line from the flyer.</p><blockquote>“'+quotes[0]+'”</blockquote><p class="note">On May 13, Jules edited one sentence. The edit still needs a reviewer.</p><div class="tools">'+action('compare','Compare the update')+other('read','Read the flyer')+'</div>';
+  }else if(step===2){
+    html='<h2>One sentence changed.</h2><p>Switch between the two copies to see the line in context.</p>'+versionRows()+'<p>You’re the reviewer. Mina just confirmed the booking for West Hall. Which room should the library show?</p><div class="tools">'+action('approve','Approve West Hall')+other('hold','Keep Garden Room')+'</div>';
+  }else{
+    html=badge('Approved answer')+'<h2>'+rooms[approved]+'</h2><p>'+(approved?'Your approval changed the answer. The citation now points to the second flyer. The first copy is still in the history.':'You left the new wording on hold. The answer still points to the first flyer, even though a newer file exists.')+'</p>'+versionRows()+'<div class="tools">'+textBtn('read','Read the highlighted line')+textBtn('compare','Revisit the decision')+'</div>';
+  }
+  $('answer').innerHTML=html;
+  $('answer').querySelector('h2').tabIndex=-1;
+  $('decision').hidden=step!==3;
+  $('history').open=step===3;
+  $('log').textContent=approved?'You approved version 2. The answer now cites West Hall.':'You kept version 1. Version 2 is still a draft.';
+  showSource(viewing);
+}
+function focusAt(el,scroll){
+  el.tabIndex=-1;
+  el.focus({preventScroll:true});
+  if(scroll)el.scrollIntoView({block:'center'});
+}
+document.addEventListener('click',e=>{
+  const trigger=e.target.closest('[data-go]');
+  if(!trigger)return;
+  const go=trigger.dataset.go;
+  const narrow=matchMedia('(max-width:810px)').matches;
+  if(go==='v1'||go==='v2'){
+    showSource(go==='v1'?0:1);
+    $('notice').textContent='Version '+(viewing+1)+'. '+quotes[viewing];
+    if(narrow)focusAt($('rain'),true);
+    return;
+  }
+  if(go==='read'){focusAt($('rain'),true);return}
+  if(go==='return'){focusAt($('answer').querySelector('h2'),false);$('step').scrollIntoView({block:'start'});return}
+  if(go==='reset'){step=0;approved=0;viewing=0}
+  if(go==='source'){step=1;viewing=0}
+  if(go==='compare'){step=2;approved=0;viewing=1}
+  if(go==='approve'||go==='hold'){step=3;approved=go==='approve'?1:0;viewing=approved}
+  render();
+  $('notice').textContent=$('step').textContent+'. '+$('answer').querySelector('h2').textContent;
+  focusAt($('answer').querySelector('h2'),false);
+  if(step===0)window.scrollTo(0,0);
+  else if(narrow||$('step').getBoundingClientRect().top<0)$('step').scrollIntoView({block:'start'});
+});
+render();
+</script>
+</body>
+</html>

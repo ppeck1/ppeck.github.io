@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Project Atlas · The night shift workshop</title>
+<style>
+:root {
+ color-scheme:light dark;
+ --bg:#f3f6f8;--panel:#fff;--ink:#162b3c;--muted:#50667a;--line:#cdd9e2;
+ --mint:#067468;--accent:#006659;--on:#fff;--greenbg:#e3f6ed;
+ --blue:#225aac;--bluebg:#eaf1ff;--amber:#905500;--amberbg:#fff1d4;
+ --mark:#086acc;--shade:0 4px 20px #17334b08;
+ font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#0d141e;--panel:#141f2c;--ink:#eff6fe;--muted:#abbdd1;--line:#344758;
+ --mint:#64e6c5;--accent:#78e2c8;--on:#092821;--greenbg:#103e37;
+ --blue:#99c4ff;--bluebg:#183354;--amber:#ffcf76;--amberbg:#493513;
+ --mark:#9dd6ff;--shade:none}
+}
+*{box-sizing:border-box}
+body,p,h1,h2,h3,ol,ul{margin:0}
+body{background:var(--bg);color:var(--ink);padding:0 22px 36px}
+main,header,footer{max-width:1020px;margin-inline:auto}
+header,footer,.row,.choice,.status,.progress,.roster,.band,.brand,.sample,.flow,.header-left{display:flex;align-items:center}
+header,footer,.row,.roster,.progress,.band{justify-content:space-between;gap:12px}
+header{padding:19px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:17px;font-weight:700;gap:10px}
+.header-left{gap:18px;flex-wrap:wrap}
+.sample{font-size:13px;color:var(--muted)}
+a,button{touch-action:manipulation}
+a{color:var(--mint);font-weight:600;text-underline-offset:3px}
+header a,footer a{font-size:14px;white-space:nowrap}
+button,summary{cursor:pointer}
+button{border-radius:8px;background:var(--accent);color:var(--on);padding:11px 17px;line-height:1.25;font-family:inherit;font-size:15px;font-weight:650;border:1px solid transparent;min-height:44px}
+button:hover{filter:brightness(1.09);box-shadow:0 2px 8px #17414d24}
+button.alt{color:var(--ink);background:var(--panel);border-color:var(--line)}
+button.alt:hover{color:var(--mint);border-color:var(--mint)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+h2:focus{outline:none}
+[hidden]{display:none!important}
+.top{margin:27px 0 23px}
+h1{font-size:clamp(26px,3.2vw,37px);font-weight:720;letter-spacing:-.035em;line-height:1.15;margin-bottom:8px}
+.top p,footer{font-size:15px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.35fr 1fr;gap:19px;align-items:stretch}
+.box{border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shade);min-width:0}
+.focus{padding:26px;display:flex;flex-direction:column;gap:15px}
+.marker{letter-spacing:.09em;font-weight:700;font-size:12px;color:var(--mint);text-transform:uppercase}
+h2{font-size:clamp(22px,2.4vw,27px);line-height:1.25;letter-spacing:-.025em}
+#prompt p{margin-top:8px}
+.proof{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:14px 17px}
+.band{margin-bottom:11px;font-size:13px;color:var(--muted)}
+.band b{color:var(--ink)}
+.roster{padding:7px 0;flex-wrap:wrap;font-size:15px}
+.roster strong{font-weight:650}
+.roster span{display:flex;align-items:center;gap:4px}
+.people svg{display:block;width:15px;height:18px}
+.good{color:var(--mint)}.warning{color:var(--amber)}.choice{flex-wrap:wrap;gap:10px;margin-top:auto}
+#impact{font-size:14px;color:var(--muted)}
+#evidence p{font-size:15px}
+#evidence .band+p{padding-top:8px;border-top:1px solid var(--line)}
+#evidence .line{padding:5px 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+#evidence .line span{font-size:14px;color:var(--muted)}
+.inline-prompt{border-left:3px solid var(--mint);padding:2px 0 2px 13px}
+.inline-prompt b{display:block;color:var(--mint);font-size:13px;margin-bottom:3px}
+.plan{padding:25px}
+.plan h2{font-size:20px;letter-spacing:-.02em}
+.progress span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.route{list-style:none;padding:0;margin-top:20px}
+.route li{position:relative;padding:0 0 20px 44px;min-height:66px}
+.route li:last-child{padding-bottom:0;min-height:0}
+.route li:not(:last-child)::before{content:'';position:absolute;width:2px;background:var(--line);top:30px;bottom:0;left:15px}
+.route li.done:not(:last-child)::before{background:var(--mint)}
+.flow{position:absolute;left:0;top:0;width:32px;height:32px;justify-content:center;background:var(--bg);border:1px solid var(--line);border-radius:50%;color:var(--muted);font-weight:650;font-size:14px}
+.flow svg{width:18px;height:18px}
+.done .flow{background:var(--greenbg);color:var(--mint);border-color:var(--greenbg)}
+.next .flow{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.next strong{color:var(--mint)}.trouble strong{color:var(--amber)}
+.trouble .flow{background:var(--amberbg);border-color:var(--amber);color:var(--amber)}
+.route strong{font-size:15px;line-height:1.3;font-weight:650}
+.route p{font-size:14px;color:var(--muted);margin-top:2px}
+#transition{border-radius:8px;padding:11px 14px;color:var(--blue);background:var(--bluebg);margin-top:20px;font-size:14px}
+#transition.alert{color:var(--amber);background:var(--amberbg)}
+#transition.ready{color:var(--mint);background:var(--greenbg)}
+details{margin:18px 0}
+summary{padding:14px 20px;font-size:15px;font-weight:650}
+summary span{color:var(--muted);font-weight:400;margin-left:6px}
+#history{padding:0 22px 10px 44px;font-size:14px}
+#history li{padding:9px 0;border-top:1px solid var(--line)}
+#history li::marker{color:var(--muted)}
+#history b{margin-right:6px}
+#handoff{white-space:pre-line}
+#copied{font-size:14px;color:var(--mint);margin-top:8px}
+footer{font-size:13px;gap:24px;align-items:flex-start}
+footer p{max-width:650px}
+@media(min-width:721px) and (max-height:710px){
+ header{padding:10px 0}
+ .top{margin:12px 0 16px}
+ h1{font-size:29px;margin:0 0 3px}
+ .top button{min-height:36px;padding:7px 12px}
+ .focus,.plan{padding:19px}
+ .focus{gap:11px}
+ .focus h2{font-size:24px}
+ #prompt p{margin-top:5px}
+ .band{margin-bottom:5px}
+ .roster{padding:5px 0}
+ .proof{padding:11px 14px}
+ .route{margin-top:14px}
+ .route li{min-height:56px;padding-bottom:13px}
+ #transition{margin-top:14px;padding:9px 12px}
+ details{margin:13px 0}
+ summary{padding-block:11px}
+}
+@media(max-width:880px){
+ .layout{grid-template-columns:minmax(0,1.25fr) minmax(275px,1fr);gap:12px}
+ .focus,.plan{padding:18px}.choice{gap:8px}button{padding:10px 12px}
+ .people svg{width:12px}.roster span{gap:2px}
+ .header-left{gap:6px 14px}
+}
+@media(max-width:720px){
+ body{padding-inline:14px}header{padding:12px 0}.sample{font-size:12px}
+ .layout{grid-template-columns:1fr}.top{margin:18px 0}.top p{font-size:14px}
+ .focus{gap:13px}.focus,.plan{padding:19px}.proof{padding:12px}
+ .row{gap:8px}.header-left{display:grid;gap:2px}
+ .focus .choice button{flex:1 0 160px}.route li{min-height:54px;padding-bottom:14px}
+ .route p{font-size:13px}footer{flex-direction:column;gap:10px}
+ .top .row{align-items:flex-start}summary{padding:13px 17px}h1{font-size:26px}
+}
+@media(max-width:430px){
+ body{padding-inline:10px}.focus,.plan{padding:16px}header a{font-size:13px}
+ .brand{font-size:16px}.top h1{font-size:23px}.top button{font-size:13px;padding:8px}
+ .band{flex-wrap:wrap;gap:3px}.roster{font-size:14px;gap:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .focus .proof,.route li.next .flow{animation:arrive .25s ease-out both}
+ @keyframes arrive{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="header-left">
+  <div class="brand"><svg aria-hidden="true" width="29" height="29" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0b625e"/><path d="M5 24 14 7h4l9 17h-5L16 12 10 24Z" fill="#a6f6d7"/><path d="M13 24 16 18 19 24Z" fill="white"/></svg>Project Atlas</div>
+  <span class="sample">Interactive example · Fictional data</span>
+ </div>
+ <a href="https://github.com/ppeck1">← GitHub profile</a>
+</header>
+<main>
+ <div class="top">
+  <div class="row"><h1>New nurse workshop</h1><button type="button" class="alt" id="reset">Start over</button></div>
+  <p>You're planning Friday’s charting workshop for 12 new nurses. Choose a plan and watch Atlas update the work that’s left.</p>
+ </div>
+ <div class="layout">
+  <section class="box focus" aria-labelledby="question">
+   <div class="marker" id="stage"></div>
+   <div id="prompt"><h2 id="question" tabindex="-1"></h2><p id="body"></p></div>
+   <div id="evidence"></div>
+   <div id="impact"></div>
+   <div class="choice" id="actions"></div>
+  </section>
+  <section class="box plan" aria-labelledby="planTitle">
+   <div class="progress"><h2 id="planTitle">Workshop plan</h2><span id="count"></span></div>
+   <ol class="route" id="work"></ol>
+   <p id="transition" role="status"></p>
+  </section>
+ </div>
+ <details class="box" id="audit"><summary>Decision history <span id="total"></span></summary><ol id="history"></ol></details>
+</main>
+<footer>
+ <p>This browser example simulates part of Project Atlas. The Windows app keeps tasks, evidence and decisions together so you can pick up a project after a break. No accounts or bookings change here.</p>
+ <a href="https://github.com/ppeck1/project-atlas" target="_blank" rel="noopener noreferrer">See the Windows project ↗</a>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+({
+ person:'<circle cx="12" cy="6" r="4.4" fill="currentColor" stroke="none"/><path d="M4 22v-4a8 7 0 0 1 16 0v4z" stroke="none" fill="currentColor"/>',
+ check:'<path d="m5 12 5 5L20 7"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+ next:'<path d="M5 12h14m-6-6 6 6-6 6"/>',alert:'<path d="M12 6v8M12 18v.1"/>'
+})[name]+'</svg>';
+const roster = (label,amount,color) => '<div class="roster '+color+'"><strong>'+label+'</strong><span class="people" aria-hidden="true">'+icon('person').repeat(amount)+'</span></div>';
+const proof=(title,subtitle,content)=>'<div class="proof"><div class="band"><b>'+title+'</b><span>'+subtitle+'</span></div>'+content+'</div>';
+const item=(left,right)=>'<div class="line"><span>'+left+'</span><b>'+right+'</b></div>';
+const fresh=()=>({mode:'choose',live:null,booked:false,check:'pending',history:[['Shift roster','Eight day nurses can attend at 9 AM. Four night nurses need another option. A recording is available.']]});
+let s=fresh();
+function add(from,entry){s.history.push([from,entry])}
+function act(key){
+ if(key==='reset'){s=fresh();$('audit').open=false;render();return}
+ if(s.mode==='choose' && ['accept','decline'].includes(key)){
+  s.live=key==='accept';
+  s.mode=s.live?'book':'check';
+  add('Your decision',s.live?'Approved a second live session. Atlas added an instructor booking to the plan.':'Kept the recording for the night shift. No additional instructor needed.');
+ }else if(s.mode==='book' && key==='book'){
+  s.booked=true;s.mode='check';add('Instructor calendar','A second instructor is available Friday at 7 PM. Booking confirmed.');
+ }else if(s.mode==='check' && key==='verify'){
+  s.mode='fix';s.check='failed';add('Training login report','10 of 12 accounts worked. Two expired. Atlas added a repair task and kept the schedule on hold.');
+ }else if(s.mode==='fix' && key==='fix'){
+  s.mode='retest';s.check='renewed';add('Training desk','Both expired accounts were renewed. The login test still needs to pass.');
+ }else if(s.mode==='retest' && key==='verify'){
+  s.mode='review';s.check='passed';add('Login retest','All 12 accounts passed. The schedule is ready to finalize.');
+ }else if(s.mode==='review' && key==='confirm'){
+  s.mode='done';add('Your sign-off','Finalized Friday’s workshop with '+(s.live?'two live sessions.':'one live session and the recording.'));
+ }else if(s.mode==='done' && key==='copy'){copyNote();return}
+ else return;
+ render();
+}
+async function copyNote(){
+ const msg=$('copied'),note=$('handoff');
+ try{await navigator.clipboard.writeText(note.textContent);msg.textContent='Copied to your clipboard.'}
+ catch{const r=document.createRange();r.selectNodeContents(note);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(r);msg.textContent='Handoff selected. Use your device’s Copy command.'}
+}
+const panels = {
+ choose:()=>['Review a suggestion','What about the night shift?',
+ 'Four nurses can’t make the 9 AM session. They could watch the recording, or you could arrange another live workshop.',
+ proof('Shift roster','Friday · 9 AM',roster('8 can attend',8,'good')+roster('4 can’t attend',4,'warning')),
+ '<div class="inline-prompt"><b>AI suggestion</b>Add a 7 PM class. If you approve it, Atlas will add a task to book an instructor.</div>',
+ [['accept','Add a night session'],['decline','Use the recording']],
+ 'The current plan includes the recording. Only your decision can add a second class.'],
+ book:()=>['New task','Book the night instructor',
+ 'The night shift now has a live class on the plan. An instructor needs to confirm before the schedule can go out.',
+ proof('Instructor calendar','Friday',item('9 AM · Day shift','Confirmed')+item('7 PM · Night shift','Instructor available')),
+ 'This task appeared because you approved the extra session.',
+ [['book','Confirm the 7 PM booking']],
+ 'Atlas added “Book instructor” to the plan. The recording would have skipped this step.'],
+ check:()=>['Verify access','Can all 12 nurses sign in?',
+ s.live?'Both instructors are confirmed. Everyone needs access to the training chart before Friday.':'The four night nurses will watch the recording. They still need access to the training chart for practice.',
+ proof('Training accounts','12 assigned',item('Day shift','8 accounts')+item('Night shift','4 accounts')),
+ 'Run the sample login check to see whether everyone can practice.',
+ [['verify','Check all 12 logins']],
+ s.live?'The extra session is confirmed. The only remaining check is access.':'You kept the original plan. No extra booking was added.'],
+ fix:()=>['Check failed','Two accounts have expired',
+ 'Atlas added a repair task. The schedule will stay on hold until those two nurses can sign in.',
+ proof('Login report','First check',roster('10 signed in',10,'good')+roster('2 expired',2,'warning')),
+ 'Renew the expired accounts, then run the check again.',
+ [['fix','Renew both accounts']],
+ 'The failed check created a new task before the schedule can be finalized.'],
+ retest:()=>['Verify the fix','Did the renewal work?',
+ 'The training desk says both accounts are active again. The last test still shows two failures.',
+ proof('Access records','Latest evidence',item('Account renewal','2 renewed')+item('Last test','10 of 12 passed')),
+ 'Atlas keeps the renewal and the test result separate. A new test will tell you whether the fix worked.',
+ [['verify','Retest all 12 logins']],
+ 'The repair is complete. A passing test is still required.'],
+ review:()=>['Final review','The workshop is ready',
+ 'All 12 nurses can sign in. Check Friday’s plan before you finalize it.',
+ proof('Friday’s schedule',s.live?'Two sessions':'One session',item('8 day nurses','9 AM · Live')+item('4 night nurses',s.live?'7 PM · Live':'Recording')+item('Login retest','12 of 12 passed')),
+ 'Finalize the schedule to see a short handoff based on your decisions.',
+ [['confirm','Finalize schedule']],
+ 'The retest passed. Atlas unlocked the final task.'],
+ done:()=>['Schedule finalized','Ready for the next shift',
+ 'Here’s what the next person needs to know about Friday’s workshop.',
+ proof('Workshop handoff','Fictional example','<p id="handoff">Eight nurses will attend the 9 AM workshop. '+(s.live?'Four will join the 7 PM session. Both instructors are confirmed.':'Four night nurses will use the recording. No second instructor is needed.')+' Two training accounts expired. Both were renewed, and all 12 nurses passed the login retest.</p><div id="copied" role="status"></div>'),
+ 'Open Decision history below to review the evidence. Start over to see how the other choice changes the plan.',
+ [['copy','Copy handoff'],['reset','Try the other plan']],
+ 'Every task is complete. Decision history still shows the original problem and how it was resolved.']
+};
+function board(message){
+ const rows=[];
+ const push=(label,status,note)=>rows.push([label,status,note]);
+ push('Choose night shift coverage',s.live===null?'next':'done',s.live===null?'Your decision':s.live?'7 PM class approved':'Recording selected');
+ if(s.live)push('Book instructor',s.booked?'done':'next',s.booked?'7 PM confirmed':'New task · Awaiting confirmation');
+ if(s.check!=='pending')push('Renew expired accounts',s.check==='failed'?'trouble':'done',s.check==='failed'?'New task · 2 expired':'Both accounts renewed');
+ const status={pending:s.mode==='check'?'next':'later',failed:'later',renewed:'next',passed:'done'}[s.check];
+ push(s.check==='pending'?'Check training logins':'Retest training logins',status,{pending:s.mode==='check'?'Ready to check':'Up next',failed:'Waiting for renewal',renewed:'Ready to retest',passed:'All 12 passed'}[s.check]);
+ push('Finalize schedule',s.mode==='done'?'done':s.mode==='review'?'next':'locked',
+ ({choose:'Waiting for your decision and login check',book:'Waiting for instructor and login check',check:'Waiting for a passing login check',fix:'Waiting for renewal and retest',retest:'Waiting for a passing retest',review:'Ready for sign-off',done:'Schedule confirmed'})[s.mode]);
+ $('count').textContent=rows.filter(r=>r[1]==='done').length+' of '+rows.length+' done';
+ $('work').innerHTML=rows.map(([label,state,note],i)=>'<li class="'+state+'"'+(['next','trouble'].includes(state)?' aria-current="step"':'')+'><span class="flow">'+(state==='later'?i+1:icon(({done:'check',next:'next',locked:'lock',trouble:'alert'})[state]))+'</span><strong>'+label+'</strong><p>'+note+'</p></li>').join('');
+ $('transition').className=s.mode==='fix'?'alert':['review','done'].includes(s.mode)?'ready':'';
+ $('transition').textContent=message;
+ $('total').textContent='('+s.history.length+')';
+ $('history').innerHTML=s.history.map(([src,note])=>'<li><b>'+src+'</b>'+note+'</li>').join('');
+}
+function render(move=true){
+ const [stage,title,body,evidence,impact,actions,message]=panels[s.mode]();
+ $('stage').textContent=stage;
+ $('question').textContent=title;
+ $('body').textContent=body;
+ $('evidence').innerHTML=evidence;
+ $('impact').innerHTML=impact;
+ $('actions').innerHTML=actions.map(([k,text],i)=>'<button type="button" class="'+(i?'alt':'')+'" data-action="'+k+'">'+text+'</button>').join('');
+ board(message);
+ if(move){
+  $('question').focus({preventScroll:true});
+  const r=$('stage').getBoundingClientRect();
+  if(r.top<10||r.top>innerHeight*.5)$('stage').scrollIntoView({block:'start'});
+ }
+}
+$('reset').onclick=()=>act('reset');
+$('actions').onclick=ev=>{const key=ev.target.closest('[data-action]')?.dataset.action;if(key)act(key)};
+render(false);
+</script>
+</body>
+</html>

@@ -1,6 +1,18 @@
 # E-MyR v3.0 · Paul Peck, RN
 
-A clinical workstation portfolio built with Astro. The desktop holds Paul’s chart and four individual game folders. Projects opens with six selections. Search or choose All projects to see the full catalog. Five projects include hands-on examples, and each project and article has its own URL.
+I built my portfolio around a familiar part of a nursing shift. You open a chart, switch to another task and come back to where you left off.
+
+Power on the workstation, open a project and minimize it. The taskbar takes you back to the same window. If you prefer a shortcut, open my professional summary directly.
+
+[Turn on the PC](https://ppeck.me/#startup) · [Open my chart](https://ppeck.me/#summary) · [Read the workstation code](src/lib/workstation.ts)
+
+## Demos from my GitHub profile
+
+- [SmartPhrase Builder](https://ppeck.me/demo/smartphrase-template/) lets you draft a template and reuse it for two fictional calls.
+- [Project Atlas](https://ppeck.me/demo/atlas-workshop/) shows how a workshop plan changes when you add a night session.
+- [Bag of Holding](https://ppeck.me/demo/seed-swap/) lets you trace an answer to a flyer and decide whether to approve a revision.
+
+These standalone pages live under `public/demo/`. Atlas and Bag of Holding simulate a workflow with fictional data. SmartPhrase Builder includes the editor and a practice view.
 
 ## Reopen the local preview
 
