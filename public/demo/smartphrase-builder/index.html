@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Build an Epic SmartPhrase one block at a time, then copy it into Epic for testing.">
-<title>SmartPhrase Builder</title>
+<meta name="description" content="Draft a dot phrase, preview SmartLinks and plan a SmartList with fictional data. This independent browser editor runs separately from Epic.">
+<link rel="canonical" href="https://ppeck.me/demo/smartphrase-builder/">
+<title>SmartPhrase Builder | Interactive dot phrase editor by Paul Peck, RN</title>
 <style>
 /* Source: src/styles/00-foundation.css */
 :root {
@@ -1158,9 +1159,13 @@ kbd { font: 500 12.5px var(--mono); padding: 1px 5px; border: 1px solid var(--li
   function undo() { if (!undoStack.length) return; const prev = undoStack.pop(); redoStack.push({...snapshot(), sel: prev.after || currentSel()}); restore(prev); applySel(prev.sel); typing = {key: "", t: 0}; announce("Undone."); }
   function redo() { if (!redoStack.length) return; const next = redoStack.pop(); undoStack.push({...snapshot(), sel: currentSel(), after: next.sel}); restore(next); applySel(next.sel); typing = {key: "", t: 0}; announce("Redone."); }
 
+  // Each example can stay open in a separate workstation frame. The
+  // SmartList worksheet must never replace the regular editor's draft.
+  const example = new URLSearchParams(location.search).get("example");
+  const draftKey = example === "smartlist" ? DRAFT_STORAGE_KEY + ".smartlist" : DRAFT_STORAGE_KEY;
   function loadStoredDraft() {
     try {
-      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+      const raw = localStorage.getItem(draftKey);
       if (!raw) return null;
       return {draft: validateDraftPayload(JSON.parse(raw))};
     } catch (error) { return {error: `Your saved draft couldn’t be loaded (${error.message}). Starting fresh.`}; }
@@ -1168,7 +1173,7 @@ kbd { font: 500 12.5px var(--mono); padding: 1px 5px; border: 1px solid var(--li
   let saveFlashTimer = 0;
   function persistDraft() {
     try {
-      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({schema: DRAFT_SCHEMA, version: DRAFT_VERSION, draft: snapshot()}));
+      localStorage.setItem(draftKey, JSON.stringify({schema: DRAFT_SCHEMA, version: DRAFT_VERSION, draft: snapshot()}));
       setSaveState("ok");
     } catch { setSaveState("fail"); }
   }
@@ -2432,7 +2437,7 @@ kbd { font: 500 12.5px var(--mono); padding: 1px 5px; border: 1px solid var(--li
  */
 // ---------- init ----------
   const stored = loadStoredDraft();
-  const sample = !stored && new URLSearchParams(location.search).get("example") === "follow-up";
+  const sample = !stored && (example === "follow-up" || example === "smartlist");
   if (stored && stored.draft) {
     serial = stored.draft.serial || 0;
     state.phraseName = stored.draft.phraseName || "";
@@ -2441,7 +2446,14 @@ kbd { font: 500 12.5px var(--mono); padding: 1px 5px; border: 1px solid var(--li
     nodes = [createNode(libraryById.get("free-text"))];
     // The portfolio opens an editable example. Never replace a visitor's draft
     // or write the example to storage until the visitor edits it.
-    if (sample) {
+    if (sample && example === "smartlist") {
+      state.phraseName = "VISITPLAN";
+      nodes[0].text = "Follow-up in *** weeks.\nVisit type: ";
+      const plan = createNode(libraryById.get("custom-smartlist"));
+      plan.listName = "VISIT_TYPE";
+      plan.choices = "Phone\nOffice";
+      nodes.push(plan);
+    } else if (sample) {
       state.phraseName = "FOLLOWUP";
       nodes[0].text = "Hello @NAME@,\nPlease return in *** weeks.";
     }

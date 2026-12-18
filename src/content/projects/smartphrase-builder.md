@@ -1,6 +1,6 @@
 ---
-title: "SmartPhrase Builder — Visual Epic Drafting Tool"
-description: "One reusable note gives two people the same follow-up interval. Can you spot the mistake before the instructions go out?"
+title: "SmartPhrase Builder for Epic"
+description: "Edit a fictional follow-up note in my independent dot phrase editor. Preview an Epic SmartPhrase, try a wildcard and plan a SmartList for visit type."
 date: 2026-10-01
 tags: ["clinical-informatics", "documentation-workflow", "healthcare", "local-first", "javascript", "accessibility"]
 github: "https://github.com/ppeck1/epic-smartphrase-visual-builder"
@@ -44,13 +44,22 @@ I built a visual editor so writers can name a phrase, build it in blocks, previe
 3. **Preview the text.** Look for both the name token and the blank where the interval belongs. A fixed number can look perfectly finished in a preview. That’s why I included the two-chart exercise.
 4. **Copy for testing.** Choose **Copy for Epic** to copy the body. In an approved Epic training or test environment, create `FOLLOWUP` in SmartPhrase Manager and try it on a fictional chart. Check the name, enter the interval and read back the result. Follow local review requirements before clinical use.
 
+## How do I add a SmartList to a SmartPhrase?
+
+[Open the visit type example](/demo/smartphrase-builder/?example=smartlist). The `VISIT_TYPE` block offers Phone and Office. Add Video on its own line and leave the default blank. Look at what the editor produces.
+
+- **Phrase preview** marks the spot where the list belongs. The placeholder won’t turn into a working list if you paste it into Epic.
+- **Copy setup notes** includes the list name, choices and selection settings.
+
+[SmartList setup in Epic →](/blog/the-smartphrase-lesson-many-nurses-never-get/#how-do-i-create-a-smartlist-in-epic)
+
 ## What the editor flags before you copy
 
 An unfinished item changes the button to **Copy draft**. A SmartList plan leaves a placeholder for the writer to replace in Epic. **Ready to copy** means the editor’s checks are complete. The writer still needs to verify that each SmartLink or SmartList works in the local Epic setup.
 
 ![SmartPhrase Builder at phone width](/assets/project-shots/smartphrase-builder/mobile-builder.png)
 
-[Read the design story behind the blocks →](/blog/the-smartphrase-lesson-many-nurses-never-get/)
+[See how I apply the same approach to telephone triage and handoffs →](/clinical-informatics/)
 
 ## Technical notes
 

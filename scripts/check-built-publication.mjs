@@ -100,6 +100,24 @@ for (const slug of ['resume-tailor','project-atlas','mathematical-expression-atl
   assert.ok(page.includes('href="/#example-' + slug + '"'), 'Share the short exercise from the case for ' + slug);
 }
 const home = await readFile('dist/index.html', 'utf8');
+const clinical = await readFile('dist/clinical-informatics/index.html', 'utf8');
+const guidePath = '/blog/the-smartphrase-lesson-many-nurses-never-get/';
+const phraseGuide = await readFile('dist' + guidePath + 'index.html', 'utf8');
+const builder = await readFile('dist/projects/smartphrase-builder/index.html', 'utf8');
+const summary = home.split('id="summary"')[1]?.split('</section>')[0] ?? '';
+assert.ok(summary.includes('href="/clinical-informatics/"'), 'Link the profile directly from the chart summary');
+for (const path of [guidePath, '/blog/can-leo-fly-on-saturday/']) {
+  assert.ok(clinical.includes('href="' + path + '"'), 'Missing clinical case link to ' + path);
+}
+for (const page of [phraseGuide, builder]) {
+  assert.ok(page.includes('href="/demo/smartphrase-builder/?example=smartlist"'), 'Keep the SmartList worksheet available');
+  for (const [, href] of page.matchAll(/<a\b[^>]*\bhref="([^"]*#[\w-]+)"/g)) {
+    const link = new URL(href, 'https://ppeck.me' + (page === phraseGuide ? guidePath : '/projects/smartphrase-builder/'));
+    if (link.pathname === guidePath) {
+      assert.ok(phraseGuide.includes('id="' + link.hash.slice(1) + '"'), 'Broken SmartPhrase guide anchor ' + href);
+    }
+  }
+}
 assert.ok(!home.includes('every public repo'));
 assert.ok(!home.includes('not yet filed on this chart'));
 assert.ok(!home.includes('github.com/ppeck1/hearth-media-center'));

@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { author, profile } from '../lib/profile';
 import { directoryDemo } from '../lib/demo-routes.mjs';
 
-const description = 'Paul Peck, RN, builds clinical documentation and handoff tools in Worthington, Ohio. Try his SmartPhrase editor and explore a simulated medical review.';
+const description = 'Explore clinical workflow design with Paul Peck, RN. Follow a triage callback, edit a sample Epic SmartPhrase and see how a nurse hands off a medical review.';
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
@@ -31,12 +31,25 @@ const schema = {
       </div>
     </header>
     <section>
-      <h2>What belongs in an Epic template?</h2>
-      <p>I created shared SmartPhrases, SmartLists and setup guides for a team of 30+ clinicians. A follow-up note illustrates a decision behind that work. The greeting can be reused, but the interval needs to come from the patient’s plan.</p>
+      <h2>What belongs in an Epic SmartPhrase?</h2>
+      <p>I created shared Epic SmartPhrases, SmartLists and setup guides for a team of 30+ clinicians. One of the easiest mistakes to miss is a number that looks right. If I save “return in four weeks” in a template, what happens when the next person needs to come back in two?</p>
       <p>In my independent SmartPhrase Builder, you can edit a sample note and preview what a writer would copy into Epic. The demo runs separately from Epic. Use fictional data only.</p>
       <div class="links">
         <a href={directoryDemo('/demo/smartphrase-builder/')}>Open SmartPhrase Builder →</a>
-        <a href="/projects/smartphrase-builder/">Read the case study</a>
+        <a href="/projects/smartphrase-builder/">Compare two follow-up notes</a>
+        <a href="/blog/the-smartphrase-lesson-many-nurses-never-get/">See a SmartList example</a>
+      </div>
+    </section>
+    <section>
+      <h2>Clinical workflow design for a triage callback</h2>
+      <p>Imagine a caller asks, “I called yesterday. Did anyone get my message?” To answer that question, I need to follow the call past the end of my note.</p>
+      <ol class="callback">
+        <li><strong>Document in Epic.</strong> I record what the caller reported, my assessment and the disposition. A nurse taking the next call can see what has changed.</li>
+        <li><strong>Route the follow-up.</strong> I use Salesforce work queues for escalations and follow-up. When the usual route doesn’t apply, I use a workbook I built to match the exception to the practice’s guidance and the right destination.</li>
+        <li><strong>Check who owns the next step.</strong> A sent message tells me where it went. On a return call, I still need to know who picked it up and what the patient was told.</li>
+      </ol>
+      <div class="links">
+        <a href="/blog/can-leo-fly-on-saturday/">How I redesigned a nursing handoff →</a>
       </div>
     </section>
     <section>
@@ -64,6 +77,10 @@ const schema = {
   p + p, h1 + p, h2 + p, .actions { margin-top: .8rem; }
   section { margin-top: 1.2rem; border-top: 1px solid var(--ws-line); padding-top: 1rem; }
   h2 { font-size: 1.18rem; line-height: 1.35; }
+  .callback { margin: .75rem 0 0; padding-left: 1.45rem; }
+  .callback li { padding-left: .25rem; }
+  .callback li + li { margin-top: .6rem; }
+  .callback li::marker { font: bold .95rem var(--ws-mono); color: var(--ws-accent); }
   .actions, .links { display: flex; flex-wrap: wrap; gap: .5rem; }
   .links { margin-top: .45rem; gap: 0 1.25rem; }
   .links a { color: var(--ws-accent); padding: .5rem 0; text-decoration: underline; text-underline-offset: .2em; font-weight: 600; }

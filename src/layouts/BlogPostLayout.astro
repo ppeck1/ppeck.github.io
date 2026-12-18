@@ -7,19 +7,22 @@ interface Props {
   title: string;
   description: string;
   date: Date;
+  updated?: Date;
+  guide?: boolean;
+  searchTitle?: string;
   tags?: string[];
   image?: string;
   imageAlt?: string;
   bannerLabel?: string;
 }
 
-const { title, description, date, tags = [], image, imageAlt, bannerLabel } = Astro.props;
+const { title, searchTitle, description, date, updated, guide, tags = [], image, imageAlt, bannerLabel } = Astro.props;
 const banner = Boolean(bannerLabel && image);
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
-    month: 'long',
+    month: updated ? 'short' : 'long',
     day: 'numeric',
     timeZone: 'UTC'
   }).format(date);
@@ -32,6 +35,7 @@ const postSchema = {
   headline: title,
   description,
   datePublished: date.toISOString().split('T')[0],
+  dateModified: updated?.toISOString().split('T')[0],
   url: new URL(Astro.url.pathname, Astro.site).href,
   mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
   image: new URL(image || profile.shareImage, Astro.site).href,
@@ -39,7 +43,7 @@ const postSchema = {
 };
 ---
 
-<Layout page="post" title={`${title} — Paul Peck, RN`} description={description} {image} {imageAlt} ogType="article" published={date}>
+<Layout page="post" title={`${searchTitle ?? title} — Paul Peck, RN`} description={description} {image} {imageAlt} ogType="article" published={date}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(postSchema)} />
 
   <div class:list={['blog-post-container', { 'with-banner': banner }]}>
@@ -52,7 +56,7 @@ const postSchema = {
       </a>
     </nav>
 
-    <article class="blog-post">
+    <article class:list={['blog-post', { guide }]}>
       <header class="post-header">
         {banner && <>
           <img class="banner-image" src={image} alt="" fetchpriority="high" />
@@ -61,8 +65,11 @@ const postSchema = {
         <h1>{title}</h1>
         <div class="post-meta">
           <a href={profile.path} rel="author">{profile.name}</a>
-          <time datetime={date.toISOString()}>{formatDate(date)}</time>
-          {!banner && tags.length > 0 && (
+          <span>
+            <time datetime={date.toISOString()}>{formatDate(date)}</time>
+            {updated && <> · Updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time></>}
+          </span>
+          {!banner && !guide && tags.length > 0 && (
             <div class="tags">
               {tags.map(tag => (
                 <span class="tag">{tag}</span>
@@ -72,7 +79,7 @@ const postSchema = {
         </div>
       </header>
 
-      {image && !banner && (
+      {image && !banner && !guide && (
         <figure class="post-hero">
           <img src={image} alt={imageAlt || `${title} image`} loading="lazy" decoding="async" />
         </figure>
@@ -155,7 +162,22 @@ const postSchema = {
   .post-meta time {
     color: var(--text-secondary);
     font-size: 0.95rem;
+    white-space: nowrap;
   }
+
+  .guide .post-header { padding-bottom: 1rem; margin-bottom: 1rem; }
+  .guide .post-header h1 { font-size: clamp(1.65rem, 5cqw, 2.3rem); text-wrap: balance; }
+  .guide .post-meta { gap: .35rem 1rem; }
+  .guide .post-meta span, .guide .post-meta time { font-size: .86rem; color: var(--ws-muted); }
+  .guide :global(.guide-links) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
+    font-size: .94rem;
+    font-weight: 600;
+  }
+  .guide :global(.guide-links a) { padding-block: .45rem; }
+  .guide :global(h2) { scroll-margin-top: 1rem; }
 
   .tags {
     display: flex;
