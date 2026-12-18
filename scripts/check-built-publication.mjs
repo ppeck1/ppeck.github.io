@@ -53,9 +53,10 @@ for (const file of files) {
 }
 await assert.rejects(access('dist/projects/coheron/index.html'), 'Draft Coheron case must not be generated');
 assert.equal(linkedDemos.size, 10, 'Check the published browser demo inventory');
-for (const slug of ['resume-tailor','project-atlas','smartphrase-builder','mathematical-expression-atlas']) {
+for (const slug of ['resume-tailor','project-atlas','mathematical-expression-atlas']) {
   const page = await readFile('dist/projects/' + slug + '/index.html', 'utf8');
   assert.ok(page.includes('data-example="' + slug + '"') && page.includes('data-project-key="' + slug + '"'));
+  assert.ok(page.includes('href="/#example-' + slug + '"'), 'Share the short exercise from the case for ' + slug);
 }
 const home = await readFile('dist/index.html', 'utf8');
 assert.ok(!home.includes('every public repo'));
@@ -63,6 +64,18 @@ assert.ok(!home.includes('not yet filed on this chart'));
 assert.ok(!home.includes('github.com/ppeck1/hearth-media-center'));
 const directory = home.split('id="project-directory"')[1]?.split('id="group-selected"')[0] ?? '';
 const selected = home.split('id="group-selected"')[1]?.split('</section>')[0] ?? '';
+const shortcuts = [...home.matchAll(/<a\b[^>]*\bclass="launch"[^>]*>/g)].map(([tag]) => tag.match(/href="([^"]+)"/)?.[1]);
+assert.deepEqual(shortcuts, ['#project-smartphrase-builder', '#project-preflight-review'], 'My chart must open the full clinical demos');
+for (const [slug, entry] of [['smartphrase-builder', '/demo/smartphrase-builder/?example=follow-up'], ['preflight-review', '/demo/preflight-review/#emr']]) {
+  assert.ok(!home.includes('href="#example-' + slug + '"'), 'Use the full demo from every chart section for ' + slug);
+  const page = await readFile('dist/projects/' + slug + '/index.html', 'utf8');
+  assert.ok(page.includes('href="' + entry + '"') && !page.includes('href="/#example-' + slug + '"'), 'Open the full app from the case for ' + slug);
+  assert.ok(directory.includes('data-demo-link="' + entry + '"'), 'Launch the same clinical activity from Projects for ' + slug);
+}
+for (const [tag, slug] of home.matchAll(/<a\b[^>]*\bhref="#example-([^"]+)"[^>]*>/g)) {
+  assert.ok(!tag.includes('data-example=') && !tag.includes('data-demo-link='), 'Update the address bar on exercise clicks for ' + slug);
+  assert.equal(home.split('id="example-' + slug + '"').length - 1, 1, 'One exercise destination for ' + slug);
+}
 assert.ok(directory.includes('aria-label="Project folders"') && directory.includes('aria-label="Search projects"'));
 assert.ok(directory.includes('href="#group-archive"') && directory.includes('All ' + caseLinks(home).length + ' projects'), 'Keep all projects available');
 assert.ok(home.includes('data-record-decision') && !selected.includes('data-file'), 'Recording a decision must never open a media file');
@@ -74,13 +87,15 @@ assert.deepEqual([...notes.matchAll(/href="\/blog\/([^/"]+)"/g)].slice(0, 2).map
   ['the-smartphrase-lesson-many-nurses-never-get', 'can-leo-fly-on-saturday'], 'Lead with the clinical notes');
 assert.ok(home.includes('Lead Clinical Architect for a healthcare reconciliation prototype'));
 assert.ok(home.indexOf('Telephone Triage RN') < home.indexOf('Lead Clinical Architect'), 'Lead with the active nursing role');
+assert.ok(home.includes('Associate Degree in Nursing') && !/\bBSN\b/i.test(home), 'Show the earned nursing degree');
+assert.ok(home.includes('Nationwide Children') && home.indexOf('Nationwide Children') < home.indexOf('OhioHealth Grant Medical Center'), 'Order ED roles by their end dates');
 function caseLinks(section) {
   return [...new Set([...section.matchAll(/href="\/projects\/([^/"]+)\/"/g)].map((match) => match[1]))];
 }
 assert.deepEqual(
   caseLinks(selected),
   ['smartphrase-builder', 'preflight-review', 'project-atlas', 'resume-tailor', 'mathematical-expression-atlas'],
-  'The five interactive examples should match the public résumé in order'
+  'Keep the five interactive examples in directory order alongside the hospital operations case'
 );
 const archive = directory.split('id="group-archive"')[1] ?? '';
 assert.equal((directory.match(/data-keywords=/g) ?? []).length, caseLinks(home).length, 'One searchable item per project');
@@ -201,7 +216,7 @@ for (const html of [home, preflight, story]) {
   assert.ok(html.includes('id="workstation"') && html.includes('id="chart-content"'), 'The chart window should surround all page types');
 }
 assert.ok(preflight.includes(`href="${storyPath}"`) && story.includes(`href="${preflightPath}"`));
-assert.ok(preflight.includes(`href="${demoPath}"`) && story.includes(`href="${demoPath}#leo"`));
+assert.ok(preflight.includes(`href="${demoPath}#emr"`) && story.includes(`href="${demoPath}#leo"`));
 for (const asset of ['nurse-handoff.png', 'nurse-handoff-mobile.png', 'horizon.webp']) {
   const path = `/assets/blog/preflight/${asset}`;
   assert.ok(story.includes(path), `Article must use ${asset}`);

@@ -13,7 +13,9 @@ sourceVisibility: public
 
 Projects features three browser demos, two interactive examples of Windows software and the hospital break coverage case. Search includes every published project. The All projects view at `#group-archive` also includes the bed flow research proposal under Hospital operations and the four [games](game-folders.md) at the end. Each game keeps its own desktop shortcut. Update `src/lib/project-directory.ts` for short labels, archive groups and case formats. New published cases without a group appear under Other projects.
 
-The directory opens a working example or app in one click. The nearby Full case link bypasses the app. Set the initial activity in `directoryDemo` in `src/lib/demo-routes.mjs`. Preserve lesson-specific links in notes and case studies. The two clinical shortcuts on My chart start with their guided examples.
+The directory opens a working example or app in one click. The nearby Full case link bypasses the app. Set the initial activity in `directoryDemo` in `src/lib/demo-routes.mjs`. Preserve lesson-specific links in notes and case studies.
+
+My chart and Projects open the same full clinical demos. Share `/#project-smartphrase-builder` for the editable follow-up note or `/#project-preflight-review` for Leo’s chart. Earlier `#example-` links for these two projects also open the full apps. Choose **Quick example** inside either window for the shorter walkthrough.
 
 `sourceVisibility` is `public`, `private`, or `none`; omission defaults to `none`. Only an explicit `public` declaration produces a source link or GitHub social image. Private-source case studies can use reviewed portfolio images without linking the repository. This setting also controls source links in the individual case header and its `SoftwareSourceCode` metadata.
 

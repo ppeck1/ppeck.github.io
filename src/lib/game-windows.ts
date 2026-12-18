@@ -168,6 +168,13 @@ export function mountDesktopWindows(root: HTMLElement) {
       frame.style.removeProperty('--ws-y');
       if (opener?.getClientRects().length) opener.focus({ preventScroll: true });
       else chartTask.focus();
+      if (demo && root.dataset.page === 'home' &&
+          (location.hash === '#example-' + demo || location.hash === '#project-' + demo)) {
+        // Undo only the history entry pushed by an in-chart demo link.
+        // A direct visitor may have arrived from another site.
+        if (history.state?.demoView && history.length > 1) history.back();
+        else history.replaceState(null, '', '#' + root.dataset.view);
+      }
     }
 
     const goBack = () => back.hidden ? minimize() : show(frame.dataset.show === 'practice' ? 'wiki' : 'folder');
@@ -195,6 +202,7 @@ export function mountDesktopWindows(root: HTMLElement) {
     if (!source || source.hasAttribute('download')) return;
     const demo = demoTarget(source);
     if (demo) {
+      if (source.dataset.example && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
       event.preventDefault();
       openDemo(demo.slug, demo.url, source);
       return;
@@ -241,6 +249,12 @@ export function mountDesktopWindows(root: HTMLElement) {
     },
     currentDemo: () => active?.frame.dataset.demo ? { slug: active.frame.dataset.demo, key: active.current() } : undefined,
     fromHash(hash: string, savedKey?: string) {
+      if (hash.startsWith('example-')) {
+        const slug = document.getElementById(hash)?.closest<HTMLElement>('[data-project-key]')?.dataset.projectKey;
+        if (!slug || !demoName(slug)) return;
+        const source = root.querySelector<HTMLElement>('[data-panel]:not([hidden]) a[href="#example-' + slug + '"]');
+        return openDemo(slug, 'folder', source ?? undefined);
+      }
       if (!hash.startsWith('project-')) return;
       const target = document.getElementById(hash);
       const source = target?.matches('[data-project-key]') ? root.querySelector<HTMLElement>('.directory [data-example="' + hash.slice(8) + '"]')
@@ -249,7 +263,8 @@ export function mountDesktopWindows(root: HTMLElement) {
       if (demo) {
         const saved = demoRoute(savedKey);
         const url = savedKey === 'folder' ? 'folder' : saved?.slug === demo.slug ? saved.url : demo.url;
-        return openDemo(demo.slug, url, source!);
+        const opener = root.querySelector<HTMLElement>('[data-panel]:not([hidden]) a[href="#project-' + demo.slug + '"]');
+        return openDemo(demo.slug, url, opener ?? source!);
       }
       const shortcut = target?.closest<HTMLElement>('[data-open-game]');
       games.get(hash.slice(8))?.open(shortcut ?? undefined, 'folder');

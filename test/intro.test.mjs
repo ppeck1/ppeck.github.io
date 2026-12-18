@@ -106,7 +106,8 @@ test('first visit waits for power, then zooms through the screen even with sound
 
 test('links, desktop shortcuts and back navigation bypass startup without consuming the first visit', () => {
   const { enter, dialog } = setup();
-  for (const hash of ['summary', 'documents', 'history', 'projects', 'project-tilth', 'group-archive', 'notes', 'contact', 'desktop']) {
+  for (const hash of ['summary', 'documents', 'history', 'projects', 'project-tilth', 'group-archive', 'notes', 'contact', 'desktop',
+    'project-smartphrase-builder', 'project-preflight-review', 'example-smartphrase-builder', 'example-preflight-review']) {
     enter(hash, true);
     assert.equal(dialog.open, false, hash);
   }

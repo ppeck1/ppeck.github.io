@@ -5,9 +5,9 @@ import RecordRow from './RecordRow.astro';
 const published = new Set((await getCollection('projects', ({ data }) => !data.draft)).map(({ slug }) => slug));
 
 const earlierExperience = [
-  { period: '2016–2017', place: 'Quantum Health', work: 'Member care coordination and benefits navigation' },
-  { period: '2015–2017', place: 'Travel emergency nursing', work: 'Intermittent emergency department assignments in Cambridge, Ohio' },
-  { period: '2015–2016', place: 'Grant Life Link', work: 'Coached paramedic students on procedure preparation, documentation and team communication during pediatric emergency rotations.' },
+  { period: 'Nov 2015 – Nov 2017', place: 'Travel emergency nursing', work: 'Intermittent emergency department contracts in Cambridge, Ohio' },
+  { period: 'Nov 2016 – Jun 2017', place: 'Quantum Health · Personal Care Guide', work: 'Helped members understand their benefits, address barriers to care and arrange follow-up.' },
+  { period: 'Aug 2015 – Sep 2016', place: 'Grant Life Link', work: 'Coached paramedic students on procedure preparation, documentation and team communication during pediatric emergency rotations.' },
 ];
 ---
 
@@ -16,8 +16,8 @@ const earlierExperience = [
   <dl>
     <RecordRow label="Jun 2024 – Present" title="Telephone Triage RN" subtitle="Signallamp Health / Tellihealth · Remote">
       <p>I assess internal medicine concerns by phone, document the assessment and disposition in Epic, and route escalations and follow-up through Salesforce.</p>
-      <p>I created shared SmartPhrases, SmartLists and setup guides for a team of 30+ clinicians. I also mapped specialty handoffs and routing exceptions to the practice guidance behind each decision.</p>
-      {published.has('smartphrase-builder') && <a href="#project-smartphrase-builder" data-example="smartphrase-builder">Try a fictional chart in SmartPhrase Builder →</a>}
+      <p>I built a shared library of Epic SmartPhrases and SmartLists with setup guides for a team of 30+ clinicians. When a call falls outside the usual routing rules, my workbook shows where to send it and which practice guidance applies.</p>
+      {published.has('smartphrase-builder') && <a href="#project-smartphrase-builder">Open SmartPhrase Builder →</a>}
     </RecordRow>
     <RecordRow label="Oct 2024 – Jun 2025" title="RN Case Manager, PRN" subtitle="Orlando Rehabilitation Hospital / Nobis Health · Orlando, FL">
       <p>I coordinated care transitions with patients, families and the rehab team, tracked discharge barriers and prepared documentation for continued-stay reviews.</p>
@@ -25,10 +25,14 @@ const earlierExperience = [
     <RecordRow label="Feb 2023 – Jun 2024" title="Case Manager" subtitle="Encompass Health · Altamonte Springs, FL">
       <p>I managed up to 18 inpatient rehabilitation cases at a time and facilitated weekly discharge planning conferences. I created a handoff format that kept care plan changes, unresolved barriers and discharge needs together.</p>
     </RecordRow>
-    <RecordRow label="Oct 2022 – Feb 2023" title="IV Hydration RN" subtitle="VitaLounge · IV hydration and nutrient therapy" />
-    <RecordRow label="Jan – Sep 2015" title="Adult Emergency Department RN" subtitle="OhioHealth Grant Medical Center · Columbus, OH" />
+    <RecordRow label="Oct 2022 – Feb 2023" title="IV Hydration RN" subtitle="VitaLounge · Winter Park, FL">
+      <p>I administered outpatient infusions, monitored patients during treatment and coached newer clinicians on the procedure and how to explain it to patients.</p>
+    </RecordRow>
     <RecordRow label="Aug 2012 – Sep 2016" title="Pediatric Emergency Department RN" subtitle="Nationwide Children’s Hospital · Columbus, OH">
       <p>I worked in the same department as a patient care assistant from January 2010 to August 2012. As an RN, I rotated through trauma, intake lead and float assignments and coached colleagues and students.</p>
+    </RecordRow>
+    <RecordRow label="Jan – Sep 2015" title="Adult Emergency Department RN" subtitle="OhioHealth Grant Medical Center · Columbus, OH">
+      <p>In a Level I trauma center, I reassessed adults after treatment, documented their response and coordinated changes in care with the emergency team.</p>
     </RecordRow>
   </dl>
   <details>
@@ -41,17 +45,17 @@ const earlierExperience = [
   </details>
   <h2 class="ws-kicker">Consulting</h2>
   <dl>
-    <RecordRow label="2026" title="Lead Clinical Architect for a healthcare reconciliation prototype" subtitle="Independent contractor" />
+    <RecordRow label="2026" title="Independent contractor" subtitle="Lead Clinical Architect for a healthcare reconciliation prototype" />
   </dl>
   <h2 class="ws-kicker">Beyond the clinic</h2>
   <dl>
-    <RecordRow label="2020–2024" title="Farm work and home education">
-      <p>During these years I worked on a farm and homeschooled my children. From 2021 to 2023, I also helped install food forests.</p>
-      <p>Watching my son write a program for school by snapping blocks together made me wonder whether nurses could build a reusable note the same way.</p>
-      <div class="related">
-        {published.has('smartphrase-builder') && <a href="/blog/the-smartphrase-lesson-many-nurses-never-get/">How that became SmartPhrase Builder →</a>}
-        {published.has('gardening-field-guide') && <a href="/demo/gardening-field-guide/">Practical Gardening Guide →</a>}
-      </div>
+    <RecordRow label="Sep 2020 – Jun 2024" title="Farm work">
+      <p>I worked on an heirloom seed farm, where I saved cucumber seeds and helped hatch chickens. From 2021 to 2023, I also helped install food forests.</p>
+      {published.has('gardening-field-guide') && <a href="/demo/gardening-field-guide/">Practical Gardening Guide →</a>}
+    </RecordRow>
+    <RecordRow label="Home education" title="The idea behind SmartPhrase Builder">
+      <p>While homeschooling my children, I watched my son write a program by snapping blocks together. I wondered whether nurses could build a reusable note the same way.</p>
+      {published.has('smartphrase-builder') && <a href="/blog/the-smartphrase-lesson-many-nurses-never-get/">Read the design story →</a>}
     </RecordRow>
   </dl>
   <a class="ws-btn" href="#documents">View résumé and credentials</a>
@@ -60,7 +64,6 @@ const earlierExperience = [
 <style>
   .history { padding: var(--ws-pad); }
   .history h2, dl { margin: 0; }
-  .related { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .5rem; }
   details {
     border-block: 1px solid var(--ws-line);
     margin-bottom: 1rem;

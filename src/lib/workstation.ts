@@ -167,7 +167,10 @@ function setupWorkstation() {
     windows.toChart();
     if (!home) return;
     const focus = !initial;
-    const hash = location.hash.slice(1);
+    // Keep previously shared clinical exercise links pointing at the same
+    // full apps as the chart and the Projects directory.
+    const hash = location.hash.slice(1).replace(/^example-(smartphrase-builder|preflight-review)$/, 'project-$1');
+    if (hash && location.hash !== '#' + hash) history.replaceState(history.state, '', '#' + hash);
     const landing = !hash || hash === 'desktop' || hash === 'startup';
     const opening = !landing && frame.hidden;
     minimize(landing, false);
@@ -176,14 +179,17 @@ function setupWorkstation() {
       scroller.focus();
       return;
     }
+    // In-chart launches keep the current tab behind the app. Shared project
+    // links without an opener start over the Projects directory.
+    const opener = /^(project|example)-/.test(hash) ? history.state?.demoView : undefined;
     const view =
-      hash === 'diagnosis' || /^(project|group)-/.test(hash)
-        ? 'projects'
-        : hash === 'meds' || hash === 'labs'
-          ? 'history'
-          : views.has(hash)
-            ? hash
-            : 'summary';
+      views.has(opener)
+        ? opener
+        : hash === 'diagnosis' || /^(project|group)-/.test(hash)
+          ? 'projects'
+          : hash === 'meds' || hash === 'labs'
+            ? 'history'
+            : views.has(hash) ? hash : 'summary';
     const changed = root.dataset.view !== view;
     root.dataset.view = view;
     get('#ws-title').textContent = views.get(view)!;
@@ -192,7 +198,7 @@ function setupWorkstation() {
       if (tab.dataset.tab === view) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
     }
-    scroller.scrollTop = 0;
+    if (!opener || changed) scroller.scrollTop = 0;
     status();
     window.dispatchEvent(new CustomEvent('chart:navigate', { detail: { view, hash } }));
     if (landing) {
@@ -201,7 +207,13 @@ function setupWorkstation() {
     }
     if (focus && (opening || changed || !document.activeElement?.getClientRects().length))
       scroller.focus({ preventScroll: true });
-    if (!history.state?.chartReturn) windows.fromHash(hash);
+    if (history.state?.chartReturn) return;
+    // Let the workstation finish mounting before a deep link creates its iframe.
+    if (initial && hash.startsWith('project-')) {
+      requestAnimationFrame(() => {
+        if (location.hash === '#' + hash) windows.fromHash(hash);
+      });
+    } else windows.fromHash(hash);
   }
 
   // Native links still work as section jumps when scripts are disabled.
@@ -242,7 +254,10 @@ function setupWorkstation() {
     }
     if (!link.hash) return;
     e.preventDefault();
-    if (link.hash !== location.hash) history.pushState(null, '', link.hash);
+    if (link.hash !== location.hash) {
+      const state = /^#(example|project)-/.test(link.hash) ? { demoView: root.dataset.view } : null;
+      history.pushState(state, '', link.hash);
+    }
     navigate();
   });
 
@@ -286,7 +301,10 @@ function setupWorkstation() {
     // Project notes can be opened from a game over any chart section.
     // Restore its folder instead of moving focus to the matching directory row.
     if (saved.game) windows.fromHash('project-' + saved.game);
-    else if (saved.demo) windows.fromHash('project-' + saved.demo.slug, saved.demo.key);
+    else if (saved.demo) {
+      const quick = saved.demo.key === 'folder' && location.hash === '#example-' + saved.demo.slug;
+      windows.fromHash((quick ? 'example-' : 'project-') + saved.demo.slug, saved.demo.key);
+    }
     else link?.focus({ preventScroll: true });
     const { chartReturn, ...rest } = history.state;
     history.replaceState(rest, '');

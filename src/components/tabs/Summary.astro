@@ -3,9 +3,9 @@ import { profile } from '../../lib/profile';
 import { getEntry } from 'astro:content';
 
 const workflows = [
-  { slug: 'smartphrase-builder', title: 'Catch the wrong follow-up interval', subtitle: 'SmartPhrase Builder · Two fictional charts',
+  { slug: 'smartphrase-builder', title: 'SmartPhrase Builder', subtitle: 'Edit a follow-up note and preview the text for Epic.',
     icon: 'M6 4H4v18h16v-7M8 4V2h8v4H8zM8 17l1-4L19 3l3 3-10 10z' },
-  { slug: 'preflight-review', title: 'See why Leo’s review reopened', subtitle: 'Preflight · A fictional flight handoff',
+  { slug: 'preflight-review', title: 'Preflight', subtitle: 'Review Leo’s fictional chart before his flight.',
     icon: 'M2 14l7-4V5q0-3 2-3t2 3v5l8 4v2l-8-1v4l3 2v1l-5-1-5 1v-1l3-2v-4l-7 1z' },
 ];
 const shortcuts = await Promise.all(workflows.map(async item => {
@@ -30,11 +30,11 @@ const shortcuts = await Promise.all(workflows.map(async item => {
     <a class="ws-btn" href="#contact">Contact</a>
   </div>
   <div class="workflows">
-    <h2 class="ws-kicker">Try a workflow</h2>
+    <h2 class="ws-kicker">Clinical demos</h2>
     <a href="#history">Work history <span aria-hidden="true">→</span></a>
   </div>
   {shortcuts.map(item => item && (
-    <a class="launch" href={`#project-${item.slug}`} data-example={item.slug}>
+    <a class="launch" href={`#project-${item.slug}`}>
       <span class="tile" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7">
           <path d={item.icon} />

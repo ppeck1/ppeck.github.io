@@ -17,7 +17,7 @@ const browserDemo = directoryDemo(project.demoUrl);
 ---
 
 <article id={`project-${slug}`} data-project-anchor data-project-key={slug} aria-labelledby={`title-${slug}`}>
-  <header>
+  <header id={`example-${slug}`}>
     <div>
       <p class="ws-kicker"><span class="name">{name}</span><span class="category">{exampleCategories[example.category]}</span> · {context}</p>
       <h3 id={`title-${slug}`}>{heading}</h3>

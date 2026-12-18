@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { directoryDemo } from '../lib/demo-routes.mjs';
 import horizon from '../assets/preflight-horizon.png';
 
 interface Props { title: string; date: Date; demo: string }
@@ -32,7 +33,7 @@ const stages = [
       <h1>{name}<span>{subject}</span></h1>
       <p class="pitch">I had to hunt for the nurse’s recommendation on a screen I’d designed. I moved it beside the open questions and left the flight surgeon’s decision blank. When a new record arrives, the review reopens and the earlier decision stays visible.</p>
       <div class="actions">
-        <a href={demo}>Open demo <span aria-hidden="true">→</span></a>
+        <a href={directoryDemo(demo)}>Open demo <span aria-hidden="true">→</span></a>
         <a href="#architecture">How the simulation works <span aria-hidden="true">↓</span></a>
       </div>
     </div>

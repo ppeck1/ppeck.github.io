@@ -41,7 +41,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
         <p>{data.description}</p>
         <div class="links">
           <a href={'/blog/' + slug} aria-label={'Read note — ' + data.title}>Read note →</a>
-          {project && <a href={'#project-' + project.slug} data-example={project.slug}>Try {project.name} →</a>}
+          {project && <a href={(project.category === 'clinical' ? '#project-' : '#example-') + project.slug}>Try {project.name} →</a>}
         </div>
       </details>
     ))}

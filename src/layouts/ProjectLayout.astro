@@ -2,7 +2,7 @@
 // ProjectLayout.astro - Individual project case study template
 import Layout from './Layout.astro';
 import PreflightCase from '../components/PreflightCase.astro';
-import { demoRoute } from '../lib/demo-routes.mjs';
+import { demoRoute, directoryDemo } from '../lib/demo-routes.mjs';
 import { publishedGames } from '../lib/games';
 import { caseFormats } from '../lib/project-directory';
 
@@ -28,7 +28,6 @@ const browserDemo = demoRoute(demo);
 const game = (await publishedGames()).find(item => item.slug === projectSlug);
 const format = caseFormats[projectSlug] ?? (game ? 'Playable game' : browserDemo ? 'Browser demo' : status === 'archived' ? 'Archived' : 'Case study');
 const exerciseLabel: Record<string, string> = {
-  'smartphrase-builder': 'Try the two-chart exercise',
   'mathematical-expression-atlas': 'Compare two averages',
 };
 
@@ -132,12 +131,12 @@ if (programmingLanguage.length === 1) {
             ))}
           </p>
         )}
-        {Astro.props.hasExample && (
-          <a class="demo-cta" href={`/#project-${projectSlug}`} data-example={projectSlug}>{exerciseLabel[projectSlug] ?? 'Try the interactive example'}</a>
+        {Astro.props.hasExample && projectSlug !== 'smartphrase-builder' && (
+          <a class="demo-cta" href={`/#example-${projectSlug}`} data-example={projectSlug}>{exerciseLabel[projectSlug] ?? 'Try the interactive example'}</a>
         )}
         {trial && <a href={trial.url} class="demo-cta" data-project-trial>{trial.label}</a>}
         {projectSlug === 'ppeck-me-v2' ? <a href="/#summary" class="demo-cta">View chart</a> : demo && (
-          <a href={demo} target={browserDemo ? undefined : '_blank'} rel="noopener" class="demo-cta">
+          <a href={projectSlug === 'smartphrase-builder' ? directoryDemo(demo) : demo} target={browserDemo ? undefined : '_blank'} rel="noopener" class="demo-cta">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="demo-cta-icon">
               <path d="M8 5v14l11-7z"/>
             </svg>

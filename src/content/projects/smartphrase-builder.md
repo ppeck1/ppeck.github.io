@@ -6,7 +6,7 @@ tags: ["clinical-informatics", "documentation-workflow", "healthcare", "local-fi
 github: "https://github.com/ppeck1/epic-smartphrase-visual-builder"
 repo: "ppeck1/epic-smartphrase-visual-builder"
 demo: "/demo/smartphrase-builder/"
-demoLabel: "Open the offline editor"
+demoLabel: "Open SmartPhrase Builder"
 demoLinkLabel: "Open SmartPhrase Builder"
 image: "/assets/project-shots/smartphrase-builder/desktop-builder.png"
 imageAlt: "SmartPhrase Builder showing a phrase editor, plain-text preview, and copy controls."
@@ -19,11 +19,13 @@ portfolioGroup: selected
 sourceVisibility: public
 ---
 
-Sam’s follow-up is in four weeks. Lee’s is in two. With “four weeks” typed into a reusable note, Lee gets the wrong instructions even when the greeting has the right name.
+In telephone triage, I created a shared library of Epic SmartPhrases and SmartLists with setup guides for a team of 30+ clinicians. Writing those templates meant deciding which words could stay the same and which details had to change for each patient.
 
-## Try the two-chart exercise
+I built SmartPhrase Builder independently to make those choices visible. In this fictional example, Sam’s follow-up is in four weeks. Lee’s is in two. With “four weeks” typed into a reusable note, Lee gets the wrong instructions even when the greeting has the right name.
 
-Look at Lee’s instructions beside the chart interval, then select **Wildcard**. The fixed `4` becomes `***`. Change either interval and watch what happens to the instructions.
+## Compare two charts
+
+Open SmartPhrase Builder and choose **Quick example** in the window’s title bar. Compare Lee’s instructions with the chart interval, then select **Wildcard**. The fixed `4` becomes `***`. Change either interval and watch what happens to the instructions.
 
 **Use fictional data only. Never enter patient information.** The exercise fills the blank for you. In Epic, the writer supplies the interval. The editor runs offline, has no connection to Epic and hasn’t been clinically validated.
 
