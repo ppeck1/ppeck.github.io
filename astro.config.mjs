@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
-import { readdirSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { sep } from 'node:path';
 
 // Match GitHub Pages directory URLs for standalone demos in public/ during dev.
@@ -24,11 +24,30 @@ const publicIndexes = {
   }
 };
 
+// Give Search Console a single-file fallback when it cannot fetch the XML
+// child. Use the exact same filtered URL list as the primary sitemap.
+const sitemapUrls = new Set();
+const xmlSitemap = sitemap({
+  serialize(item) {
+    sitemapUrls.add(item.url);
+    return item;
+  }
+});
+const textSitemap = {
+  name: 'text-sitemap',
+  hooks: {
+    'astro:build:done'({ dir }) {
+      writeFileSync(new URL('sitemap.txt', dir), [...sitemapUrls].join('\n') + '\n');
+      sitemapUrls.clear();
+    }
+  }
+};
+
 export default defineConfig({
   site: 'https://ppeck.me',
   devToolbar: { enabled: false },
   vite: { plugins: [publicIndexes] },
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), xmlSitemap, textSitemap],
   output: 'static',
   build: {
     assets: 'assets'

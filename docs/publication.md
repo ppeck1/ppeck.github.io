@@ -27,7 +27,7 @@ The public professional profile is at `/clinical-informatics/`. Keep that route 
 
 ### Search and measurement
 
-Use the verified ppeck.me domain in Search Console. Submit `https://ppeck.me/sitemap-index.xml` after significant changes and inspect the homepage and clinical profile. Check search terms, pages, impressions and clicks separately from opt-in visits in Analytics.
+Use the verified ppeck.me domain in Search Console. Inspect the homepage and clinical profile after significant changes. The primary sitemap is `https://ppeck.me/sitemap-index.xml`. A single-file fallback at `https://ppeck.me/sitemap.txt` lists the same URLs, with a build check that keeps them in sync. Check search terms, pages, impressions and clicks separately from opt-in visits in Analytics.
 
 GitHub Pages reads the public GA4 web stream ID from the repository Actions variable `PUBLIC_GA_MEASUREMENT_ID` at build time. The stream must belong to ppeck.me. Leave it blank to disable Analytics and the preferences UI. Changing it requires a rebuild. Do not put credentials or API secrets in this variable.
 

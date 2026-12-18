@@ -20,6 +20,8 @@ const linkedDemos = new Set();
 const resumeHref = `/assets/resume.pdf?v=${version}`;
 const sitemap = await readFile('dist/sitemap-0.xml', 'utf8');
 const listed = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]));
+assert.equal(await readFile('dist/sitemap.txt', 'utf8'), [...listed].join('\n') + '\n',
+  'The text sitemap must list the same canonical URLs as the XML sitemap');
 const indexed = new Set();
 const titles = new Set();
 const descriptions = new Set();
