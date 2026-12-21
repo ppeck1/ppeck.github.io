@@ -25,7 +25,7 @@ export const folderLabels: Record<string, [string, string]> = {
   'reader-app': ['Reader App', 'Read and edit text files locally on Android.'],
   'dev-launchpad': ['Dev Launchpad', 'Open a Windows development workspace in one step.'],
   'codex-reanimator': ['Codex Reanimator', 'Recover Markdown from an exported HTML conversation.'],
-  'trade-craft-card-library': ['Trade Craft Card Library', 'Compare how different eras solved the same problem.'],
+  'trade-craft-card-library': ['Trade Craft Card Library', 'Map 122 trades and compare how people worked across eras.'],
   'tomo-system': ['Tomo', 'Explore how an embedded device remembers interactions.'],
 };
 
