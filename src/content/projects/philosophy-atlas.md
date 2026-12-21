@@ -1,61 +1,43 @@
 ---
-title: "Philosophy Atlas - Graph/Fold/Dossier Knowledge System"
-description: "A generated static atlas that turns governed philosophy data into five interactive entry points: Terrain, Folds, Lineages, Timeline, and Matrix. Keeps philosophical uncertainty visible."
+title: "Philosophy Atlas"
+description: "Explore 12 questions about change, the self and knowledge. Compare answers from 27 thinkers and trace the evidence behind their connections on an interactive map."
 date: 2026-06-16
-tags: ["knowledge-architecture", "philosophy", "static-site", "graph", "systems", "governed-data"]
+tags: ["philosophy", "learning", "knowledge-architecture", "graph", "static-site", "javascript"]
 status: active
 demo: "/demo/philosophy-atlas/"
 demoLabel: "Open Philosophy Atlas"
-image: "/assets/project-shots/philosophy-atlas/atlas-cockpit.png"
-imageAlt: "Philosophy Atlas Atlas Cockpit showing five entry modes: Terrain, Folds, Lineages, Timeline, Matrix"
+image: "/assets/project-shots/philosophy-atlas/question.jpg"
+imageAlt: "The river question in Philosophy Atlas, with three readings from Heraclitus, Parmenides and Zhuangzi."
 featured: true
 priority: 6
 portfolioGroup: tools
 sourceVisibility: none
 ---
 
-## What it is
+## What makes it the same river?
 
-Open the Atlas Cockpit. Pick your entry point:
+You come back to a river the next day. The water has moved on. What makes it the same river? Now look at a childhood photograph. What makes that child you?
 
-- **Terrain**: a global problem constellation with active and planned regions
-- **Folds**: problem-centered entry cards expanding into issue folds
-- **Lineages**: cross-problem bridge thinkers and typed relationships
-- **Timeline**: aggregated chronology without falsely implying a single transmission chain
-- **Matrix**: current civilization coverage and obvious gaps
+I built Philosophy Atlas so a reader could make that jump. You can start with a question, compare two answers side by side and follow an idea into a different debate. You can do all of that before you know which philosopher to look up.
 
-Each entry is the same 1,053 nodes and 1,085 edges, navigated differently.
+## A map of questions
 
-## Why it matters
+[Open the map](/demo/philosophy-atlas/#map) and switch from **Problems** to **Concepts**. Choose [Substance](/demo/philosophy-atlas/#map/concepts/substance). Two islands light up. One asks what persists when a thing changes. The other asks what it means to be a self.
 
-Makes philosophical relationships legible without flattening complexity. Keeps uncertainty visible: comparative relationships are marked differently from documented historical transmission. Generated dossiers show positions, concepts, questions, timelines, texts, and source notes without claiming more certainty than the underlying data supports.
+[![Three charted islands surrounded by seven faint, uncharted shores. The map has layers for Problems, Concepts, Thinkers and Lineages.](/assets/project-shots/philosophy-atlas/map.jpg)](/demo/philosophy-atlas/#map)
 
-## Current shape
+Each peak is a question. Each contour represents an answer in the collection. The seven outlined shores show where I plan to expand. Select one to see a proposed question and related reading.
 
-- 1,053 governed nodes
-- 1,085 governed edges
-- 179 cross-problem entities
-- 27 shared rich philosopher pages
-- 35 slice-specific dossiers
+## What does a line between two people mean?
 
-The deepest authored work covers Heraclitus, Parmenides, Aristotle, Socrates. Others are generation targets with graph-generated dossiers marked for expansion.
+I wanted readers to be able to compare ideas across traditions without mistaking a resemblance for evidence that one person influenced another.
 
-## Architecture
+[Explore David Hume’s connections](/demo/philosophy-atlas/#map/lineages/self/hume). The solid line to Kant marks a documented connection. The dotted line to the Buddha invites a comparison of their accounts of the self. Select either portrait to examine the arguments and source notes.
 
-Canonical JSON as source of truth. Build pipeline gated on contract validation. Bag of Holding ingestion projects governed data into graph exports (JSON, GraphML, Cypher). Static HTML generation for durability and portability.
+[![David Hume at the center of a lineage diagram. Solid, dashed and dotted lines distinguish documented connections, interpretations and parallels.](/assets/project-shots/philosophy-atlas/lineages.jpg)](/demo/philosophy-atlas/#map/lineages/self/hume)
 
-Three active problem slices (Change & Becoming, Self/Identity/Consciousness, Knowledge & Error) use the same fold/lineage/timeline/matrix framework.
+## How I built it
 
-## What This Demonstrates
+The reader, map and timeline draw from the same structured records. The map places questions and regions automatically as the collection grows. The [Thinkers layer](/demo/philosophy-atlas/#map/thinkers/nagarjuna) also shows when a person appears as historical context for a topic without a separate argument recorded there.
 
-Governed data as source of truth for public knowledge infrastructure. Static generation for durable interfaces. Graph thinking that distinguishes lineage, comparison, recurrence, and uncertainty. How to translate structured data into multiple legible interfaces without re-authoring content.
-
-## Publication Boundary
-
-Local/generated artifact set. No public repo link yet.
-
----
-
-## Follow a question
-
-Start in **Folds** and explore **Change & Becoming**. Then switch to **Timeline** to see when the same question surfaced in other traditions.
+The current edition covers 34 concepts and 32 positions across 12 questions, with work from 27 thinkers. **Original readings** opens 35 topic-specific profiles with historical context, texts and source notes. **Save offline** downloads a single HTML file with the reader, map and readings. The expanded pages on ppeck.me and external references need a connection.

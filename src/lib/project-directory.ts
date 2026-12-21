@@ -14,7 +14,7 @@ export const folderLabels: Record<string, [string, string]> = {
   'stillwell': ['Stillwell', 'Review a photo collection and decide which frames to keep.'],
   'focal-loom': ['Focal Loom', 'Turn selected macro photos into an editable focus stack.'],
   'gardening-field-guide': ['Practical Gardening Guide', 'Look up a crop and check unfamiliar terms in place.'],
-  'philosophy-atlas': ['Philosophy Atlas', 'Compare similar ideas and trace documented influences.'],
+  'philosophy-atlas': ['Philosophy Atlas', 'Compare three views of change, then explore the map.'],
   'canon-constraint-first-modeling-project': ['CANON', 'How might a system respond when a constraint tightens?'],
   'canon-explorer': ['Canon Explorer', 'Explore patterns produced by changing a simulation rule.'],
   'metis-head': ['Metis Head', 'Set limits on what a local voice assistant can do.'],
